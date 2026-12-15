@@ -14,3 +14,10 @@ main{position:relative;z-index:2}.screen{position:fixed;inset:0}.home-screen{dis
 
 body[data-screen="game"] .brand,body[data-screen="results"] .brand{display:none}
 @media(max-width:420px){.prompt-meta{font-size:6px}.mine{width:95px}.game-bottom input{font-size:19px}.home-links .pixel-button{font-size:7px;padding:7px}}
+
+/* Sprite atlas and integer-scaled Steve markers */
+.slot .hotbar-sprite{display:block;width:32px;height:32px;image-rendering:pixelated;object-fit:contain}
+.mini-shaft .mini-steve{position:absolute;z-index:2;left:50%;bottom:4px;transform:translateX(-50%);width:24px;height:24px;image-rendering:pixelated}
+.histogram .bar.player{z-index:2}
+.histogram-steve{position:absolute;left:50%;top:-25px;transform:translateX(-50%);width:24px;height:24px;image-rendering:pixelated}
+.results-screen{background:#090c13d9}
