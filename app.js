@@ -46,7 +46,7 @@ function todayUTC(){return new Date().toISOString().slice(0,10)}
 function hashString(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function seeded(seed){let a=seed>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
 function shuffle(items,rng){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function versionText(v){return "JAVA · "+v}
+function versionText(v,q){return "JAVA · "+v+(q&&q.introducedAfter?"+":"")}
 function compareVersions(a,b){const aa=String(a).split(".").map(Number),bb=String(b).split(".").map(Number);for(let i=0;i<Math.max(aa.length,bb.length);i++){const x=aa[i]||0,y=bb[i]||0;if(x!==y)return x-y}return 0}
 function isEligible(entry,q){if(entry.category!==q.category||!entry.editions.includes(q.edition))return false;if(q.exactIntro&&compareVersions(entry.intro,q.version)!==0)return false;if(q.introducedAfter&&compareVersions(entry.intro,q.version)<0)return false;if(!q.exactIntro&&!q.introducedAfter&&compareVersions(entry.intro,q.version)>0)return false;return !entry.removed||compareVersions(entry.removed,q.version)>=0}
 function makeQuestions(mode="daily",offset=0){
@@ -80,7 +80,7 @@ function renderQuestion(){
   $("#question-counter").textContent="QUESTION "+(currentIndex+1)+" / 7";
   $("#question-number").textContent="PROMPT "+String(currentIndex+1).padStart(2,"0");
   $("#prompt-text").textContent=q.text;$("#prompt-hint").textContent=q.hint;
-  $("#version-pill").textContent=versionText(q.version);
+  $("#version-pill").textContent=versionText(q.version,q);
   $("#question-progress-fill").style.width=((currentIndex+1)/7*100)+"%";
   $("#answer-input").value="";$("#answer-input").disabled=false;$("#answer-feedback").textContent="Enter an answer that matches the prompt.";$("#answer-feedback").className="answer-feedback";
   $("#answer-form button").disabled=false;
