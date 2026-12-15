@@ -173,7 +173,7 @@ function start(which="daily"){
  clearInterval(timer);clearInterval(countdownTimer);clearTimeout(descentTimer);timer=null;countdownTimer=null;descentTimer=null;cameraAnimation=null;pendingReveal=null;
  mode=which;dayKey=today();const seed=which==="daily"?hash(dayKey):Math.floor(Math.random()*1e9);
  questions=shuffle(prompts,rng(seed)).slice(0,7);answers=[];index=0;blocksDug=0;currentY=64;
- cameraOffsetY=0;targetCameraOffsetY=0;previousAnimatedDepth=0;cameraShake=0;particles=[];
+ cameraOffsetY=0;targetCameraOffsetY=0;previousAnimatedDepth=0;cameraShake=0;cameraAnimation=null;descentTimer=null;particles=[];
  layerQueue.length=0;layerToastActive=false;$("#layer-toast").classList.remove("show");
  $("#descent-callout").classList.add("hidden");$("#countdown-overlay").classList.add("hidden");
  phase="countdown";show("game");$("#reveal").classList.add("hidden");$("#reveal").dataset.open="0";
@@ -322,7 +322,7 @@ $("#challenge").addEventListener("click",()=>$("#share").click());$("#remind").a
 $("#return-home").addEventListener("click",returnHome);$("#idea-form").addEventListener("submit",e=>{e.preventDefault();const v=$("#idea").value.trim();if(!v)return;toast("THANKS FOR THE PROMPT IDEA");$("#idea").value=""});
 $("#past").addEventListener("click",()=>toast("PAST DIG ARCHIVE IS NOT CONNECTED"));$("#party").addEventListener("click",()=>toast("MULTIPLAYER IS NOT CONNECTED"));
 const canvas=$("#world"),ctx=canvas.getContext("2d",{alpha:false});
-const TILE_SIZE=32,ATLAS_TILE=16;
+const TILE_SIZE=48,ATLAS_TILE=16,PIXEL_UNIT=TILE_SIZE/ATLAS_TILE;
 const PLAYER_HEAD=[
  ["H","H","H","H","H","H","H","H"],
  ["H","H","S","S","S","S","H","H"],
@@ -499,12 +499,30 @@ function drawWorld(timestamp){
  drawSteveHead(ctx,centerCol*TILE_SIZE,playerY,TILE_SIZE);
  ctx.restore();
 }
+function startCameraDescent(score){
+ cameraAnimation={from:cameraOffsetY,to:targetCameraOffsetY,duration:Math.min(2400,650+score*32),elapsed:0};
+ cameraShake=Math.min(12,3+score*.25);
+}
 function updateCamera(dt){
- const ease=1-Math.exp(-7.5*dt/1000);
- cameraOffsetY+=(targetCameraOffsetY-cameraOffsetY)*ease;
- if(Math.abs(targetCameraOffsetY-cameraOffsetY)<.08)cameraOffsetY=targetCameraOffsetY;
- cameraShake*=Math.exp(-14*dt/1000);
- updateAnimatedDepth();
+ if(cameraAnimation){
+  cameraAnimation.elapsed=Math.min(cameraAnimation.duration,cameraAnimation.elapsed+dt);
+  const progress=cameraAnimation.elapsed/cameraAnimation.duration;
+  const eased=1-Math.pow(1-progress,3);
+  const raw=cameraAnimation.from+(cameraAnimation.to-cameraAnimation.from)*eased;
+  cameraOffsetY=Math.round(raw/PIXEL_UNIT)*PIXEL_UNIT;
+  if(progress>=1){
+   cameraOffsetY=cameraAnimation.to;cameraAnimation=null;currentY=64-blocksDug;
+   if(phase==="descent"&&pendingReveal&&!descentTimer){
+    descentTimer=setTimeout(()=>{descentTimer=null;if(phase==="descent"&&pendingReveal)showReveal(pendingReveal)},320);
+   }
+  }
+ }else{
+  const ease=1-Math.exp(-7.5*dt/1000);
+  cameraOffsetY+=(targetCameraOffsetY-cameraOffsetY)*ease;
+  cameraOffsetY=Math.round(cameraOffsetY/PIXEL_UNIT)*PIXEL_UNIT;
+  if(Math.abs(targetCameraOffsetY-cameraOffsetY)<PIXEL_UNIT)cameraOffsetY=targetCameraOffsetY;
+ }
+ cameraShake*=Math.exp(-14*dt/1000);updateAnimatedDepth();
  if(cameraOffsetY===targetCameraOffsetY){currentY=64-blocksDug;const depthEl=$("#depth");if(depthEl)depthEl.textContent="Y: "+currentY}
 }
 function loop(timestamp){
