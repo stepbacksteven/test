@@ -1,35 +1,37 @@
 # Minellion-style Minecraft Trivia Dig
 
-A browser-based Minecraft trivia digging game built with HTML, CSS, JavaScript, and a procedural Canvas world.
+A static browser game built with HTML, CSS, JavaScript, and a procedural Canvas world.
 
-## Run locally
-Open `index.html` in a modern browser, or serve this folder with a static web server.
+## Run it
+Open `index.html` in a modern browser, or serve the repository root with a local static web server.
 
-## GitHub Pages
-The repository is configured for a static GitHub Pages deployment at https://stepbacksteven.github.io/test/ when Pages is enabled for the main branch and root folder.
+GitHub Pages: https://stepbacksteven.github.io/test/
 
 ## Gameplay
-- Seven prompts per run, shuffled from a pool of ten.
-- Daily prompt selection is deterministic for the UTC date. Unlimited mode creates a fresh shuffled set.
-- Each prompt has a curated answer list with fixed, hand-assigned rarity and points.
-- Exactly one answer per prompt is manually designated as One in a Minellion, worth 30 blocks.
-- Rarity tiers: Uncommon (8-11), Rare (12-15), Legendary (16-19), Mythic (20-25), and One in a Minellion (30).
-- Twenty-second timer, answer reveal, animated camera descent, layer notifications, particles, and a nine-slot hotbar.
-- Procedural pixel-style surface and underground layers, including stone, caves, iron, deepslate, redstone, ancient city, diamond, bedrock, and Nether strata.
-- Results include a score histogram, seven mini shafts, layer table, answer explorer, stats, and sharing controls.
-- Browser-local streak, best score, daily history, and Knowledge Book.
-- Synthesized sound effects use the Web Audio API and require sound to be enabled.
+- Ten curated prompt categories. Each run selects seven in shuffled order. The daily selection is deterministic for the UTC date, while Unlimited creates a new shuffle.
+- Each prompt has its own curated answer catalog with aliases and fixed block rewards.
+- Every prompt has exactly one manually assigned `One in a Minellion` answer. The catalog validates this when the app starts.
+- Rarity tiers are Uncommon (8-11), Rare (12-15), Legendary (16-19), Mythic (20-25), and One in a Minellion (30).
+- A three-second countdown precedes every prompt. The active answer window lasts 20 seconds.
+- Accepted answers trigger a paced camera descent. The rarity reveal appears after the camera reaches the new depth. Timeouts reveal immediately with zero blocks.
+- Browser-local streaks, best score, daily history, and Knowledge Book.
 
-## Accuracy and limitations
-The rarity scores and pick-rate percentages are curated estimates. The histogram is simulated. They do not represent real Minellion player submissions or live multiplayer data. The answer explorer lists the curated answer pool for each prompt. The game currently accepts answers in those curated lists and does not query the Minecraft Wiki.
+## Rendering
+- The world uses a 48px tile size. The supplied 3x3 block sheet is stored in `assets/block-atlas.png` and sliced as nine 16x16 source tiles, scaled by an integer factor of three.
+- Canvas image smoothing is disabled. Camera, terrain, particles, and Steve's head snap to the 3px atlas-pixel grid.
+- Steve's 8x8 head is drawn from the supplied colour grid and rendered one tile wide.
+- A central carved shaft follows the camera through Stone, Cave, Iron, Deepslate, Redstone, Ancient City, Diamond, Bedrock, and Nether strata.
+- The cave field uses connected winding tunnels and chamber pockets. Cave areas can contain small pixel silhouettes. Wall torches add warm radial lighting, while depth markers show notable layer and ore thresholds.
+- The nine-slot hotbar uses square slots and atlas textures. Results use Steve markers and mapped item/block/mob icons.
 
-Potato Party, friends, sign-in, cloud sync, shared leaderboards, reminders, and past-dig archives are visual entry points only. They are not connected to an online backend. The prompt idea form currently gives local confirmation and does not transmit suggestions.
+## Item sprite source
+Answer icons are loaded from the community-maintained Minecraft Auto-Updated Textures API. The API documents direct PNG paths in the form `/items/{item_name}.png` and a current item index. The game maps answer identifiers to likely vanilla item texture names and falls back to a small local symbol if an image is unavailable.
+- https://project-crafting.github.io/minecraft-auto-updated-textures-api/
+- https://mcasset.cloud/
+
+## Accuracy and limits
+Rarity values and pick-rate percentages are curated estimates. The histogram is simulated. They do not represent live Minellion player submissions. The answer explorer lists the answers curated for each prompt. It does not claim that each list contains every possible Minecraft answer. For instance, the Nether-biome prompt retains the five Nether biome names rather than inventing additional biomes.
+
+Potato Party, friends, sign-in, cloud sync, shared leaderboards, reminders, and past-dig archives are not connected to an online backend. The prompt suggestion form currently provides local confirmation only.
 
 This is an independent fan-made project. It is not an official Minecraft product and is not approved by or associated with Mojang or Microsoft.
-
-
-## Pixel sprite assets and descent renderer
-- The supplied 3×3 block sheet is sliced into `assets/block-atlas.png`, a 48×48 atlas containing nine 16×16 textures: dirt, snow-topped grass, stone, cobblestone, coal ore, copper ore, iron ore, gold ore, and deepslate.
-- Canvas tiles render at 32×32 CSS pixels with image smoothing disabled. The Steve head is drawn from an 8×8 pixel map at exactly one tile wide.
-- The camera follows the earned depth with requestAnimationFrame easing. A one-tile dark shaft is carved through previously dug rows. The HUD's Y coordinate follows the animated camera depth, while the block total updates when the reward is earned.
-- Additional redstone, diamond, Nether, and bedrock detail uses tint/ore overlays on the closest available supplied textures because the uploaded sheet does not include separate sprites for those blocks.
