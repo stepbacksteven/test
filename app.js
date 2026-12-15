@@ -124,7 +124,7 @@ const EXTRA={
 for(const prompt of prompts){const more=EXTRA[prompt.id]||[];for(const entry of more){if(!prompt.answers.some(old=>old.id===entry.id))prompt.answers.push(entry)}}
 const SPRITE_OVERRIDES={
  "nether_wastes":"netherrack","crimson_forest":"crimson_nylium","warped_forest":"warped_nylium",
- "soul_sand_valley":"soul_sand","basalt_deltas":"basalt","armorer_villager":"villager_spawn_egg",
+ "soul_sand_valley":"soul_sand","basalt_deltas":"basalt","dragon_s_breath":"dragon_breath","pale_oak":"pale_oak_log","armorer_villager":"villager_spawn_egg",
  "farmer_villager":"villager_spawn_egg","fisherman_villager":"villager_spawn_egg","shepherd_villager":"villager_spawn_egg",
  "fletcher_villager":"villager_spawn_egg","librarian_villager":"villager_spawn_egg","cartographer_villager":"villager_spawn_egg",
  "cleric_villager":"villager_spawn_egg","butcher_villager":"villager_spawn_egg","leatherworker_villager":"villager_spawn_egg",
