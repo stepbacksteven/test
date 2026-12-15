@@ -8,12 +8,12 @@ const layers=[
  {name:"Bedrock",start:128,end:128,color:"#17191d",icon:"▩"},{name:"The Nether",start:129,end:155,color:"#672c26",icon:"▧"},
  {name:"Nether Fortress",start:156,end:9999,color:"#3b2427",icon:"▥"}
 ];
-const A=(name,tier,points,aliases=[],icon="◆",note="")=>({name,tier,points,aliases,icon,note});
+const A=(name,tier,points,aliases=[],icon="◆",note="")=>({id:name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,""),name,tier,points,aliases,icon,note});
 const prompts=[
  {id:"light",category:"BLOCKS",text:"Name a Minecraft block that emits light.",special:"ochre_froglight",answers:[
  A("Torch","Uncommon",9,["torch"],"♨"),A("Glowstone","Rare",13,[],"✦"),A("Sea Lantern","Legendary",18,[],"✧"),A("Shroomlight","Mythic",23,[],"✹"),A("Ochre Froglight","One in a Minellion",30,[],"✦"),A("Jack o'Lantern","Uncommon",10,["jackolantern"],"▣"),A("End Rod","Rare",14,[],"│"),A("Beacon","Legendary",19,[],"◇"),A("Crying Obsidian","Mythic",22,[],"◈"),A("Lantern","Uncommon",11,[],"♨"),A("Magma Block","Rare",12,[],"▦"),A("Froglight","Mythic",24,[],"✦")
  ]},
- {id:"dispenser",category:"REDSTONE",text:"Name something a dispenser can shoot or use.",special:"dragon_breath",answers:[
+ {id:"dispenser",category:"REDSTONE",text:"Name something a dispenser can shoot or use.",special:"dragons_breath",answers:[
  A("Arrow","Uncommon",9,[],"➤"),A("Fire Charge","Rare",14,[],"✹"),A("Water Bucket","Legendary",18,[],"▤"),A("Dragon's Breath","One in a Minellion",30,["dragons breath"],"✧"),A("Splash Potion","Mythic",22,[],"⚗"),A("Firework Rocket","Rare",13,[],"↑"),A("Snowball","Uncommon",10,[],"●"),A("TNT","Legendary",19,[],"▣"),A("Bone Meal","Mythic",24,[],"✳"),A("Egg","Uncommon",8,[],"●"),A("Flint and Steel","Rare",15,[],"♨"),A("Lava Bucket","Mythic",23,[],"▤")
  ]},
  {id:"nether",category:"BIOMES",text:"Name a biome found in the Nether.",special:"soul_sand_valley",answers:[
@@ -41,6 +41,123 @@ const prompts=[
  A("Coal Ore","Uncommon",9,[],"●"),A("Iron Ore","Rare",13,[],"◆"),A("Lapis Lazuli Ore","Legendary",18,[],"◆"),A("Ancient Debris","One in a Minellion",30,[],"▧"),A("Deepslate Emerald Ore","Mythic",23,[],"◆"),A("Redstone Ore","Rare",14,[],"◆"),A("Amethyst Cluster","Mythic",22,[],"✦"),A("Copper Ore","Uncommon",10,[],"◆")
  ]}
 ];
+
+const EXTRA={
+ light:[
+  A("Soul Torch","Uncommon",8,[],"♨"),A("Redstone Torch","Uncommon",9,[],"♨"),A("Soul Lantern","Rare",14,[],"♨"),
+  A("Glow Lichen","Rare",13,[],"✦"),A("Sea Pickle","Rare",15,[],"✦"),A("Candle","Uncommon",8,[],"♨"),
+  A("Campfire","Rare",14,[],"♨"),A("Soul Campfire","Legendary",19,[],"♨"),A("Respawn Anchor","Mythic",24,[],"◇"),
+  A("Nether Portal","Legendary",18,[],"▥"),A("End Portal","Mythic",22,[],"▥"),A("End Gateway","Mythic",23,[],"◈"),
+  A("Lava","Rare",15,[],"♨"),A("Lit Furnace","Uncommon",10,["furnace"],"▦"),A("Lit Blast Furnace","Rare",13,["blast furnace"],"▦"),
+  A("Lit Smoker","Rare",12,["smoker"],"▦"),A("Powered Redstone Lamp","Uncommon",11,["redstone lamp"],"✦"),
+  A("Ender Chest","Rare",14,[],"▣"),A("Sculk Catalyst","Mythic",22,[],"◈")
+ ],
+ dispenser:[
+  A("Lingering Potion","Legendary",18,[],"⚗"),A("Armor","Uncommon",8,[],"▣"),A("Leather Helmet","Rare",12,[],"▣"),
+  A("Boat","Rare",13,[],"▤"),A("Minecart","Legendary",19,[],"▤"),A("Empty Bucket","Uncommon",9,[],"▤"),
+  A("Powder Snow Bucket","Mythic",22,[],"▤"),A("Cod Bucket","Mythic",24,[],"▤"),A("Salmon Bucket","Legendary",18,[],"▤"),
+  A("Tropical Fish Bucket","Mythic",23,[],"▤"),A("Pufferfish Bucket","Legendary",17,[],"▤"),A("Axolotl Bucket","Mythic",21,[],"▤"),
+  A("Saddle","Rare",14,[],"▣"),A("Horse Armor","Legendary",19,[],"▣"),A("Shulker Box","Mythic",24,[],"▣"),
+  A("Armor Stand","Rare",13,[],"♙")
+ ],
+ villager:[
+  A("Zombie Villager","Legendary",17,[],"♟"),A("Farmer Villager","Uncommon",8,["farmer"],"♙"),
+  A("Fisherman Villager","Rare",13,["fisherman"],"♙"),A("Shepherd Villager","Rare",14,["shepherd"],"♙"),
+  A("Fletcher Villager","Legendary",18,["fletcher"],"♙"),A("Librarian Villager","Rare",13,["librarian"],"♙"),
+  A("Cartographer Villager","Mythic",22,["cartographer"],"♙"),A("Cleric Villager","Rare",12,["cleric"],"♙"),
+  A("Armorer","Uncommon",10,[],"♙"),A("Butcher Villager","Rare",14,["butcher"],"♙"),
+  A("Leatherworker Villager","Mythic",21,["leatherworker"],"♙"),A("Mason Villager","Legendary",19,["mason"],"♙"),
+  A("Toolsmith Villager","Rare",15,["toolsmith"],"♙"),A("Weaponsmith Villager","Mythic",23,["weaponsmith"],"♙")
+ ],
+ food:[
+  A("Milk Bucket","Rare",13,[],"▤"),A("Cooked Beef","Uncommon",8,["steak"],"◉"),A("Cooked Porkchop","Uncommon",9,[],"◉"),
+  A("Baked Potato","Uncommon",10,[],"◉"),A("Glistering Melon Slice","Legendary",19,[],"◉"),
+  A("Spider Eye","Rare",12,[],"◉"),A("Fermented Spider Eye","Mythic",22,[],"◉"),
+  A("Sweet Berries","Uncommon",8,[],"◉"),A("Glow Berries","Rare",14,[],"✦"),
+  A("Dried Kelp","Uncommon",9,[],"◉"),A("Enchanted Golden Apple","One in a Minellion",30,["notch apple","enchanted apple"],"✧")
+ ],
+ wood:[
+  A("Birch","Uncommon",8,[],"▦"),A("Jungle","Rare",13,[],"▦"),A("Crimson","Legendary",18,[],"▦"),
+  A("Warped","Mythic",22,[],"▦"),A("Pale Oak Log","Mythic",23,[],"▦"),A("Bamboo Planks","Rare",14,[],"▥"),
+  A("Stripped Oak","Uncommon",9,[],"▦"),A("Stripped Spruce","Rare",12,[],"▦"),
+  A("Stripped Birch","Legendary",17,[],"▦"),A("Stripped Mangrove","Mythic",21,[],"▦")
+ ],
+ enchant:[
+  A("Mending","Rare",14,[],"✦"),A("Unbreaking III","Uncommon",10,["unbreaking 3"],"◇"),
+  A("Curse of Vanishing","Mythic",23,[],"☠"),A("Curse of Binding","Legendary",18,[],"☠"),
+  A("Sweeping Edge III","Mythic",24,["sweeping edge 3"],"➶"),
+  A("Sharpness V","Legendary",19,["sharpness 5"],"⚔"),A("Looting III","Rare",15,["looting 3"],"✦"),
+  A("Fire Aspect II","Mythic",22,["fire aspect 2"],"♨")
+ ],
+ ocean:[
+  A("Squid","Uncommon",9,[],"◉"),A("Cod","Uncommon",8,[],"≈"),A("Salmon","Rare",12,[],"≈"),
+  A("Tropical Fish","Rare",14,[],"≈"),A("Guardian","Legendary",18,[],"◉"),
+  A("Drowned","Rare",13,[],"♟"),A("Elder Guardian","One in a Minellion",30,[],"◉"),
+  A("Nautilus","Mythic",23,[],"◉"),A("Sea Turtle","Legendary",17,["turtle"],"▣")
+ ],
+ redstone:[
+  A("Lever","Uncommon",8,[],"╫"),A("Stone Button","Uncommon",9,[],"▣"),A("Oak Pressure Plate","Uncommon",10,[],"▤"),
+  A("Redstone Torch","Rare",13,[],"♨"),A("Piston","Rare",14,[],"▤"),A("Sticky Piston","Legendary",18,[],"▤"),
+  A("Hopper","Rare",15,[],"▤"),A("Dropper","Uncommon",10,[],"▣"),A("Dispenser","Rare",13,[],"▣"),
+  A("Redstone Lamp","Rare",14,[],"✦"),A("Sculk Sensor","Mythic",23,[],"◈"),
+  A("Calibrated Sculk Sensor","One in a Minellion",30,[],"▧"),A("Note Block","Legendary",19,[],"♫"),
+  A("Redstone Block","Uncommon",9,[],"◆"),A("Powered Rail","Rare",12,[],"═"),
+  A("Detector Rail","Mythic",21,[],"═"),A("Activator Rail","Legendary",17,[],"═"),
+  A("Trapped Chest","Mythic",22,[],"▣"),A("Target Block","Rare",15,[],"◎")
+ ],
+ cave:[
+  A("Diamond Ore","Rare",14,[],"◆"),A("Emerald Ore","Legendary",18,[],"◆"),A("Gold Ore","Rare",13,[],"◆"),
+  A("Lapis Lazuli Ore","Mythic",22,[],"◆"),A("Deepslate Coal Ore","Uncommon",9,[],"●"),
+  A("Deepslate Iron Ore","Rare",14,[],"◆"),A("Deepslate Copper Ore","Uncommon",10,[],"◆"),
+  A("Deepslate Gold Ore","Legendary",19,[],"◆"),A("Deepslate Diamond Ore","Mythic",24,[],"◆"),
+  A("Deepslate Redstone Ore","Mythic",23,[],"◆"),A("Deepslate Lapis Ore","Legendary",18,[],"◆"),
+  A("Deepslate Emerald Ore","Mythic",22,[],"◆"),A("Dripstone Block","Uncommon",8,[],"▥"),
+  A("Pointed Dripstone","Rare",13,[],"♢"),A("Calcite","Rare",12,[],"▧"),
+  A("Tuff","Uncommon",9,[],"▧"),A("Amethyst Block","Legendary",17,[],"✦"),
+  A("Budding Amethyst","Mythic",23,[],"✦"),A("Sculk","Rare",14,[],"◈"),
+  A("Sculk Shrieker","Mythic",24,[],"◈"),A("Sculk Catalyst","Legendary",19,[],"◈"),
+  A("Spawner","Mythic",21,[],"▣"),A("Moss Block","Uncommon",10,[],"▧"),
+  A("Moss Carpet","Uncommon",8,[],"▧"),A("Glow Lichen","Rare",13,[],"✦"),
+  A("Ancient Debris","One in a Minellion",30,[],"▧")
+ ]
+};
+for(const prompt of prompts){const more=EXTRA[prompt.id]||[];for(const entry of more){if(!prompt.answers.some(old=>old.id===entry.id))prompt.answers.push(entry)}}
+const SPRITE_OVERRIDES={
+ "nether_wastes":"netherrack","crimson_forest":"crimson_nylium","warped_forest":"warped_nylium",
+ "soul_sand_valley":"soul_sand","basalt_deltas":"basalt","armorer_villager":"villager_spawn_egg",
+ "farmer_villager":"villager_spawn_egg","fisherman_villager":"villager_spawn_egg","shepherd_villager":"villager_spawn_egg",
+ "fletcher_villager":"villager_spawn_egg","librarian_villager":"villager_spawn_egg","cartographer_villager":"villager_spawn_egg",
+ "cleric_villager":"villager_spawn_egg","butcher_villager":"villager_spawn_egg","leatherworker_villager":"villager_spawn_egg",
+ "mason_villager":"villager_spawn_egg","toolsmith_villager":"villager_spawn_egg","weaponsmith_villager":"villager_spawn_egg",
+ "villager":"villager_spawn_egg","wandering_trader":"wandering_trader_spawn_egg","piglin":"piglin_spawn_egg",
+ "zombie_villager":"zombie_villager_spawn_egg","dolphin":"dolphin_spawn_egg","drowned":"drowned_spawn_egg",
+ "elder_guardian":"elder_guardian_spawn_egg","glow_squid":"glow_squid_spawn_egg","pufferfish":"pufferfish",
+ "axolotl":"axolotl_spawn_egg","turtle":"turtle_scute","sea_turtle":"turtle_scute","squid":"squid_spawn_egg",
+ "guardian":"guardian_spawn_egg","cod":"cod","salmon":"salmon","tropical_fish":"tropical_fish",
+ "armorer":"villager_spawn_egg","sharpness":"enchanted_book","fire_aspect":"enchanted_book","looting":"enchanted_book",
+ "sweeping_edge":"enchanted_book","knockback":"enchanted_book","smite":"enchanted_book","bane_of_arthropods":"enchanted_book",
+ "unbreaking":"enchanted_book","mending":"enchanted_book","unbreaking_iii":"enchanted_book",
+ "curse_of_vanishing":"enchanted_book","curse_of_binding":"enchanted_book","sharpness_v":"enchanted_book",
+ "looting_iii":"enchanted_book","fire_aspect_ii":"enchanted_book","sweeping_edge_iii":"enchanted_book",
+ "lit_furnace":"furnace","lit_blast_furnace":"blast_furnace","lit_smoker":"smoker",
+ "powered_redstone_lamp":"redstone_lamp","froglight":"ochre_froglight","soul_torch":"soul_torch",
+ "redstone_torch":"redstone_torch","soul_lantern":"soul_lantern","jack_o_lantern":"jack_o_lantern",
+ "powered_rail":"powered_rail","detector_rail":"detector_rail","activator_rail":"activator_rail",
+ "oak_pressure_plate":"oak_pressure_plate","stone_button":"stone_button","redstone_dust":"redstone"
+};
+function spriteId(entry){return SPRITE_OVERRIDES[entry.id]||entry.id}
+const TEXTURE_CDN="https://project-crafting.github.io/minecraft-auto-updated-textures-api/items/";
+function spriteUrl(entry){return TEXTURE_CDN+encodeURIComponent(spriteId(entry))+".png"}
+function validatePromptCatalog(){
+ for(const prompt of prompts){
+  const rares=prompt.answers.filter(a=>a.tier==="One in a Minellion");
+  if(rares.length!==1||rares[0].id!==prompt.special)throw new Error("Each prompt must contain exactly its manually assigned One in a Minellion answer: "+prompt.id);
+  const ids=prompt.answers.map(a=>a.id);
+  if(new Set(ids).size!==ids.length)throw new Error("Duplicate answer id in prompt: "+prompt.id);
+ }
+}
+validatePromptCatalog();
+
 const tierColors={"Uncommon":"#4ade80","Rare":"#38bdf8","Legendary":"#facc15","Mythic":"#e879f9","One in a Minellion":"#f0abfc"};
 let state=load(),mode="daily",questions=[],answers=[],index=0,blocksDug=0,seconds=20,timer=null,startedAt=0,cameraOffsetY=0,targetCameraOffsetY=0,currentY=64,cameraShake=0,previousAnimatedDepth=0,particles=[],audio=null,expanded=-1,filter="All",search="",soundOn=state.sound!==false,dayKey="";
 const today=()=>new Date().toISOString().slice(0,10);
