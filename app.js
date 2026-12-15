@@ -495,6 +495,53 @@ function drawSurface(surfaceY,originX){
   drawAnimal(originX+5*TILE_SIZE,sy-PIXEL_UNIT*6,"#e8e5db");
  }
 }
+const layerQueue=[];
+let layerToastActive=false;
+function drawTorch(x,y){
+ const u=PIXEL_UNIT;
+ const glow=ctx.createRadialGradient(x+TILE_SIZE*.5,y+TILE_SIZE*.45,0,x+TILE_SIZE*.5,y+TILE_SIZE*.45,TILE_SIZE*2.8);
+ glow.addColorStop(0,"rgba(255,180,82,.24)");glow.addColorStop(.45,"rgba(255,151,62,.10)");glow.addColorStop(1,"rgba(255,130,40,0)");
+ ctx.fillStyle=glow;ctx.fillRect(x-TILE_SIZE*2,y-TILE_SIZE*2,TILE_SIZE*5,TILE_SIZE*5);
+ ctx.fillStyle="#68452c";ctx.fillRect(x+7*u,y+8*u,2*u,6*u);
+ ctx.fillStyle="#a36b3d";ctx.fillRect(x+7*u,y+8*u,u,5*u);
+ ctx.fillStyle="#f6b84d";ctx.fillRect(x+6*u,y+5*u,4*u,4*u);
+ ctx.fillStyle="#ffe7a0";ctx.fillRect(x+7*u,y+4*u,2*u,3*u);
+ ctx.fillStyle="#f27938";ctx.fillRect(x+6*u,y+7*u,u,2*u);
+}
+function drawShaftLighting(originX,base,camera){
+ const from=Math.max(0,Math.floor(camera/TILE_SIZE)-12);
+ const to=Math.ceil((camera+ch-base)/TILE_SIZE);
+ for(let depth=from;depth<=to;depth++){
+  if(depth%8!==4)continue;
+  const sy=base+depth*TILE_SIZE-camera;
+  if(sy<-TILE_SIZE||sy>ch+TILE_SIZE)continue;
+  drawTorch(originX+TILE_SIZE,sy);
+ }
+ const playerY=base-TILE_SIZE;
+ const glow=ctx.createRadialGradient(originX+TILE_SIZE/2,playerY+TILE_SIZE/2,0,originX+TILE_SIZE/2,playerY+TILE_SIZE/2,TILE_SIZE*3.5);
+ glow.addColorStop(0,"rgba(255,181,94,.17)");glow.addColorStop(.55,"rgba(255,149,65,.06)");glow.addColorStop(1,"rgba(255,120,40,0)");
+ ctx.fillStyle=glow;ctx.fillRect(originX-TILE_SIZE*3,playerY-TILE_SIZE*3,TILE_SIZE*7,TILE_SIZE*7);
+}
+const DEPTH_MARKERS=[
+ {depth:8,label:"UNCOMMON 8+ · COAL"},{depth:12,label:"RARE 12+ · ORE VEINS"},
+ {depth:23,label:"CAVE SYSTEMS"},{depth:30,label:"AMETHYST GEODES"},
+ {depth:48,label:"IRON ORE PEAK"},{depth:64,label:"DEEPSLATE"},
+ {depth:94,label:"REDSTONE"},{depth:115,label:"ANCIENT CITY"},
+ {depth:122,label:"DIAMOND LEVEL"},{depth:128,label:"BEDROCK"}
+];
+function drawDepthMarkers(base,camera){
+ ctx.save();ctx.font='7px "Press Start 2P", monospace';ctx.textBaseline="middle";
+ for(const marker of DEPTH_MARKERS){
+  const y=base+marker.depth*TILE_SIZE-camera;
+  if(y<14||y>ch-14)continue;
+  ctx.strokeStyle="#dce8ff26";ctx.lineWidth=PIXEL_UNIT;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(cw,y);ctx.stroke();
+  const width=Math.min(cw-20,marker.label.length*5.3+16);
+  ctx.fillStyle="#111722c9";ctx.fillRect(8,y-10,width,20);
+  ctx.fillStyle="#d5dfedb8";ctx.fillText(marker.label,14,y+1);
+ }
+ ctx.restore();
+}
+
 function showNextLayerToast(){
  if(layerToastActive||!layerQueue.length)return;
  layerToastActive=true;const label=layerQueue.shift();
@@ -516,30 +563,33 @@ function updateAnimatedDepth(){
 function drawWorld(timestamp){
  ctx.imageSmoothingEnabled=false;ctx.fillStyle="#b8c9ff";ctx.fillRect(0,0,cw,ch);
  const base=Math.floor(ch*.62/TILE_SIZE)*TILE_SIZE;
- const centerCol=Math.floor(cw/(2*TILE_SIZE));
- const camera=Math.round(cameraOffsetY/(TILE_SIZE/ATLAS_TILE))*(TILE_SIZE/ATLAS_TILE);
+ const originX=Math.round(((cw-TILE_SIZE)/2)/PIXEL_UNIT)*PIXEL_UNIT;
+ const centerCol=0;
+ const camera=Math.round(cameraOffsetY/PIXEL_UNIT)*PIXEL_UNIT;
  const surfaceY=base-camera;
- ctx.save();ctx.translate(0,Math.round(Math.sin(timestamp/36)*cameraShake));
+ ctx.save();ctx.translate(0,Math.round(Math.sin(timestamp/36)*cameraShake/PIXEL_UNIT)*PIXEL_UNIT);
  if(surfaceY>0){
   ctx.fillStyle="#b8c9ff";ctx.fillRect(0,0,cw,surfaceY);
-  for(let i=0;i<40;i++){
-   const sx=Math.round((i*83+Math.sin(timestamp/190+i)*11)%Math.max(1,cw));
-   const sy=Math.round((i*47+Math.cos(timestamp/230+i)*9)%Math.max(1,surfaceY));
-   ctx.fillStyle="#ffffffbd";ctx.fillRect(sx,sy,2,2);
+  for(let i=0;i<46;i++){
+   const sx=Math.round((i*83+Math.sin(timestamp/190+i)*11)/PIXEL_UNIT)*PIXEL_UNIT;
+   const sy=Math.round((i*47+Math.cos(timestamp/230+i)*9)/PIXEL_UNIT)*PIXEL_UNIT;
+   ctx.fillStyle="#ffffffbd";ctx.fillRect((sx%Math.max(PIXEL_UNIT,cw)),sy,PIXEL_UNIT,PIXEL_UNIT);
   }
  }
- const firstDepth=Math.max(-2,Math.floor((camera-base)/TILE_SIZE)-1);
+ const firstDepth=Math.max(0,Math.floor((camera-base)/TILE_SIZE)-1);
  const lastDepth=Math.ceil((ch+camera-base)/TILE_SIZE)+1;
- const columns=Math.ceil(cw/TILE_SIZE)+1;
+ const firstCol=Math.floor(-originX/TILE_SIZE)-1;
+ const lastCol=Math.ceil((cw-originX)/TILE_SIZE)+1;
  for(let depth=firstDepth;depth<=lastDepth;depth++){
-  const y=Math.round(base+depth*TILE_SIZE-camera);
+  const y=Math.round((base+depth*TILE_SIZE-camera)/PIXEL_UNIT)*PIXEL_UNIT;
   if(y>ch+TILE_SIZE||y<-TILE_SIZE)continue;
-  for(let col=0;col<columns;col++)drawTile(col,depth,col*TILE_SIZE,y,centerCol);
+  for(let col=firstCol;col<=lastCol;col++)drawTile(col,depth,originX+col*TILE_SIZE,y,centerCol);
  }
- drawSurface(surfaceY);
- const cameraLag=Math.min(TILE_SIZE*3,Math.max(0,targetCameraOffsetY-cameraOffsetY)*.12);
- const playerY=Math.round((base-TILE_SIZE+cameraLag)/(TILE_SIZE/8))*(TILE_SIZE/8);
- drawSteveHead(ctx,centerCol*TILE_SIZE,playerY,TILE_SIZE);
+ drawSurface(surfaceY,originX);
+ drawShaftLighting(originX,base,camera);
+ drawDepthMarkers(base,camera);
+ const playerY=base-TILE_SIZE;
+ drawSteveHead(ctx,originX,playerY,TILE_SIZE);
  ctx.restore();
 }
 function startCameraDescent(score){
