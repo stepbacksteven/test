@@ -189,7 +189,7 @@ function start(which="daily"){
  questions=shuffle(prompts,rng(seed)).slice(0,7);answers=[];index=0;blocksDug=0;currentY=64;
  cameraOffsetY=0;targetCameraOffsetY=0;previousAnimatedDepth=0;cameraShake=0;cameraAnimation=null;descentTimer=null;particles=[];
  layerQueue.length=0;layerToastActive=false;$("#layer-toast").classList.remove("show");
- $("#descent-callout").classList.add("hidden");$("#countdown-overlay").classList.add("hidden");
+ $("#descent-callout").classList.add("hidden");$("#descent-callout").classList.remove("active");$("#countdown-overlay").classList.add("hidden");
  phase="countdown";show("game");$("#reveal").classList.add("hidden");$("#reveal").dataset.open="0";
  $("#game-bottom").classList.remove("hidden");renderHotbar();renderQuestion();startQuestionCountdown();audioUnlock();
 }
@@ -243,6 +243,7 @@ function finishAnswer(entry,raw="",timeout=false){
  if(record.score>0){
   phase="descent";startCameraDescent(record.score);
   $("#descent-points").textContent="+"+record.score+" BLOCKS";
+  $("#descent-callout").style.animationDuration=Math.min(2.4,.65+record.score*.032)+"s";
   $("#descent-name").textContent=entry.name.toUpperCase();
   $("#descent-callout").classList.remove("hidden");$("#descent-callout").classList.add("active");
   playSound("break");spawnParticles(Math.min(60,18+Math.round(record.score*1.5)));
@@ -347,7 +348,14 @@ $("#answer-breakdown").addEventListener("click",e=>{const b=e.target.closest("[d
 $("#answer-breakdown").addEventListener("input",e=>{if(e.target.matches("[data-search]")){search=e.target.value;const i=Number(e.target.dataset.search),pos=e.target.selectionStart,drawer=$("#drawer-"+i);const y=drawer.scrollTop;drawer.innerHTML=drawerHtml(i);drawer.scrollTop=y;const input=drawer.querySelector("[data-search]");input.focus();input.setSelectionRange(pos,pos)}});
 $("#copy").addEventListener("click",async()=>{const text="My Minellion dig: "+blocksDug+" blocks, Y "+yAt(blocksDug)+"\n"+answers.map((a,i)=>(i+1)+". "+a.answer+" (+"+a.score+")").join("\n");try{await navigator.clipboard.writeText(text);toast("RESULT COPIED")}catch{toast("COPY NOT AVAILABLE")}});
 $("#share").addEventListener("click",async()=>{const data={title:"My Minellion dig",text:"I dug "+blocksDug+" blocks in Minellion. Can you dig deeper?",url:location.href};try{if(navigator.share)await navigator.share(data);else await navigator.clipboard.writeText(data.text+" "+data.url)}catch{}});
-$("#challenge").addEventListener("click",()=>$("#share").click());$("#remind").addEventListener("click",()=>toast("DAILY RESET IS AT 00:00 UTC"));function returnHome(){clearInterval(timer);timer=null;blocksDug=0;currentY=64;cameraOffsetY=0;targetCameraOffsetY=0;previousAnimatedDepth=0;layerQueue.length=0;layerToastActive=false;$("#layer-toast").classList.remove("show");$("#reveal").dataset.open="0";show("home")}
+$("#challenge").addEventListener("click",()=>$("#share").click());$("#remind").addEventListener("click",()=>toast("DAILY RESET IS AT 00:00 UTC"));function returnHome(){
+ clearInterval(timer);clearInterval(countdownTimer);clearTimeout(descentTimer);
+ timer=null;countdownTimer=null;descentTimer=null;cameraAnimation=null;pendingReveal=null;phase="home";
+ blocksDug=0;currentY=64;cameraOffsetY=0;targetCameraOffsetY=0;previousAnimatedDepth=0;
+ layerQueue.length=0;layerToastActive=false;$("#layer-toast").classList.remove("show");
+ $("#descent-callout").classList.add("hidden");$("#descent-callout").classList.remove("active");
+ $("#countdown-overlay").classList.add("hidden");$("#reveal").dataset.open="0";show("home");
+}
 $("#return-home").addEventListener("click",returnHome);$("#idea-form").addEventListener("submit",e=>{e.preventDefault();const v=$("#idea").value.trim();if(!v)return;toast("THANKS FOR THE PROMPT IDEA");$("#idea").value=""});
 $("#past").addEventListener("click",()=>toast("PAST DIG ARCHIVE IS NOT CONNECTED"));$("#party").addEventListener("click",()=>toast("MULTIPLAYER IS NOT CONNECTED"));
 const canvas=$("#world"),ctx=canvas.getContext("2d",{alpha:false});
@@ -425,7 +433,7 @@ function textureForDepth(depth,col){
  if(layer.name==="Cave"){
   if(r>.965)return {index:4};if(r>.93)return {index:5};if(r>.86)return {index:3};return {index:2};
  }
- if(layer.name==="Iron"){if(r>.23)return {index:6};if(r>.91)return {index:5};return {index:2}}
+ if(layer.name==="Iron"){if(r>.91)return {index:5};if(r>.24)return {index:6};return {index:2}}
  if(layer.name==="Deepslate"){
   if(r>.982)return {index:7};if(r>.965)return {index:6,ore:"#b7a27c"};if(r>.945)return {index:5,ore:"#dc926e"};if(r>.92)return {index:4,ore:"#191b1e"};return {index:8};
  }
@@ -482,7 +490,8 @@ function drawCaveBones(x,y){
 }
 function drawTile(col,depth,x,y,centerCol){
  if(depth<0)return;
- if(col===centerCol&&depth<blocksDug){
+ const shaftDepth=phase==="results"?Math.max(blocksDug,64):blocksDug;
+ if(col===centerCol&&depth<shaftDepth){
   ctx.fillStyle="#05070c";ctx.fillRect(x,y,TILE_SIZE,TILE_SIZE);
   ctx.fillStyle="#171c25";ctx.fillRect(x,y,PIXEL_UNIT,TILE_SIZE);
   ctx.fillStyle="#303743";ctx.fillRect(x+PIXEL_UNIT,y,PIXEL_UNIT,TILE_SIZE);
