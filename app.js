@@ -42,6 +42,63 @@ const prompts=[
  ]}
 ];
 
+prompts.push(
+ {id:"blocks_general",category:"BLOCKS",wikiCategory:"Blocks",text:"Name any naturally generated Minecraft block.",special:"crying_obsidian",answers:[
+  A("Dirt","Uncommon",8,[],"▦"),A("Stone","Uncommon",9,[],"▧"),A("Granite","Rare",12,[],"▧"),A("Diorite","Rare",13,[],"▧"),
+  A("Andesite","Uncommon",10,[],"▧"),A("Deepslate","Rare",14,[],"▧"),A("Tuff","Uncommon",8,[],"▧"),A("Calcite","Legendary",18,[],"▧"),
+  A("Bedrock","Mythic",22,[],"▣"),A("Sand","Uncommon",9,[],"▦"),A("Gravel","Uncommon",8,[],"▦"),A("Clay","Rare",13,[],"▦"),
+  A("Obsidian","Legendary",19,[],"▦"),A("Cobblestone","Uncommon",10,[],"▧"),A("Coal Ore","Uncommon",9,[],"●"),A("Copper Ore","Rare",13,[],"◆"),
+  A("Iron Ore","Rare",14,[],"◆"),A("Gold Ore","Legendary",18,[],"◆"),A("Redstone Ore","Rare",15,[],"◆"),A("Diamond Ore","Mythic",24,[],"◆"),
+  A("Emerald Ore","Mythic",23,[],"◆"),A("Lapis Lazuli Ore","Rare",14,[],"◆"),A("Amethyst Block","Legendary",19,[],"✦"),
+  A("Oak Log","Uncommon",10,[],"▦"),A("Moss Block","Rare",12,[],"▧"),A("Crying Obsidian","One in a Minellion",30,[],"◈")
+ ]},
+ {id:"hostile_mobs",category:"MOBS",wikiCategory:"Hostile mobs",text:"Name a hostile Minecraft mob.",special:"warden",answers:[
+  A("Zombie","Uncommon",8,[],"♟"),A("Skeleton","Uncommon",9,[],"♟"),A("Creeper","Rare",13,[],"♟"),A("Spider","Uncommon",10,[],"♟"),
+  A("Enderman","Legendary",18,[],"♟"),A("Witch","Mythic",22,[],"♟"),A("Slime","Rare",12,[],"◉"),A("Phantom","Rare",14,[],"♟"),
+  A("Pillager","Legendary",17,[],"♟"),A("Ravager","Mythic",23,[],"♟"),A("Evoker","Mythic",24,[],"♟"),A("Wither Skeleton","Legendary",19,[],"♟"),
+  A("Blaze","Rare",15,[],"♟"),A("Ghast","Mythic",21,[],"♟"),A("Drowned","Rare",13,[],"♟"),A("Hoglin","Legendary",18,[],"♟"),
+  A("Magma Cube","Rare",14,[],"◉"),A("Silverfish","Uncommon",10,[],"♟"),A("Vindicator","Mythic",22,[],"♟"),A("Warden","One in a Minellion",30,[],"♟")
+ ]},
+ {id:"passive_mobs",category:"MOBS",wikiCategory:"Passive mobs",text:"Name a passive Minecraft mob.",special:"sniffer",answers:[
+  A("Pig","Uncommon",8,[],"♟"),A("Sheep","Uncommon",9,[],"♟"),A("Cow","Uncommon",10,[],"♟"),A("Chicken","Uncommon",8,[],"♟"),
+  A("Horse","Rare",13,[],"♞"),A("Cat","Rare",12,[],"♟"),A("Fox","Legendary",18,[],"♟"),A("Axolotl","Mythic",22,[],"♟"),
+  A("Villager","Rare",14,[],"♙"),A("Panda","Rare",13,[],"♟"),A("Camel","Legendary",17,[],"♟"),A("Armadillo","Mythic",23,[],"♟"),
+  A("Rabbit","Uncommon",10,[],"♟"),A("Mooshroom","Legendary",19,[],"♟"),A("Donkey","Rare",12,[],"♞"),A("Frog","Rare",14,[],"♟"),
+  A("Turtle","Uncommon",9,[],"♟"),A("Parrot","Rare",15,[],"♟"),A("Allay","Mythic",21,[],"♟"),A("Sniffer","One in a Minellion",30,[],"♟")
+ ]},
+ {id:"biomes_general",category:"BIOMES",wikiCategory:"Biomes",text:"Name a biome found in the Overworld.",special:"mushroom_fields",answers:[
+  A("Plains","Uncommon",8,[],"▦"),A("Forest","Uncommon",9,[],"♣"),A("Birch Forest","Rare",13,[],"♣"),A("Dark Forest","Legendary",18,[],"♣"),
+  A("Taiga","Uncommon",10,[],"♣"),A("Snowy Plains","Rare",12,[],"❄"),A("Desert","Uncommon",9,[],"▦"),A("Savanna","Rare",14,[],"▦"),
+  A("Jungle","Rare",15,[],"♣"),A("Bamboo Jungle","Legendary",19,[],"♣"),A("Swamp","Uncommon",10,[],"▦"),A("Mangrove Swamp","Mythic",22,[],"♣"),
+  A("Cherry Grove","Mythic",23,[],"♣"),A("Badlands","Legendary",17,[],"▦"),A("Meadow","Rare",13,[],"♣"),A("Grove","Rare",12,[],"♣"),
+  A("Lush Caves","Legendary",18,[],"▧"),A("Dripstone Caves","Rare",14,[],"▧"),A("Deep Dark","Mythic",24,[],"◈"),
+  A("Mushroom Fields","One in a Minellion",30,[],"♣")
+ ]},
+ {id:"structures",category:"STRUCTURES",wikiCategory:"Generated structures",text:"Name a structure that generates in a Minecraft world.",special:"trial_chambers",answers:[
+  A("Village","Uncommon",9,[],"▥"),A("Stronghold","Rare",14,[],"▥"),A("Mineshaft","Uncommon",10,[],"▥"),A("Desert Pyramid","Rare",13,[],"▥"),
+  A("Jungle Temple","Legendary",18,[],"▥"),A("Witch Hut","Rare",12,[],"▥"),A("Ocean Monument","Mythic",22,[],"▥"),A("Woodland Mansion","Mythic",24,[],"▥"),
+  A("Pillager Outpost","Rare",15,[],"▥"),A("Shipwreck","Uncommon",8,[],"▥"),A("Buried Treasure","Rare",14,[],"▥"),A("Ruined Portal","Legendary",17,[],"▥"),
+  A("Bastion Remnant","Mythic",23,[],"▥"),A("Nether Fortress","Legendary",19,[],"▥"),A("End City","Mythic",21,[],"▥"),A("Ancient City","Legendary",18,[],"▥"),
+  A("Trail Ruins","Rare",13,[],"▥"),A("Geode","Rare",12,[],"▥"),A("Trial Chambers","One in a Minellion",30,[],"▥")
+ ]},
+ {id:"status_effects",category:"EFFECTS",wikiCategory:"Status effects",text:"Name a status effect in Minecraft.",special:"wind_charged",answers:[
+  A("Speed","Uncommon",8,[],"✦"),A("Slowness","Uncommon",9,[],"✦"),A("Haste","Rare",13,[],"✦"),A("Mining Fatigue","Rare",14,[],"✦"),
+  A("Strength","Uncommon",10,[],"✦"),A("Instant Health","Rare",12,[],"✚"),A("Instant Damage","Legendary",18,[],"✚"),A("Jump Boost","Uncommon",9,[],"↑"),
+  A("Regeneration","Rare",15,[],"✚"),A("Resistance","Rare",13,[],"◇"),A("Fire Resistance","Uncommon",10,[],"♨"),A("Water Breathing","Rare",14,[],"≈"),
+  A("Invisibility","Legendary",19,[],"◌"),A("Night Vision","Rare",12,[],"☼"),A("Poison","Rare",13,[],"☠"),A("Wither","Mythic",22,[],"☠"),
+  A("Weakness","Uncommon",8,[],"✦"),A("Absorption","Legendary",17,[],"◇"),A("Levitation","Mythic",24,[],"↑"),A("Darkness","Mythic",23,[],"◈"),
+  A("Bad Omen","Rare",15,[],"☠"),A("Hero of the Village","Legendary",18,[],"♙"),A("Wind Charged","One in a Minellion",30,[],"➶")
+ ]},
+ {id:"items_general",category:"ITEMS",wikiCategory:"Items",text:"Name an item a player can collect in Minecraft.",special:"elytra",answers:[
+  A("Diamond","Uncommon",8,[],"◆"),A("Emerald","Rare",13,[],"◆"),A("Netherite Ingot","Legendary",18,[],"◆"),A("Totem of Undying","Mythic",23,[],"✚"),
+  A("Trident","Legendary",19,[],"⚒"),A("Shield","Uncommon",9,[],"▣"),A("Bow","Uncommon",10,[],"➶"),A("Crossbow","Rare",14,[],"➶"),
+  A("Fishing Rod","Uncommon",8,[],"╫"),A("Clock","Rare",12,[],"◷"),A("Compass","Uncommon",10,[],"◇"),A("Spyglass","Rare",15,[],"◉"),
+  A("Brush","Rare",13,[],"╫"),A("Recovery Compass","Mythic",22,[],"◇"),A("Echo Shard","Legendary",17,[],"◆"),A("Heart of the Sea","Mythic",24,[],"◉"),
+  A("Nautilus Shell","Rare",14,[],"◉"),A("Goat Horn","Rare",12,[],"♫"),A("Music Disc","Legendary",18,[],"♫"),A("Name Tag","Uncommon",9,[],"▤"),
+  A("Ender Pearl","Rare",14,[],"◉"),A("Eye of Ender","Mythic",21,[],"◉"),A("Shulker Shell","Legendary",19,[],"▣"),A("Elytra","One in a Minellion",30,[],"◈")
+ ]}
+);
+
 const EXTRA={
  light:[
   A("Soul Torch","Uncommon",8,[],"♨"),A("Redstone Torch","Uncommon",9,[],"♨"),A("Soul Lantern","Rare",14,[],"♨"),
