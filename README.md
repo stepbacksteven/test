@@ -9,8 +9,8 @@ GitHub Pages: https://stepbacksteven.github.io/test/
 
 ## Gameplay
 - Ten curated prompt categories. Each run selects seven in shuffled order. The daily selection is deterministic for the UTC date, while Unlimited creates a new shuffle.
-- Each prompt has its own curated answer catalog with aliases and fixed block rewards.
-- Every prompt has exactly one manually assigned `One in a Minellion` answer. The catalog validates this when the app starts.
+- Ten reusable prompt catalogs contain 210 curated answer entries across the ten prompts, with aliases and fixed block rewards. Some Minecraft answers legitimately appear in more than one prompt.
+- Every prompt has exactly one manually assigned `One in a Minellion` answer. The catalog validates both that rule and every rarity's point range when the app starts.
 - Rarity tiers are Uncommon (8-11), Rare (12-15), Legendary (16-19), Mythic (20-25), and One in a Minellion (30).
 - A three-second countdown precedes every prompt. The active answer window lasts 20 seconds.
 - Accepted answers trigger a paced camera descent. The rarity reveal appears after the camera reaches the new depth. Timeouts reveal immediately with zero blocks.
