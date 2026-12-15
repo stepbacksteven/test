@@ -27,6 +27,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #f8d7
 .menu-control span{display:block;width:20px;height:3px;background:#f7f8f6;border:1px solid #56616d;box-shadow:1px 1px #56616d}
 .sound-control svg{width:27px;height:27px;color:#f7f8f6;filter:drop-shadow(1px 1px #59616c)}
 .sound-wave{display:none}.sound-control.sound-on .sound-wave{display:block}.sound-control.sound-on .sound-muted{display:none}
+body[data-screen="game-screen"] .title-lockup,body[data-screen="results-screen"] .title-lockup{display:none}
 .title-lockup{position:absolute;left:50%;top:12px;transform:translateX(-50%);text-align:center;white-space:nowrap}
 .title-lockup h1{margin:0;color:#f3f5f1;font:clamp(22px,4vw,39px)/1.25 var(--pixel);letter-spacing:-3px;
   -webkit-text-stroke:1px #56616b;text-shadow:0 3px 0 #858e99,0 6px 0 #596572,3px 7px 0 #35434e,0 10px 12px #46556366}
