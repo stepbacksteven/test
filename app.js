@@ -501,7 +501,7 @@ function drawCaveBones(x,y){
 }
 function drawTile(col,depth,x,y,centerCol){
  if(depth<0)return;
- const shaftDepth=phase==="results"?Math.max(blocksDug,64):blocksDug;
+ const shaftDepth=phase==="results"?Math.max(blocksDug,80):blocksDug;
  if(col===centerCol&&depth<shaftDepth){
   ctx.fillStyle="#05070c";ctx.fillRect(x,y,TILE_SIZE,TILE_SIZE);
   ctx.fillStyle="#171c25";ctx.fillRect(x,y,PIXEL_UNIT,TILE_SIZE);
@@ -614,7 +614,7 @@ function drawWorld(timestamp){
  const base=Math.floor(ch*.62/TILE_SIZE)*TILE_SIZE;
  const originX=Math.round(((cw-TILE_SIZE)/2)/PIXEL_UNIT)*PIXEL_UNIT;
  const centerCol=0;
- const cameraSource=phase==="results"?Math.max(cameraOffsetY,64*TILE_SIZE):cameraOffsetY;
+ const cameraSource=phase==="results"?Math.max(cameraOffsetY,80*TILE_SIZE):cameraOffsetY;
  const camera=Math.round(cameraSource/PIXEL_UNIT)*PIXEL_UNIT;
  const surfaceY=base-camera;
  ctx.save();ctx.translate(0,Math.round(Math.sin(timestamp/36)*cameraShake/PIXEL_UNIT)*PIXEL_UNIT);
