@@ -15,10 +15,10 @@ button{cursor:pointer;color:inherit}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #f8d76c;outline-offset:3px}
 .hidden{display:none!important}
 .world-scene{
-  position:fixed;inset:0;width:100%;height:100%;z-index:-1;
+  position:fixed;inset:0;width:100%;height:100%;z-index:0;
   image-rendering:pixelated;shape-rendering:crispEdges;pointer-events:none;
 }
-.site-shell{position:relative;min-height:100vh;width:100%;overflow:hidden}
+.site-shell{position:relative;z-index:1;min-height:100vh;width:100%;overflow:hidden}
 .topbar{position:absolute;top:17px;left:22px;right:22px;z-index:4;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
 .corner-control{pointer-events:auto;width:45px;height:45px;display:grid;place-content:center;gap:4px;
   border:3px solid #e9f1f3;border-right-color:#66717d;border-bottom-color:#66717d;
@@ -85,7 +85,7 @@ main{position:relative;z-index:1}
 .footer-links{display:flex;align-items:center;gap:9px;white-space:nowrap}
 .footer-links button,.footer-links a{padding:0;border:0;background:none;color:#e9e6f1;text-decoration:none;font-size:8px;font-weight:800}
 .footer-links button:hover,.footer-links a:hover{color:#f4d46e;text-decoration:underline}
-.game-screen,.results-screen{position:relative;min-height:100vh;padding:82px 20px 155px;max-width:1100px;margin:0 auto}
+.game-screen,.results-screen{position:relative;min-height:100vh;padding:82px 20px 35px;max-width:1100px;margin:0 auto}
 .game-topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 auto 11px;max-width:870px}
 .game-top-center{display:flex;align-items:center;gap:12px;color:#fff;text-shadow:1px 2px #45505d}
 .mode-chip,.question-counter{font:8px var(--pixel);color:#fff;text-shadow:1px 2px #4c5967}
