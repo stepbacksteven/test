@@ -230,10 +230,21 @@ function finishGame(){
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function renderDepth(blocks){
-  const y=yFromBlocks(blocks);$("#depth-number").textContent="Y: "+y;$("#blocks-count").textContent=blocks;$("#layer-name").textContent=layerAt(y);$("#depth-world").textContent=y<=-65?"THE NETHER":"THE OVERWORLD";
+  const y=yFromBlocks(blocks);
+  $("#depth-number").textContent="Y: "+y;
+  $("#blocks-count").textContent=blocks;
+  $("#layer-name").textContent=layerAt(y);
+  $("#depth-world").textContent=y<=-65?"THE NETHER":"THE OVERWORLD";
   $("#inventory-count").textContent=blocks+" BLOCKS COLLECTED";
+  const depthProgress=Math.min(1,Math.max(0,blocks/128));
+  const playerTop=8+depthProgress*78;
+  const player=$(".shaft-player"),line=$(".shaft-depth-line"),marker=$(".shaft-marker");
+  if(player)player.style.top=playerTop+"%";
+  if(line)line.style.top=(playerTop+5)+"%";
+  if(marker){marker.style.top=(playerTop+8)+"%";marker.textContent="YOU ARE HERE · Y "+y;}
   const counts=Array.from({length:5},(_,i)=>Math.min(64,Math.max(0,blocks-i*64)));
-  const slots=[...$("#hotbar").children];slots.slice(0,5).forEach((s,i)=>{const small=s.querySelector("small");if(small)small.textContent=counts[i]||0});
+  const slots=[...$("#hotbar").children];
+  slots.slice(0,5).forEach((slot,i)=>{const small=slot.querySelector("small");if(small)small.textContent=counts[i]||0});
 }
 function modalContent(type){
   if(type==="how")return '<h3>Seven prompts. One daily dig.</h3><p>Everyone receives the same seven Minecraft prompts each day. You have 20 seconds to enter a valid answer for each one.</p><p>The fewer players who name the same thing, the deeper that answer should dig. Think niche, but make sure your answer is real and fits the prompt.</p><h3>How digging works</h3><p>You start at Y 64. Every block earned moves you one level down. Bedrock is at Y -64, and the Nether lies below.</p><h3>What counts?</h3><p>Official Minecraft blocks, mobs, items, biomes, and enchantments count across Java, Bedrock, Education, China, snapshots, and older versions. Material and colour variants can be entered by their full names.</p><p>The game checks its built-in reference list first. If it cannot find your answer, it checks the Minecraft Wiki for a page in the right category. Wiki checks need an internet connection.</p><p class="wiki-note">The original uses shared player answer data to calculate rarity. This recreation uses a local estimate and cannot reproduce the original live percentages.</p>';
