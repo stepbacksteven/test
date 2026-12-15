@@ -61,14 +61,13 @@ function makeQuestions(mode="daily",offset=0){
   const bank=shuffle(questionBank,rng);
   const chosen=[];
   for(const q of bank){if(chosen.length===7)break;if(entries.filter(e=>isEligible(e,q)).length>=(q.introducedAfter?3:4))chosen.push(q)}
-  return chosen.map((q,i)=>({...q,id:i,answers:shuffle(entries.filter(e=>isEligible(e,q)),rng)}));
+  return chosen.map((q,i)=>{const answers=shuffle(entries.filter(e=>isEligible(e,q)),rng);const rarest=answers.reduce((best,e)=>!best||e.rarity<best.rarity?e:best,null);return {...q,id:i,answers,oneInMinellionId:rarest?rarest.id:null}});
 }
 function rarityFor(entry,q){
-  let score=Math.round(34-entry.rarity*0.65);
-  if(entry.rarity<=6)score=30;
-  return Math.max(5,Math.min(30,score));
+  if(q.oneInMinellionId===entry.id)return 30;
+  return Math.max(5,Math.min(25,Math.round(27-entry.rarity*0.5)));
 }
-function tierFor(score){if(score>=30)return"ONE IN A MINELLION";if(score>=23)return"MYTHIC";if(score>=18)return"LEGENDARY";if(score>=14)return"RARE";if(score>=10)return"UNCOMMON";return"BASIC"}
+function tierFor(score){if(score===30)return"ONE IN A MINELLION";if(score>=20)return"MYTHIC";if(score>=16)return"LEGENDARY";if(score>=12)return"RARE";if(score>=8)return"UNCOMMON";if(score>=5)return"BASIC";return"NOT FOUND"}
 function layerAt(y){if(y<=-92)return"Nether Fortress";if(y<=-65)return"Nether";if(y<=-64)return"Bedrock";if(y<=-58)return"Diamond level";if(y<=-51)return"Ancient City";if(y<=-30)return"Redstone";if(y<=0)return"Deepslate";if(y<=16)return"Iron level";if(y<=41)return"Cave";if(y<=58)return"Stone";return"Grass"}
 function yFromBlocks(blocks){return 64-blocks}
 function showScreen(id){["home-screen","game-screen","results-screen"].forEach(x=>$("#"+x).classList.toggle("hidden",x!==id));window.scrollTo({top:0,behavior:"smooth"})}
