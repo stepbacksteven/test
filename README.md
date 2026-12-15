@@ -26,3 +26,10 @@ The rarity scores and pick-rate percentages are curated estimates. The histogram
 Potato Party, friends, sign-in, cloud sync, shared leaderboards, reminders, and past-dig archives are visual entry points only. They are not connected to an online backend. The prompt idea form currently gives local confirmation and does not transmit suggestions.
 
 This is an independent fan-made project. It is not an official Minecraft product and is not approved by or associated with Mojang or Microsoft.
+
+
+## Pixel sprite assets and descent renderer
+- The supplied 3×3 block sheet is sliced into `assets/block-atlas.png`, a 48×48 atlas containing nine 16×16 textures: dirt, snow-topped grass, stone, cobblestone, coal ore, copper ore, iron ore, gold ore, and deepslate.
+- Canvas tiles render at 32×32 CSS pixels with image smoothing disabled. The Steve head is drawn from an 8×8 pixel map at exactly one tile wide.
+- The camera follows the earned depth with requestAnimationFrame easing. A one-tile dark shaft is carved through previously dug rows. The HUD's Y coordinate follows the animated camera depth, while the block total updates when the reward is earned.
+- Additional redstone, diamond, Nether, and bedrock detail uses tint/ore overlays on the closest available supplied textures because the uploaded sheet does not include separate sprites for those blocks.
