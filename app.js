@@ -1,313 +1,105 @@
-const $ = (s) => document.querySelector(s);
-const DAY_MS = 86400000;
-const STORAGE_KEY = "minellion-local-v1";
-
-const entries = [
-  ["Stone","block","1.0",0,["java","bedrock"],"Stone",42],["Dirt","block","1.0",0,["java","bedrock"],"Dirt",39],["Cobblestone","block","1.0",0,["java","bedrock"],"Cobblestone",36],["Oak Planks","block","1.0",0,["java","bedrock"],"Oak_Planks",33],["Obsidian","block","1.0",0,["java","bedrock"],"Obsidian",23],["Glowstone","block","1.0",0,["java","bedrock"],"Glowstone",20],["Sea Lantern","block","1.8",0,["java","bedrock"],"Sea_Lantern",17],["Magma Block","block","1.10",0,["java","bedrock"],"Magma_Block",19],["Observer","block","1.11",0,["java","bedrock"],"Observer",14],["Blue Ice","block","1.13",0,["java","bedrock"],"Blue_Ice",13],["Scaffolding","block","1.14",0,["java","bedrock"],"Scaffolding",18],["Honey Block","block","1.15",0,["java","bedrock"],"Honey_Block",15],["Target","block","1.16",0,["java","bedrock"],"Target",16],["Respawn Anchor","block","1.16",0,["java","bedrock"],"Respawn_Anchor",12],["Amethyst Block","block","1.17",0,["java","bedrock"],"Amethyst_Block",16],["Sculk Sensor","block","1.19",0,["java","bedrock"],"Sculk_Sensor",13],["Frogspawn","block","1.19",0,["java","bedrock"],"Frogspawn",12],["Mud Bricks","block","1.19",0,["java","bedrock"],"Mud_Bricks",15],["Cherry Log","block","1.20",0,["java","bedrock"],"Cherry_Log",17],["Decorated Pot","block","1.20",0,["java","bedrock"],"Decorated_Pot",12],["Suspicious Sand","block","1.20",0,["java","bedrock"],"Suspicious_Sand",14],["Calibrated Sculk Sensor","block","1.20",0,["java","bedrock"],"Calibrated_Sculk_Sensor",10],["Crafter","block","1.21",0,["java","bedrock"],"Crafter",9],["Trial Spawner","block","1.21",0,["java","bedrock"],"Trial_Spawner",8],["Vault","block","1.21",0,["java","bedrock"],"Vault",7],["Copper Bulb","block","1.21",0,["java","bedrock"],"Copper_Bulb",10],["Tuff Bricks","block","1.21",0,["java","bedrock"],"Tuff_Bricks",11],["Pale Oak Planks","block","1.21.4",0,["java","bedrock"],"Pale_Oak_Planks",7],["Eyeblossom","block","1.21.4",0,["java","bedrock"],"Eyeblossom",6],
-  ["Pig","mob","1.0",0,["java","bedrock"],"Pig",40],["Zombie","mob","1.0",0,["java","bedrock"],"Zombie",40],["Creeper","mob","1.0",0,["java","bedrock"],"Creeper",38],["Enderman","mob","1.8",0,["java","bedrock"],"Enderman",31],["Witch","mob","1.4",0,["java","bedrock"],"Witch",26],["Shulker","mob","1.9",0,["java","bedrock"],"Shulker",19],["Phantom","mob","1.13",0,["java","bedrock"],"Phantom",22],["Drowned","mob","1.13",0,["java","bedrock"],"Drowned",22],["Panda","mob","1.14",0,["java","bedrock"],"Panda",17],["Piglin","mob","1.16",0,["java","bedrock"],"Piglin",25],["Hoglin","mob","1.16",0,["java","bedrock"],"Hoglin",15],["Axolotl","mob","1.17",0,["java","bedrock"],"Axolotl",22],["Glow Squid","mob","1.17",0,["java","bedrock"],"Glow_Squid",13],["Goat","mob","1.17",0,["java","bedrock"],"Goat",20],["Allay","mob","1.19",0,["java","bedrock"],"Allay",15],["Warden","mob","1.19",0,["java","bedrock"],"Warden",21],["Frog","mob","1.19",0,["java","bedrock"],"Frog",18],["Sniffer","mob","1.20",0,["java","bedrock"],"Sniffer",11],["Camel","mob","1.20",0,["java","bedrock"],"Camel",15],["Breeze","mob","1.21",0,["java","bedrock"],"Breeze",10],["Bogged","mob","1.21",0,["java","bedrock"],"Bogged",8],["Armadillo","mob","1.20",0,["java","bedrock"],"Armadillo",14],["Creaking","mob","1.21.4",0,["java","bedrock"],"Creaking",7],
-  ["Trident","item","1.13",0,["java","bedrock"],"Trident",21],["Elytra","item","1.9",0,["java","bedrock"],"Elytra",27],["Totem of Undying","item","1.11",0,["java","bedrock"],"Totem_of_Undying",19],["Heart of the Sea","item","1.13",0,["java","bedrock"],"Heart_of_the_Sea",14],["Phantom Membrane","item","1.13",0,["java","bedrock"],"Phantom_Membrane",17],["Honeycomb","item","1.15",0,["java","bedrock"],"Honeycomb",19],["Netherite Ingot","item","1.16",0,["java","bedrock"],"Netherite_Ingot",20],["Pigstep","item","1.16",0,["java","bedrock"],"Music_Disc",10],["Goat Horn","item","1.19",0,["java","bedrock"],"Goat_Horn",13],["Echo Shard","item","1.19",0,["java","bedrock"],"Echo_Shard",9],["Recovery Compass","item","1.19",0,["java","bedrock"],"Recovery_Compass",12],["Disc Fragment","item","1.19",0,["java","bedrock"],"Disc_Fragment_5",8],["Brush","item","1.20",0,["java","bedrock"],"Brush",12],["Sniffer Egg","item","1.20",0,["java","bedrock"],"Sniffer_Egg",10],["Smithing Template","item","1.20",0,["java","bedrock"],"Smithing_Template",14],["Mace","item","1.21",0,["java","bedrock"],"Mace",8],["Wind Charge","item","1.21",0,["java","bedrock"],"Wind_Charge",9],["Ominous Bottle","item","1.21",0,["java","bedrock"],"Ominous_Bottle",7],["Resin Clump","item","1.21.4",0,["java","bedrock"],"Resin_Clump",6],["Heavy Core","item","1.21",0,["java","bedrock"],"Heavy_Core",7],
-  ["Cherry Grove","biome","1.20",0,["java","bedrock"],"Cherry_Grove",18],["Mangrove Swamp","biome","1.19",0,["java","bedrock"],"Mangrove_Swamp",21],["Deep Dark","biome","1.19",0,["java","bedrock"],"Deep_Dark",23],["Meadow","biome","1.18",0,["java","bedrock"],"Meadow",20],["Lush Caves","biome","1.18",0,["java","bedrock"],"Lush_Caves",19],["Dripstone Caves","biome","1.18",0,["java","bedrock"],"Dripstone_Caves",16],["Basalt Deltas","biome","1.16",0,["java","bedrock"],"Basalt_Deltas",14],["Soul Sand Valley","biome","1.16",0,["java","bedrock"],"Soul_Sand_Valley",15],["Warped Forest","biome","1.16",0,["java","bedrock"],"Warped_Forest",18],["Bamboo Jungle","biome","1.14",0,["java","bedrock"],"Bamboo_Jungle",17],
-  ["Mending","enchantment","1.9",0,["java","bedrock"],"Mending",20],["Frost Walker","enchantment","1.9",0,["java","bedrock"],"Frost_Walker",16],["Soul Speed","enchantment","1.16",0,["java","bedrock"],"Soul_Speed",13],["Swift Sneak","enchantment","1.19",0,["java","bedrock"],"Swift_Sneak",11],["Breach","enchantment","1.21",0,["java","bedrock"],"Breach",8],["Density","enchantment","1.21",0,["java","bedrock"],"Density",8],["Wind Burst","enchantment","1.21",0,["java","bedrock"],"Wind_Burst",7]
-].map(([name,category,intro,removed,editions,slug,rarity],i)=>({id:i,name,category,intro,removed,editions,slug,rarity,aliases:[],wiki:"https://minecraft.wiki/w/"+slug}));
-
-const questionBank = [
-  {text:"Name any block in Minecraft.",category:"block",edition:"all",version:"ALL",hint:"Any block from any official Minecraft version counts."},
-  {text:"Name a mob in Minecraft.",category:"mob",edition:"all",version:"ALL",hint:"Think of passive, neutral, and hostile mobs."},
-  {text:"Name an item in Minecraft.",category:"item",edition:"all",version:"ALL",hint:"Tools, food, equipment, and other items count."},
-  {text:"Name a Minecraft biome.",category:"biome",edition:"all",version:"ALL",hint:"Overworld, Nether, and End biomes count."},
-  {text:"Name an enchantment in Minecraft.",category:"enchantment",edition:"all",version:"ALL",hint:"Any official enchantment counts."},
-  {text:"Name a block found in the Overworld.",category:"block",edition:"all",version:"ALL",hint:"Think about caves, oceans, villages, and the surface."},
-  {text:"Name a hostile or neutral mob.",category:"mob",edition:"all",version:"ALL",hint:"Any official hostile or neutral mob counts."},
-  {text:"Name a placeable or usable Minecraft item.",category:"item",edition:"all",version:"ALL",hint:"Think beyond the basic tools."},
-  {text:"Name a biome found outside the Overworld.",category:"biome",edition:"all",version:"ALL",hint:"The Nether and End each have their own biomes."},
-  {text:"Name an enchantment that can go on equipment.",category:"enchantment",edition:"all",version:"ALL",hint:"Consider armor, tools, weapons, and books."},
-  {text:"Name a block added in any Minecraft update.",category:"block",edition:"all",version:"ALL",hint:"Older and newer official versions count."},
-  {text:"Name a passive or neutral mob.",category:"mob",edition:"all",version:"ALL",hint:"Farm animals are only the beginning."},
-  {text:"Name a food or utility item.",category:"item",edition:"all",version:"ALL",hint:"Any official item in the game counts."},
-  {text:"Name an Overworld biome.",category:"biome",edition:"all",version:"ALL",hint:"Consider caves, mountains, oceans, and forests."},
-  {text:"Name a combat or movement enchantment.",category:"enchantment",edition:"all",version:"ALL",hint:"There are enchantments for more than swords."}
+"use strict";
+const $=s=>document.querySelector(s), DAY=86400000, STORE="minellion-refactor-v3";
+const layers=[
+ {name:"Grass",start:0,end:5,color:"#719b50",icon:"▦"},{name:"Stone",start:6,end:22,color:"#72777b",icon:"▧"},
+ {name:"Cave",start:23,end:47,color:"#3d4148",icon:"◼"},{name:"Iron",start:48,end:63,color:"#9a795f",icon:"◆"},
+ {name:"Deepslate",start:64,end:93,color:"#292c33",icon:"◈"},{name:"Redstone",start:94,end:114,color:"#743e42",icon:"◆"},
+ {name:"Ancient City",start:115,end:121,color:"#243b49",icon:"▣"},{name:"Diamond",start:122,end:127,color:"#398e9d",icon:"◆"},
+ {name:"Bedrock",start:128,end:128,color:"#17191d",icon:"▩"},{name:"The Nether",start:129,end:155,color:"#672c26",icon:"▧"},
+ {name:"Nether Fortress",start:156,end:9999,color:"#3b2427",icon:"▥"}
 ];
-
-let state = loadState();
-let currentQuestions = [];
-let currentIndex = 0;
-let currentAnswers = [];
-let timerId = null;
-let secondsLeft = 20;
-let gameMode = "daily";
-let gameStarted = false;
-let answerResolving = false;
-let answerLocked = false;
-let timeExpired = false;
-let advanceTimer = null;
-let lookupController = null;
-let turnToken = 0;
-
-function loadState(){
-  try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||defaultState()}catch{return defaultState()}
-}
-function defaultState(){return {knowledge:{},streak:0,lastDaily:null,best:0,history:{},username:"",sound:false}}
-function saveState(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
-function todayUTC(){return new Date().toISOString().slice(0,10)}
-function hashString(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
-function seeded(seed){let a=seed>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
-function shuffle(items,rng){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function versionText(v,q){return v==="ALL"?"ALL EDITIONS · ALL VERSIONS":"JAVA · "+v+(q&&q.introducedAfter?"+":"")}
-function compareVersions(a,b){const aa=String(a).split(".").map(Number),bb=String(b).split(".").map(Number);for(let i=0;i<Math.max(aa.length,bb.length);i++){const x=aa[i]||0,y=bb[i]||0;if(x!==y)return x-y}return 0}
-function isEligible(entry,q){if(entry.category!==q.category)return false;if(q.edition!=="all"&&!entry.editions.includes(q.edition))return false;if(q.version==="ALL")return true;if(q.exactIntro&&compareVersions(entry.intro,q.version)!==0)return false;if(q.introducedAfter&&compareVersions(entry.intro,q.version)<0)return false;if(!q.exactIntro&&!q.introducedAfter&&compareVersions(entry.intro,q.version)>0)return false;return !entry.removed||compareVersions(entry.removed,q.version)>=0}
-function makeQuestions(mode="daily",offset=0){
-  const day=new Date(Date.now()+offset*DAY_MS).toISOString().slice(0,10);
-  const seedMode=mode==="past"?"daily":mode;
-  const rng=seeded(hashString(day+"|minellion|"+seedMode));
-  const bank=shuffle(questionBank,rng);
-  const chosen=[];
-  for(const q of bank){if(chosen.length===7)break;if(entries.filter(e=>isEligible(e,q)).length>=(q.introducedAfter?3:4))chosen.push(q)}
-  return chosen.map((q,i)=>{const answers=shuffle(entries.filter(e=>isEligible(e,q)),rng);const rarest=answers.reduce((best,e)=>!best||e.rarity<best.rarity?e:best,null);return {...q,id:i,answers,oneInMinellionId:rarest?rarest.id:null}});
-}
-function rarityFor(entry,q){
-  if(q.oneInMinellionId===entry.id)return 30;
-  return Math.max(5,Math.min(25,Math.round(27-entry.rarity*0.5)));
-}
-function tierFor(score){if(score===30)return"ONE IN A MINELLION";if(score>=20)return"MYTHIC";if(score>=16)return"LEGENDARY";if(score>=12)return"RARE";if(score>=8)return"UNCOMMON";if(score>=5)return"BASIC";return"NOT FOUND"}
-function layerAt(y){if(y<=-92)return"Nether Fortress";if(y<=-65)return"Nether";if(y<=-64)return"Bedrock";if(y<=-58)return"Diamond level";if(y<=-51)return"Ancient City";if(y<=-30)return"Redstone";if(y<=0)return"Deepslate";if(y<=16)return"Iron level";if(y<=41)return"Cave";if(y<=58)return"Stone";return"Grass"}
-function yFromBlocks(blocks){return 64-blocks}
-function showScreen(id){
-  document.body.dataset.screen=id;
-  ["home-screen","game-screen","results-screen"].forEach(x=>$("#"+x).classList.toggle("hidden",x!==id));
-  const footer=$(".site-footer");
-  if(footer)footer.classList.toggle("hidden",id!=="home-screen");
-  const cookie=$("#cookie-banner");
-  if(cookie){
-    let showCookie=id==="home-screen";
-    try{showCookie=showCookie&&localStorage.getItem("minellion-cookie-dismissed")!=="1"}catch{}
-    cookie.classList.toggle("hidden",!showCookie);
-  }
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-function openModal(title,html){$("#modal-title").textContent=title;$("#modal-content").innerHTML=html;$("#modal-backdrop").classList.remove("hidden")}
-function closeModal(){$("#modal-backdrop").classList.add("hidden")}
-function startGame(mode="daily",offset=0){
-  clearInterval(timerId);clearTimeout(advanceTimer);turnToken++;
-  if(lookupController)lookupController.abort();
-  answerResolving=false;answerLocked=false;timeExpired=false;
-  if(mode==="daily"&&state.history[todayUTC()]){alert("You have already completed today’s dig. Try Unlimited or Past Digs.");return}
-  gameMode=mode;currentQuestions=makeQuestions(mode,offset);currentIndex=0;currentAnswers=[];gameStarted=true;
-  $("#mode-chip").textContent=mode==="daily"?"TODAY'S DIG":mode==="past"?"PAST DIG":"UNLIMITED";
-  renderDepth(0);showScreen("game-screen");renderQuestion();startTimer();$("#answer-input").focus();
-}
-function renderQuestion(){
-  const q=currentQuestions[currentIndex];if(!q){finishGame();return}
-  $("#question-counter").textContent="QUESTION "+(currentIndex+1)+" / 7";
-  $("#question-number").textContent="PROMPT "+String(currentIndex+1).padStart(2,"0");
-  $("#prompt-text").textContent=q.text;$("#prompt-hint").textContent=q.hint;
-  $("#version-pill").textContent=versionText(q.version,q);
-  $("#question-progress-fill").style.width=((currentIndex+1)/7*100)+"%";
-  $("#answer-input").value="";$("#answer-input").disabled=false;$("#answer-feedback").textContent="Enter an answer that matches the prompt.";$("#answer-feedback").className="answer-feedback";
-  $("#answer-form button").disabled=false;
-}
-function startTimer(){
-  clearInterval(timerId);clearTimeout(advanceTimer);
-  secondsLeft=20;timeExpired=false;answerResolving=false;answerLocked=false;updateTimer();
-  timerId=setInterval(()=>{
-    if(!gameStarted||answerLocked)return;
-    secondsLeft=Math.max(0,secondsLeft-1);updateTimer();
-    if(secondsLeft===0){clearInterval(timerId);timeExpired=true;submitAnswer(true)}
-  },1000);
-}
-function updateTimer(){
-  $("#timer-number").textContent=secondsLeft;
-  $("#timer-fill").style.width=(secondsLeft/20*100)+"%";
-  $("#timer-fill").style.background=secondsLeft<=5?"#df7869":"var(--green)";
-}
-function normalize(s){return s.toLowerCase().trim().replace(/[_-]/g," ").replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," ")}
-function findAnswer(value,q){
-  const n=normalize(value);if(!n)return null;
-  const exact=q.answers.find(e=>normalize(e.name)===n||e.aliases.some(a=>normalize(a)===n));
-  if(exact)return exact;
-  // Conservative typo tolerance: only a single edit away for longer names.
-  const near=q.answers.filter(e=>{const target=normalize(e.name);return target.length>=6&&levenshtein(n,target)<=1});
-  return near.length===1?near[0]:null;
-}
-function levenshtein(a,b){if(Math.abs(a.length-b.length)>1)return 9;let prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let cur=[i];for(let j=1;j<=b.length;j++)cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur}return prev[b.length]}
-const wikiAnswerCache = new Map();
-
-function wikiCategoryMatches(categories,category){
-  const names=categories.map(c=>String(c.title||"").replace(/^Category:/,"").toLowerCase());
-  if(category==="block")return names.some(n=>n==="blocks"||n.includes("block variants")||n.includes("block types"));
-  if(category==="mob")return names.some(n=>n==="mobs"||n.includes("mob variants")||n.includes("hostile mobs")||n.includes("passive mobs")||n.includes("neutral mobs"));
-  if(category==="item")return names.some(n=>n==="items"||n.includes("item variants")||n.includes("tools")||n.includes("weapons")||n.includes("food")||n.includes("armor")||n.includes("potions"));
-  if(category==="biome")return names.some(n=>n==="biomes"||n.includes("biome variants"));
-  if(category==="enchantment")return names.some(n=>n==="enchantments"||n.includes("enchantment"));
-  return false;
-}
-
-async function wikiPageForTitle(title,signal){
-  const params=new URLSearchParams({action:"query",format:"json",origin:"*",redirects:"1",prop:"categories",cllimit:"max",titles:title});
-  const response=await fetch("https://minecraft.wiki/api.php?"+params.toString(),{signal,headers:{"Accept":"application/json"}});
-  if(!response.ok)throw new Error("Wiki request failed");
-  const data=await response.json();
-  const pages=Object.values(data.query?.pages||{});
-  const page=pages.find(p=>!p.missing);
-  return page||null;
-}
-
-async function lookupWikiAnswer(raw,q){
-  const key=q.category+"|"+normalize(raw);
-  if(wikiAnswerCache.has(key))return wikiAnswerCache.get(key);
-  const controller=new AbortController();lookupController=controller;
-  const timeout=setTimeout(()=>controller.abort(),4500);
-  try{
-    let page=await wikiPageForTitle(raw,controller.signal);
-    if(!page){
-      const searchParams=new URLSearchParams({action:"query",format:"json",origin:"*",list:"search",srsearch:raw,srwhat:"title",srlimit:"5"});
-      const searchResponse=await fetch("https://minecraft.wiki/api.php?"+searchParams.toString(),{signal:controller.signal,headers:{"Accept":"application/json"}});
-      if(searchResponse.ok){
-        const searchData=await searchResponse.json();
-        const matches=searchData.query?.search||[];
-        for(const match of matches){
-          const candidate=await wikiPageForTitle(match.title,controller.signal);
-          if(candidate&&wikiCategoryMatches(candidate.categories||[],q.category)){page=candidate;break}
-        }
-      }
-    }
-    if(!page||!wikiCategoryMatches(page.categories||[],q.category))return null;
-    const name=String(page.title||raw).replace(/_/g," ");
-    const result={id:"wiki-"+hashString(name.toLowerCase()),name,category:q.category,intro:"unknown",removed:0,editions:["java","bedrock"],slug:name.replace(/ /g,"_"),rarity:36,aliases:[raw],wiki:"https://minecraft.wiki/w/"+encodeURIComponent(name.replace(/ /g,"_"))};
-    wikiAnswerCache.set(key,result);
-    return result;
-  }catch(error){
-    return null;
-  }finally{
-    clearTimeout(timeout);
-    if(lookupController===controller)lookupController=null;
-  }
-}
-
-function completeAnswer(entry,raw,timeout){
-  if(answerLocked||!gameStarted)return;
-  answerResolving=false;answerLocked=true;clearInterval(timerId);
-  const q=currentQuestions[currentIndex];
-  const score=entry?rarityFor(entry,q):0;
-  const record={prompt:q.text,answer:entry?entry.name:(raw||"No answer"),entry,score,tier:entry?tierFor(score):"NOT FOUND",timedOut:timeout&&!raw,version:q.version};
-  currentAnswers.push(record);
-  renderDepth(currentAnswers.reduce((sum,a)=>sum+a.score,0));
-  if(entry){state.knowledge[entry.id]??={name:entry.name,category:entry.category,wiki:entry.wiki,firstSeen:todayUTC()};saveState()}
-  $("#answer-feedback").textContent=entry?entry.name+" accepted · "+score+" blocks · "+record.tier:"No valid answer · 0 blocks";
-  $("#answer-feedback").className="answer-feedback "+(entry?"success":"error");
-  const input=$("#answer-input");input.disabled=true;
-  const btn=$("#answer-form button");btn.disabled=false;btn.textContent="NEXT PROMPT →";btn.type="button";btn.onclick=()=>advanceQuestion();
-  if(timeout)advanceTimer=setTimeout(advanceQuestion,900);
-}
-
-async function submitAnswer(timeout=false){
-  if(!gameStarted||answerLocked||answerResolving)return;
-  const requestToken=turnToken;
-  const input=$("#answer-input");const raw=input.value.trim();const q=currentQuestions[currentIndex];
-  if(!raw&&!timeout){$("#answer-feedback").textContent="Type an answer first.";$("#answer-feedback").className="answer-feedback error";input.focus();return}
-  answerResolving=true;
-  let entry=findAnswer(raw,q);
-  if(!entry&&raw){
-    $("#answer-feedback").textContent="Checking the Minecraft Wiki...";
-    $("#answer-feedback").className="answer-feedback";
-    input.disabled=true;$("#answer-form button").disabled=true;
-    entry=await lookupWikiAnswer(raw,q);
-  }
-  if(requestToken!==turnToken||!gameStarted||answerLocked)return;
-  if(!entry&&!timeout&&!timeExpired){
-    answerResolving=false;input.disabled=false;$("#answer-form button").disabled=false;
-    $("#answer-feedback").textContent="That name was not found in this prompt category. Try another answer.";
-    $("#answer-feedback").className="answer-feedback error";input.focus();return;
-  }
-  completeAnswer(entry,raw,timeout||timeExpired);
-}
-
-function advanceQuestion(){
-  if(!answerLocked||!gameStarted)return;
-  clearTimeout(advanceTimer);turnToken++;answerLocked=false;answerResolving=false;timeExpired=false;
-  const btn=$("#answer-form button");btn.textContent="MINE ↗";btn.type="submit";btn.onclick=null;btn.disabled=false;
-  currentIndex++;if(currentIndex>=7){finishGame();return}
-  renderQuestion();startTimer();$("#answer-input").focus();
-}
-function finishGame(){
-  clearInterval(timerId);gameStarted=false;
-  const total=currentAnswers.reduce((s,a)=>s+a.score,0);const y=yFromBlocks(total);const layer=layerAt(y);
-  $("#result-depth").textContent="Y: "+y;$("#result-subtitle").textContent="You dug "+total+" blocks below the surface.";
-  $("#result-total").textContent=total;$("#result-layer").textContent=layer;$("#result-answers").textContent=currentAnswers.filter(a=>a.entry).length+"/7";
-  $("#answer-results").innerHTML=currentAnswers.map((a,i)=>'<div class="answer-result"><span class="answer-index">'+String(i+1).padStart(2,"0")+'</span><div><strong>'+escapeHtml(a.answer)+'</strong><small>'+escapeHtml(a.prompt)+'</small>'+(a.entry?'<small><a class="wiki-link" href="'+a.entry.wiki+'" target="_blank" rel="noreferrer">Minecraft Wiki source ↗</a></small>':'')+'</div><span class="rarity">'+a.tier+'</span><span class="answer-score">+'+a.score+'</span></div>').join("");
-  const date=todayUTC();
-  if(gameMode==="daily")state.history[date]={total,answers:currentAnswers.map(a=>({answer:a.answer,score:a.score,tier:a.tier}))};
-  state.best=Math.max(state.best,total);
-  if(gameMode==="daily"&&state.lastDaily!==date){const yesterday=new Date(Date.now()-DAY_MS).toISOString().slice(0,10);state.streak=state.lastDaily===yesterday?state.streak+1:1;state.lastDaily=date}
-  saveState();showScreen("results-screen");
-}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function renderDepth(blocks){
-  const y=yFromBlocks(blocks);
-  $("#depth-number").textContent="Y: "+y;
-  $("#blocks-count").textContent=blocks;
-  $("#layer-name").textContent=layerAt(y);
-  $("#depth-world").textContent=y<=-65?"THE NETHER":"THE OVERWORLD";
-  $("#inventory-count").textContent=blocks+" BLOCKS COLLECTED";
-  const depthProgress=Math.min(1,Math.max(0,blocks/128));
-  const playerTop=8+depthProgress*78;
-  const player=$(".shaft-player"),line=$(".shaft-depth-line"),marker=$(".shaft-marker");
-  if(player)player.style.top=playerTop+"%";
-  if(line)line.style.top=(playerTop+5)+"%";
-  if(marker){marker.style.top=(playerTop+8)+"%";marker.textContent="YOU ARE HERE · Y "+y;}
-  const counts=Array.from({length:5},(_,i)=>Math.min(64,Math.max(0,blocks-i*64)));
-  const slots=[...$("#hotbar").children];
-  slots.slice(0,5).forEach((slot,i)=>{const small=slot.querySelector("small");if(small)small.textContent=counts[i]||0});
-}
-function modalContent(type){
-  if(type==="menu")return '<div class="menu-grid"><button data-open="modes"><strong>Game modes</strong><small>Daily, Unlimited and Past digs</small></button><button data-open="how"><strong>How to play</strong><small>Learn the rules of the daily dig</small></button><button data-open="book"><strong>Knowledge Book</strong><small>Review answers you have found</small></button><button data-open="account"><strong>Account</strong><small>Your local player profile</small></button><button data-open="friends"><strong>Friends</strong><small>Friend features are not connected</small></button><button data-open="league"><strong>Weekly league</strong><small>View local progress</small></button><button data-open="settings"><strong>Settings</strong><small>Sound preference and saved progress</small></button><button data-open="about"><strong>About</strong><small>Project details and privacy</small></button></div>';
-  if(type==="history")return '<h3>About the original game</h3><p>The original Minellion was made by Hydro and launched on 7 November 2026. This is an independent fan-made recreation. It does not share the original game history, player records, answer statistics, accounts, or multiplayer rooms.</p><p>Your local daily history is saved only in this browser.</p>';
-  if(type==="how")return '<h3>Seven prompts. One daily dig.</h3><p>Everyone receives the same seven Minecraft prompts each day. You have 20 seconds to enter a valid answer for each one.</p><p>The fewer players who name the same thing, the deeper that answer should dig. Think niche, but make sure your answer is real and fits the prompt.</p><h3>How digging works</h3><p>You start at Y 64. Every block earned moves you one level down. Bedrock is at Y -64, and the Nether lies below.</p><h3>What counts?</h3><p>Official Minecraft blocks, mobs, items, biomes, and enchantments count across Java, Bedrock, Education, China, snapshots, and older versions. Material and colour variants can be entered by their full names.</p><p>The game checks its built-in reference list first. If it cannot find your answer, it checks the Minecraft Wiki for a page in the right category. Wiki checks need an internet connection.</p><p class="wiki-note">The original uses shared player answer data to calculate rarity. This recreation uses a local estimate and cannot reproduce the original live percentages.</p>';
-  if(type==="scoring")return '<h3>How many blocks an answer digs</h3><p>The original sets answer values from how often players name each answer. This version estimates values from its reference list. Each prompt has one special rarest built-in answer worth 30 blocks. Wiki-only answers are accepted with a basic estimated value.</p><ul><li>Basic: 5–7 blocks</li><li>Uncommon: 8–11 blocks</li><li>Rare: 12–15 blocks</li><li>Legendary: 16–19 blocks</li><li>Mythic: 20–25 blocks</li><li>One in a Minellion: 30 blocks</li></ul><p>Every block dug moves you down one Y level. You start at Y 64. Bedrock is at Y -64.</p>';
-  if(type==="modes")return '<div class="mode-list"><button class="mode-option" data-mode="daily"><span class="mode-icon pickaxe-symbol" aria-hidden="true"></span><span><b>Today\'s Dig</b><small>Seven daily prompts. Your daily attempt.</small></span></button><button class="mode-option" type="button" disabled><span class="mode-icon party-symbol" aria-hidden="true">2</span><span><b>Potato Party</b><small>Multiplayer rooms are not connected in this version.</small></span></button><button class="mode-option" data-mode="unlimited"><span class="mode-icon">∞</span><span><b>Unlimited</b><small>Play another seven-prompt challenge.</small></span></button><button class="mode-option" data-mode="past"><span class="mode-icon">◷</span><span><b>Past Digs</b><small>Replay an earlier daily challenge.</small></span></button></div><p class="wiki-note">Unlimited and Past Digs are local practice modes. Shared player scores and the original archive are not connected.</p>';
-  if(type==="book"){const vals=Object.values(state.knowledge);if(!vals.length)return '<div class="empty-state">Your Knowledge Book is empty.<br>Valid answers you discover will appear here.</div>';return '<div class="book-list">'+vals.map(e=>'<div class="book-entry"><b>'+escapeHtml(e.name)+'</b><small>'+escapeHtml(e.category)+' · <a class="wiki-link" href="'+e.wiki+'" target="_blank" rel="noreferrer">Wiki ↗</a></small><small>First found: '+e.firstSeen+'</small></div>').join("")+'</div>'}
-  if(type==="settings")return '<div class="setting-row"><label for="sound-setting">Sound effects</label><input id="sound-setting" type="checkbox" '+(state.sound?"checked":"")+'></div><div class="setting-row"><label>Daily reset</label><strong>00:00 UTC</strong></div><div class="setting-row"><label>Saved best score</label><strong>'+state.best+' blocks</strong></div><button class="secondary-button modal-action" id="clear-progress">Reset local progress</button><p class="wiki-note">Progress is saved in this browser only. Clearing site data will also clear it.</p>';
-  if(type==="account")return '<div class="account-overview"><div class="account-profile-head"><div class="account-skin-preview"><span>?</span></div><div><b>YOUR MINER</b><small>Local player profile</small><small>Progress saved in this browser</small></div></div><div class="account-section"><label for="player-name">YOUR NAME</label><input class="text-field" id="player-name" maxlength="16" placeholder="3–16 letters, numbers or underscores" value="'+escapeHtml(state.username||"")+'"><button class="primary-button" id="save-name">Save name</button></div><div class="account-menu-list"><div class="account-menu-row"><div><b>Knowledge Book</b><small>Every valid block, item, mob, biome, or enchantment you discover.</small></div><button type="button" data-open="book">Open</button></div><div class="account-menu-row"><div><b>Your helmet</b><small>Daily streak helmets stay saved on this device.</small></div><span class="account-chip">LOCAL</span></div><div class="account-menu-row"><div><b>Sign in and sync</b><small>Google sign-in and cross-device progress need an online account service.</small></div><span class="account-chip unavailable">NOT CONNECTED</span></div></div><p class="wiki-note">Friends, synced streaks, skin previews, and account management are not active in this version.</p>';
-  if(type==="friends")return '<div class="empty-state">Friends and shared leaderboards need an online account backend.<br>This local version does not invent other players or fake live rankings.</div>';
-  if(type==="league")return '<h3>Your weekly progress</h3><p>Best local dig: <b>'+state.best+' blocks</b></p><p>Current streak: <b>'+state.streak+' day(s)</b></p><div class="empty-state">Shared Wood-to-Netherite leagues require server-side player data and are not connected yet.</div>';
-  if(type==="about")return '<p>Minellion is a Minecraft trivia digging game concept. This is an independent fan-made recreation for learning and play.</p><p>It is not an official Minecraft product and is not approved by or associated with Mojang or Microsoft.</p><p>For factual Minecraft references, this build links accepted answers to the <a href="https://minecraft.wiki/" target="_blank" rel="noreferrer">Minecraft Wiki</a>.</p>';
-  return '<p>More information coming soon.</p>';
-}
-function bindModalActions(type){
-  if(type==="modes")document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{closeModal();startGame(b.dataset.mode,b.dataset.mode==="past"?-1:0)}));
-  if(type==="settings"){const el=$("#sound-setting");if(el)el.addEventListener("change",e=>{state.sound=e.target.checked;saveState();renderSoundControl()});const clear=$("#clear-progress");if(clear)clear.addEventListener("click",()=>{if(confirm("Reset this browser's Minellion progress?")){state=defaultState();saveState();closeModal()}})}
-  if(type==="account"){const save=$("#save-name");if(save)save.addEventListener("click",()=>{const name=$("#player-name").value.trim();if(!/^[A-Za-z0-9_]{3,16}$/.test(name)){alert("Use 3 to 16 letters, numbers or underscores.");return}state.username=name;saveState();closeModal();const avatar=document.querySelector(".account-link");if(avatar){avatar.title=name;avatar.setAttribute("aria-label","Account for "+name)}})}
-}
-document.addEventListener("click",e=>{const trigger=e.target.closest("[data-open]");if(trigger){const type=trigger.dataset.open;const titles={menu:"Menu",how:"How to play",scoring:"Scoring",modes:"Game modes",book:"Knowledge Book",settings:"Settings",account:"Account",friends:"Friends",league:"Weekly league",history:"History",about:"About Minellion"};openModal(titles[type]||"Minellion",modalContent(type));bindModalActions(type)}});
-function renderSoundControl(){
-  const button=$("#sound-toggle");
-  if(!button)return;
-  button.classList.toggle("sound-on",!!state.sound);
-  button.classList.toggle("sound-off",!state.sound);
-  button.title=state.sound?"Sound preference on":"Sound preference off";
-  button.setAttribute("aria-label",button.title);
-}
-$("#sound-toggle").addEventListener("click",()=>{
-  state.sound=!state.sound;
-  saveState();
-  renderSoundControl();
-});
-$("#cookie-ok").addEventListener("click",()=>{
-  try{localStorage.setItem("minellion-cookie-dismissed","1")}catch{}
-  $("#cookie-banner").classList.add("hidden");
-});
-$("#close-modal").addEventListener("click",closeModal);
-$("#modal-backdrop").addEventListener("click",e=>{if(e.target.id==="modal-backdrop")closeModal()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
-$("#start-daily").addEventListener("click",()=>startGame("daily"));
-$("#leave-game").addEventListener("click",()=>{if(confirm("Leave this dig? Your current answers will not be saved.")){clearInterval(timerId);clearTimeout(advanceTimer);if(lookupController)lookupController.abort();turnToken++;answerResolving=false;answerLocked=false;gameStarted=false;showScreen("home-screen")}});
-$("#answer-form").addEventListener("submit",e=>{e.preventDefault();submitAnswer(false)});
-$("#play-again").addEventListener("click",()=>startGame("unlimited"));
-$("#return-home").addEventListener("click",()=>showScreen("home-screen"));
-$("#copy-result").addEventListener("click",async()=>{const total=currentAnswers.reduce((s,a)=>s+a.score,0);const text="My Minellion dig: "+total+" blocks, Y "+yFromBlocks(total)+". "+currentAnswers.map((a,i)=>(i+1)+". "+a.answer+" (+"+a.score+")").join("\n");try{await navigator.clipboard.writeText(text);$("#copy-result").textContent="Copied!"}catch{$("#copy-result").textContent="Copy unavailable"}});
-$("#share-result").addEventListener("click",async()=>{const total=currentAnswers.reduce((s,a)=>s+a.score,0);const data={title:"My Minellion dig",text:"I dug "+total+" blocks in Minellion! Can you dig deeper?",url:location.href};if(navigator.share){try{await navigator.share(data)}catch{}}else{await navigator.clipboard.writeText(data.text+" "+data.url);$("#share-result").textContent="Copied!"}});
-const gameLaunchUtc=Date.UTC(2026,10,7);
-$("#day-count").textContent=Math.max(1,Math.floor((Date.now()-gameLaunchUtc)/DAY_MS)+1);
-renderSoundControl();
-try{if(localStorage.getItem("minellion-cookie-dismissed")==="1")$("#cookie-banner").classList.add("hidden")}catch{}
-renderDepth(0);
-
+const A=(name,tier,points,aliases=[],icon="◆",note="")=>({name,tier,points,aliases,icon,note});
+const prompts=[
+ {id:"light",category:"BLOCKS",text:"Name a Minecraft block that emits light.",special:"ochre_froglight",answers:[
+ A("Torch","Uncommon",9,["torch"],"♨"),A("Glowstone","Rare",13,[],"✦"),A("Sea Lantern","Legendary",18,[],"✧"),A("Shroomlight","Mythic",23,[],"✹"),A("Ochre Froglight","One in a Minellion",30,[],"✦"),A("Jack o'Lantern","Uncommon",10,["jackolantern"],"▣"),A("End Rod","Rare",14,[],"│"),A("Beacon","Legendary",19,[],"◇"),A("Crying Obsidian","Mythic",22,[],"◈"),A("Lantern","Uncommon",11,[],"♨"),A("Magma Block","Rare",12,[],"▦"),A("Froglight","Mythic",24,[],"✦")
+ ]},
+ {id:"dispenser",category:"REDSTONE",text:"Name something a dispenser can shoot or use.",special:"dragon_breath",answers:[
+ A("Arrow","Uncommon",9,[],"➤"),A("Fire Charge","Rare",14,[],"✹"),A("Water Bucket","Legendary",18,[],"▤"),A("Dragon's Breath","One in a Minellion",30,["dragons breath"],"✧"),A("Splash Potion","Mythic",22,[],"⚗"),A("Firework Rocket","Rare",13,[],"↑"),A("Snowball","Uncommon",10,[],"●"),A("TNT","Legendary",19,[],"▣"),A("Bone Meal","Mythic",24,[],"✳"),A("Egg","Uncommon",8,[],"●"),A("Flint and Steel","Rare",15,[],"♨"),A("Lava Bucket","Mythic",23,[],"▤")
+ ]},
+ {id:"nether",category:"BIOMES",text:"Name a biome found in the Nether.",special:"soul_sand_valley",answers:[
+ A("Nether Wastes","Uncommon",9,[],"▦"),A("Crimson Forest","Rare",13,[],"♣"),A("Warped Forest","Legendary",18,[],"♣"),A("Soul Sand Valley","One in a Minellion",30,[],"♧"),A("Basalt Deltas","Mythic",23,[],"▧")
+ ]},
+ {id:"villager",category:"MOBS",text:"Name a mob that can trade with you.",special:"wandering_trader",answers:[
+ A("Villager","Uncommon",9,[],"☺"),A("Wandering Trader","One in a Minellion",30,[],"♙"),A("Piglin","Rare",13,[],"♟"),A("Armorer Villager","Legendary",18,["armorer"],"♙"),A("Librarian","Mythic",23,[],"▤"),A("Toolsmith","Rare",14,[],"⚒"),A("Weaponsmith","Legendary",19,[],"⚔"),A("Cleric","Mythic",22,[],"✚")
+ ]},
+ {id:"food",category:"FOOD",text:"Name a food item that gives a special effect or benefit.",special:"enchanted_golden_apple",answers:[
+ A("Golden Apple","Uncommon",10,[],"✦"),A("Enchanted Golden Apple","One in a Minellion",30,["notch apple","enchanted apple"],"✧"),A("Suspicious Stew","Rare",14,[],"◉"),A("Honey Bottle","Legendary",18,[],"▤"),A("Chorus Fruit","Mythic",23,[],"●"),A("Golden Carrot","Rare",13,[],"◆"),A("Pufferfish","Mythic",22,[],"♣"),A("Rabbit Stew","Uncommon",9,[],"◉")
+ ]},
+ {id:"wood",category:"BLOCKS",text:"Name a type of wood or stem used for building.",special:"pale_oak",answers:[
+ A("Oak","Uncommon",9,[],"▦"),A("Spruce","Rare",13,[],"▦"),A("Mangrove","Legendary",18,[],"▦"),A("Pale Oak","One in a Minellion",30,[],"▦"),A("Crimson Stem","Mythic",23,[],"▦"),A("Warped Stem","Mythic",22,[],"▦"),A("Cherry","Rare",14,[],"▦"),A("Bamboo","Uncommon",10,[],"▥"),A("Dark Oak","Rare",12,[],"▦"),A("Acacia","Uncommon",8,[],"▦")
+ ]},
+ {id:"enchant",category:"ENCHANTMENTS",text:"Name an enchantment that can go on a sword.",special:"sweeping_edge",answers:[
+ A("Sharpness","Uncommon",9,[],"⚔"),A("Fire Aspect","Rare",13,[],"♨"),A("Looting","Legendary",18,[],"✦"),A("Sweeping Edge","One in a Minellion",30,[],"➶"),A("Knockback","Mythic",23,[],"↗"),A("Smite","Rare",14,[],"✧"),A("Bane of Arthropods","Mythic",22,[],"✹"),A("Unbreaking","Uncommon",10,[],"◇")
+ ]},
+ {id:"ocean",category:"MOBS",text:"Name a mob that lives in or around the ocean.",special:"elder_guardian",answers:[
+ A("Dolphin","Uncommon",9,[],"≈"),A("Drowned","Rare",13,[],"♟"),A("Turtle","Legendary",18,[],"▣"),A("Elder Guardian","One in a Minellion",30,[],"◉"),A("Glow Squid","Mythic",23,[],"✦"),A("Pufferfish","Rare",14,[],"●"),A("Axolotl","Mythic",22,[],"◉"),A("Guardian","Uncommon",10,[],"◉")
+ ]},
+ {id:"redstone",category:"REDSTONE",text:"Name a component used in a redstone circuit.",special:"calibrated_sculk_sensor",answers:[
+ A("Redstone Dust","Uncommon",9,[],"◆"),A("Repeater","Rare",13,[],"▤"),A("Comparator","Legendary",18,[],"▥"),A("Calibrated Sculk Sensor","One in a Minellion",30,[],"▧"),A("Observer","Mythic",23,[],"◉"),A("Target Block","Rare",14,[],"◎"),A("Daylight Detector","Mythic",22,[],"☼"),A("Tripwire Hook","Uncommon",10,[],"⌁")
+ ]},
+ {id:"cave",category:"BLOCKS",text:"Name a block or ore found underground.",special:"ancient_debris",answers:[
+ A("Coal Ore","Uncommon",9,[],"●"),A("Iron Ore","Rare",13,[],"◆"),A("Lapis Lazuli Ore","Legendary",18,[],"◆"),A("Ancient Debris","One in a Minellion",30,[],"▧"),A("Deepslate Emerald Ore","Mythic",23,[],"◆"),A("Redstone Ore","Rare",14,[],"◆"),A("Amethyst Cluster","Mythic",22,[],"✦"),A("Copper Ore","Uncommon",10,[],"◆")
+ ]}
+];
+const tierColors={"Uncommon":"#4ade80","Rare":"#38bdf8","Legendary":"#facc15","Mythic":"#e879f9","One in a Minellion":"#f0abfc"};
+let state=load(),mode="daily",questions=[],answers=[],index=0,blocks=0,seconds=20,timer=null,startedAt=0,anim={camera:0,target:0,shake:0},particles=[],audio=null,expanded=-1,filter="All",search="",soundOn=state.sound!==false,dayKey="";
+const today=()=>new Date().toISOString().slice(0,10);
+function load(){try{return {...{best:0,streak:0,lastDay:"",days:0,history:{},knowledge:{},sound:true},...JSON.parse(localStorage.getItem(STORE)||"{}")}}catch{return {best:0,streak:0,lastDay:"",days:0,history:{},knowledge:{},sound:true}}}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch{}}
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let x=seed>>>0;return()=>{x+=0x6D2B79F5;let t=x;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function layerAt(depth){return layers.find(l=>depth>=l.start&&depth<=l.end)||layers[layers.length-1]}
+function yAt(b){return 64-b}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.add("hidden"));$("#"+id).classList.remove("hidden");document.body.dataset.screen=id}
+function start(which="daily"){clearInterval(timer);mode=which;dayKey=today();const seed=which==="daily"?hash(dayKey):Math.floor(Math.random()*1e9);questions=shuffle(prompts,rng(seed)).slice(0,7);answers=[];index=0;blocks=0;anim.camera=0;anim.target=0;particles=[];show("game");$("#reveal").classList.add("hidden");$("#game-bottom").classList.remove("hidden");renderHotbar();renderQuestion();startTimer();audioUnlock()}
+function renderQuestion(){const q=questions[index];$("#prompt-count").textContent="PROMPT "+(index+1)+" OF 7";$("#prompt-category").textContent=q.category;$("#prompt").textContent=q.text;$("#answer").value="";$("#answer").disabled=false;$("#answer-form button").disabled=false;$("#answer-form button").textContent="MINE";$("#timer-fill").style.width="100%";$("#timer-text").textContent="20";$("#answer").focus();$("#depth").textContent="Y: "+yAt(blocks);$("#dug").textContent=blocks}
+function startTimer(){seconds=20;clearInterval(timer);startedAt=Date.now();timer=setInterval(()=>{seconds=Math.max(0,20-(Date.now()-startedAt)/1000);$("#timer-fill").style.width=(seconds/20*100)+"%";$("#timer-text").textContent=Math.ceil(seconds);if(seconds<=0){clearInterval(timer);finishAnswer(null,"",true)}},100)}
+function normalize(s){return String(s||"").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g,"")}
+function matchAnswer(raw,q){const n=normalize(raw);return q.answers.find(a=>[a.name,...a.aliases].some(v=>normalize(v)===n))||null}
+function finishAnswer(entry,raw="",timeout=false){if($("#reveal").dataset.open==="1")return;clearInterval(timer);const q=questions[index];const rec={prompt:q.text,category:q.category,entry,raw,answer:entry?entry.name:(timeout?"No answer":raw),score:entry?entry.points:0,tier:entry?entry.tier:"No answer",timedOut:timeout};answers.push(rec);const before=blocks;blocks+=rec.score;anim.target=blocks;spawnParticles(entry?24:9);playSound(entry?"break":"error");if(entry){state.knowledge[entry.name]??={name:entry.name,tier:entry.tier};save()}updateHud(before);showReveal(rec);$("#answer").disabled=true}
+function updateHud(before){$("#depth").textContent="Y: "+yAt(blocks);$("#dug").textContent=blocks;renderHotbar();const oldLayer=layerAt(before),newLayer=layerAt(blocks);if(oldLayer.name!==newLayer.name){$("#layer-toast").textContent="▣ YOU REACHED "+newLayer.name.toUpperCase();$("#layer-toast").classList.add("show");playSound("layer");setTimeout(()=>$("#layer-toast").classList.remove("show"),2600)}}
+function showReveal(r){$("#reveal").dataset.open="1";$("#reveal").classList.remove("hidden");$("#game-bottom").classList.add("hidden");$("#reveal-prompt").textContent=r.prompt;$("#reveal-icon").textContent=r.entry?r.entry.icon:"×";$("#reveal-tier").textContent=r.tier.toUpperCase();$("#reveal-tier").style.color=r.entry?tierColors[r.entry.tier]:"#f87171";$("#reveal-answer").textContent=r.answer;$("#reveal-note").textContent=r.entry?(r.entry.note||"Accepted as "+r.entry.name+". Dig deeper."):"No valid answer this round.";$("#reveal-reward").textContent="+"+r.score+" BLOCKS";$("#reveal-rate").textContent=r.entry?"Estimated pick rate: about "+pickRate(r.entry)+"%":"0 blocks dug";$("#next").textContent=index===6?"SEE RESULTS":"NEXT PROMPT"}
+function pickRate(a){return Math.max(.01,Math.round((31-a.points)*10)/10)}
+function next(){if($("#reveal").dataset.open!=="1")return;$("#reveal").dataset.open="0";$("#reveal").classList.add("hidden");index++;if(index>=7){finish();return}$("#game-bottom").classList.remove("hidden");renderQuestion();startTimer()}
+function renderHotbar(){const counts=[0,0,0,0,0,0,0,0,0];for(let d=0;d<blocks;d++){const l=layerAt(d);let slot=l.name==="Grass"?0:l.name==="Stone"||l.name==="Cave"||l.name==="Iron"?1:l.name==="Deepslate"||l.name==="Redstone"||l.name==="Ancient City"||l.name==="Diamond"?2:l.name==="Bedrock"?3:l.name==="The Nether"||l.name==="Nether Fortress"?4:5;counts[slot]++}const colors=["#719b50","#85898b","#363941","#17191d","#963e31","#388f9d","#9b773b","#8c3a5c","#c3a45b"];$("#hotbar").innerHTML=counts.map((n,i)=>'<div class="slot '+(i===0?"selected":"")+'">'+(n?'<span class="block" style="background:'+colors[i]+'"></span><small>'+n+'</small>':'')+'</div>').join("")}
+function spawnParticles(n){for(let i=0;i<n;i++)particles.push({x:canvas.width*.5+(Math.random()-.5)*100,y:canvas.height*.5+(Math.random()-.5)*70,vx:(Math.random()-.5)*5,vy:-Math.random()*4-1,life:30+Math.random()*25,color:["#a3a3a3","#facc15","#38bdf8","#f8fafc"][i%4]})}
+function finish(){clearInterval(timer);const total=blocks,depth=yAt(total),layer=layerAt(total);$("#day-label").textContent=mode==="daily"?"DAY "+Math.max(1,Math.floor((Date.now()-Date.UTC(2026,10,7))/DAY)+1)+" COMPLETE":"UNLIMITED DIG COMPLETE";$("#total").textContent=total;$("#final-depth").textContent="Y "+depth+" · "+layer.name.toUpperCase();const date=today();if(mode==="daily"&&state.history[date]===undefined){const yest=new Date(Date.now()-DAY).toISOString().slice(0,10);state.streak=state.lastDay===yest?state.streak+1:1;state.lastDay=date;state.days++}state.best=Math.max(state.best,total);if(mode==="daily")state.history[date]={total,answers:answers.map(a=>({answer:a.answer,score:a.score,tier:a.tier}))};save();$("#streak").textContent=state.streak;$("#book-count").textContent=Object.keys(state.knowledge).length;renderHistogram(total);renderShafts();renderLayers(depth);renderBreakdown();renderStats(total,depth);show("results")}
+function renderHistogram(total){const heights=[10,18,32,48,72,88,68,42,24,13];const active=Math.min(9,Math.floor(total/30));$("#histogram").innerHTML=heights.map((h,i)=>'<div class="bar '+(i===active?"player":"")+'" style="height:'+h+'%"><span>'+["0","15","30","45","60","75","90","110","130","150+"][i]+'</span></div>').join("");$("#percentile").textContent="Your score is in an estimated depth bracket. This is a visual guide, not live player data."}
+function renderShafts(){$("#dig-shafts").innerHTML=answers.map((a,i)=>'<div class="dig-column">'+(i+1)+'<div class="mini-shaft" style="height:'+(48+Math.max(0,a.score)*2)+'px"><i>'+(a.entry?a.entry.icon:"⊘")+'</i></div><b style="color:'+(a.entry?tierColors[a.tier]:"#f87171")+'">'+a.score+'</b></div>').join("")}
+function renderLayers(depth){$("#layers-table").innerHTML=layers.map(l=>'<div class="layer-row '+(depth>=l.start&&depth<=l.end?"current":"")+'"><span class="layer-icon" style="background:'+l.color+'"></span><span>'+l.start+'-'+(l.end===9999?"+":l.end)+" "+l.name+'</span><b>'+(depth>=l.start&&depth<=l.end?"YOU":"")+'</b></div>').join("")}
+function renderBreakdown(){$("#answer-breakdown").innerHTML=answers.map((a,i)=>'<div class="answer-row-result"><button class="answer-summary" data-expand="'+i+'"><span>'+(a.entry?a.entry.icon:"⊘")+'</span><span><strong>'+a.prompt+'</strong><small>'+a.answer+'</small></span><b>+'+a.score+'</b></button><div class="answer-drawer '+(expanded===i?"":"hidden")+'" id="drawer-'+i+'">'+drawerHtml(i)+'</div></div>').join("")}
+function drawerHtml(i){const q=questions[i],a=answers[i],valid=q.answers.filter(x=>filter==="All"||x.tier===filter).filter(x=>x.name.toLowerCase().includes(search.toLowerCase()));return '<p>'+(a.entry?"About "+pickRate(a.entry)+"% of players might choose this. Pick-rate is an estimate.":"No valid answer recorded.")+'</p><div class="rarity-filters">'+["All","One in a Minellion","Mythic","Legendary","Rare","Uncommon"].map(f=>'<button data-filter="'+f+'" class="'+(filter===f?"active":"")+'">'+f+'</button>').join("")+'</div><input class="answer-search" data-search="'+i+'" placeholder="Search answers..." value="'+escapeAttr(search)+'"><div class="answer-grid">'+valid.map(x=>'<div class="answer-option"><b style="color:'+tierColors[x.tier]+'">'+x.icon+' '+x.name+'</b><span>+'+x.points+'</span></div>').join("")+'</div>'}
+function renderStats(total,depth){const vals=[["STREAK",state.streak],["BEST STREAK",Math.max(state.streak,1)],["DAYS PLAYED",state.days],["AVERAGE",state.days?Math.round(total/state.days):total],["DEEPEST",depth]];$("#personal-stats").innerHTML=vals.map(v=>'<div><small>'+v[0]+'</small><b>'+v[1]+'</b></div>').join("")}
+function escapeAttr(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+function toast(s){$("#toast").textContent=s;$("#toast").classList.add("show");setTimeout(()=>$("#toast").classList.remove("show"),2200)}
+function modal(title,body){$("#modal-content").innerHTML="<h2>"+title+"</h2>"+body;$("#modal").classList.remove("hidden")}
+function audioUnlock(){if(!soundOn)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume()}catch{}}
+function tone(freq,dur,type="square",vol=.045,delay=0){if(!soundOn||!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(freq,audio.currentTime+delay);g.gain.setValueAtTime(vol,audio.currentTime+delay);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+delay+dur);o.connect(g);g.connect(audio.destination);o.start(audio.currentTime+delay);o.stop(audio.currentTime+delay+dur)}
+function playSound(k){if(k==="break"){tone(115,.07,"square",.07);tone(75,.08,"triangle",.04,.04);tone(180,.05,"square",.025,.1)}else if(k==="xp"){tone(660,.12,"sine",.04);tone(880,.18,"sine",.035,.1)}else if(k==="layer"){tone(440,.16,"square",.04);tone(554,.16,"square",.04,.12);tone(659,.25,"square",.04,.24)}else tone(100,.12,"triangle",.025)}
+$("#start").addEventListener("click",()=>start("daily"));$("#unlimited").addEventListener("click",()=>start("unlimited"));$("#mode-unlimited").addEventListener("click",()=>start("unlimited"));$("#play-again").addEventListener("click",()=>start("unlimited"));$("#next").addEventListener("click",next);$("#answer-form").addEventListener("submit",e=>{e.preventDefault();if(timer===null)return;const raw=$("#answer").value.trim();if(!raw){toast("TYPE AN ANSWER FIRST");return}const entry=matchAnswer(raw,questions[index]);if(!entry){toast("THAT ANSWER IS NOT IN THIS PROMPT'S CURATED LIST");return}clearInterval(timer);timer=null;finishAnswer(entry,raw,false);playSound("xp")});
+$("#sound").addEventListener("click",()=>{soundOn=!soundOn;state.sound=soundOn;save();$("#sound").textContent=soundOn?"♫":"♪";audioUnlock();toast(soundOn?"SOUND ON":"SOUND OFF")});
+$("#menu").addEventListener("click",()=>modal("MINELLION MENU",'<p>Seven prompts. Twenty seconds each. Every accepted answer has a fixed score.</p><button class="pixel-button" data-modal-action="how">HOW TO PLAY</button> <button class="pixel-button" data-modal-action="home">HOME</button>'));
+document.addEventListener("click",e=>{const m=e.target.closest("[data-modal]");if(m){const t=m.dataset.modal;const bodies={how:"<p>Answer seven Minecraft prompts. You have 20 seconds per prompt. Each answer has a fixed rarity and block reward. Daily prompts shuffle from the full prompt pool using the date as a seed.</p><p>Uncommon: 8-11 blocks. Rare: 12-15. Legendary: 16-19. Mythic: 20-25. One in a Minellion: 30.</p><p>Pick rates and distribution visuals are estimates, not real player statistics.</p>",modes:"<p>Today's Dig gives you seven shuffled prompts. Unlimited creates a new shuffled set. Potato Party, friends, and account sync need an online backend and are not active.</p>",friends:"<p>Friends and shared scores are not connected in this local build.</p>",account:"<p>Your progress saves in this browser. Cross-device accounts are not connected.</p>"};modal(t.toUpperCase(),bodies[t]||"")}});$("#modal-close").addEventListener("click",()=>$("#modal").classList.add("hidden"));$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")$("#modal").classList.add("hidden")});document.addEventListener("click",e=>{if(e.target.dataset.modalAction==="home"){show("home");$("#modal").classList.add("hidden")}if(e.target.dataset.modalAction==="how")modal("HOW TO PLAY","<p>Answer seven prompts. You have 20 seconds per prompt. Every answer has a fixed rarity.</p>")});
+$("#answer-breakdown").addEventListener("click",e=>{const b=e.target.closest("[data-expand]");if(b){const i=Number(b.dataset.expand);expanded=expanded===i?-1:i;filter="All";search="";renderBreakdown();return}const f=e.target.closest("[data-filter]");if(f){filter=f.dataset.filter;renderBreakdown();return}});
+$("#answer-breakdown").addEventListener("input",e=>{if(e.target.matches("[data-search]")){search=e.target.value;const i=Number(e.target.dataset.search),drawer=$("#drawer-"+i);const y=drawer.scrollTop;drawer.innerHTML=drawerHtml(i);drawer.scrollTop=y}});
+$("#copy").addEventListener("click",async()=>{const text="My Minellion dig: "+blocks+" blocks, Y "+yAt(blocks)+"\n"+answers.map((a,i)=>(i+1)+". "+a.answer+" (+"+a.score+")").join("\n");try{await navigator.clipboard.writeText(text);toast("RESULT COPIED")}catch{toast("COPY NOT AVAILABLE")}});
+$("#share").addEventListener("click",async()=>{const data={title:"My Minellion dig",text:"I dug "+blocks+" blocks in Minellion. Can you dig deeper?",url:location.href};try{if(navigator.share)await navigator.share(data);else await navigator.clipboard.writeText(data.text+" "+data.url)}catch{}});
+$("#challenge").addEventListener("click",()=>$("#share").click());$("#remind").addEventListener("click",()=>toast("DAILY RESET IS AT 00:00 UTC"));$("#home").addEventListener("click",()=>show("home"));$("#idea-form").addEventListener("submit",e=>{e.preventDefault();const v=$("#idea").value.trim();if(!v)return;toast("THANKS FOR THE PROMPT IDEA");$("#idea").value=""});
+$("#past").addEventListener("click",()=>toast("PAST DIG ARCHIVE IS NOT CONNECTED"));$("#party").addEventListener("click",()=>toast("MULTIPLAYER IS NOT CONNECTED"));
+const canvas=$("#world"),ctx=canvas.getContext("2d",{alpha:false});let cw=0,ch=0,dpr=1,last=0,snow=[];
+function resize(){dpr=Math.min(2,devicePixelRatio||1);cw=innerWidth;ch=innerHeight;canvas.width=Math.floor(cw*dpr);canvas.height=Math.floor(ch*dpr);canvas.style.width=cw+"px";canvas.style.height=ch+"px";ctx.setTransform(dpr,0,0,dpr,0,0);snow=Array.from({length:90},()=>({x:Math.random()*cw,y:Math.random()*ch,s:1+Math.random()*2,v:.3+Math.random()*.8}))}
+addEventListener("resize",resize);resize();
+function rand(x,y){let n=Math.sin(x*127.1+y*311.7+17.31)*43758.5453;return n-Math.floor(n)}
+function fillTile(x,y,color){ctx.fillStyle=color;ctx.fillRect(x,y,16,16);for(let k=0;k<4;k++){let rx=x+Math.floor(rand(x+k,y)*14),ry=y+Math.floor(rand(y,x+k)*14);ctx.fillStyle=rand(k+x,y)>.5?"#ffffff14":"#00000018";ctx.fillRect(rx,ry,2,2)}}
+function drawOre(x,y,c){ctx.fillStyle="#34383d";ctx.fillRect(x+3,y+4,10,8);ctx.fillStyle=c;ctx.fillRect(x+5,y+4,4,4);ctx.fillRect(x+9,y+8,4,3);ctx.fillRect(x+3,y+9,3,3)}
+function drawWorld(t){ctx.fillStyle="#b8c9ff";ctx.fillRect(0,0,cw,ch);const tile=16,base=Math.floor(ch*.62),camera=blocks*tile;ctx.save();ctx.translate(0,Math.sin(t/90)*anim.shake);ctx.fillStyle="#b8c9ff";ctx.fillRect(0,0,cw,base);for(let i=0;i<35;i++){const x=(i*83+Math.sin(t/180+i)*12)%cw,y=(i*47+Math.cos(t/220+i)*9)%Math.max(1,base);ctx.fillStyle="#fff9";ctx.fillRect(x,y,2+(i%2),2+(i%2))}
+const rows=Math.ceil((ch-base+camera)/tile)+3;for(let r=0;r<rows;r++){const worldRow=Math.floor((r*tile-camera)/tile);const sy=base+r*tile-camera;if(sy>ch+16||sy<base-16)continue;const depth=Math.max(0,worldRow);for(let col=0;col<Math.ceil(cw/tile)+1;col++){const x=col*tile;let layer=layerAt(depth),color="#646b70";if(depth<6)color="#806246";else if(layer.name==="Stone")color="#73787a";else if(layer.name==="Cave")color="#454950";else if(layer.name==="Iron")color="#62676a";else if(layer.name==="Deepslate"||layer.name==="Redstone"||layer.name==="Ancient City"||layer.name==="Diamond")color="#24272e";else if(layer.name==="Bedrock")color="#111318";else color="#542b27";
+if(depth===0){fillTile(x,sy,"#806246");ctx.fillStyle="#f4f7ff";ctx.fillRect(x,sy,16,5);ctx.fillStyle="#719b50";ctx.fillRect(x,sy+5,16,3)}else{fillTile(x,sy,color);const n=rand(col,depth);if(n>.93){if(layer.name==="Stone"||layer.name==="Iron")drawOre(x,sy,"#b18b6c");else if(layer.name==="Deepslate"||layer.name==="Diamond")drawOre(x,sy,rand(depth,col)>.5?"#3dc3d4":"#bb343c");else if(layer.name==="The Nether"||layer.name==="Nether Fortress")drawOre(x,sy,"#d64c32")}if(layer.name==="Cave"&&n>.84){ctx.fillStyle="#080a10";ctx.fillRect(x,sy,16,16)}if(layer.name==="Ancient City"&&n>.89){ctx.fillStyle="#27616b";ctx.fillRect(x+5,sy+4,4,4)}}}}
+if(blocks<6){for(let x=20;x<cw;x+=Math.max(140,cw/5)){let treeY=base-50+Math.sin(x)*8;ctx.fillStyle="#62452f";ctx.fillRect(x,treeY,9,55);ctx.fillStyle="#315d43";ctx.fillRect(x-18,treeY-27,46,29);ctx.fillStyle="#eff5ff";ctx.fillRect(x-20,treeY-29,49,7);ctx.fillRect(x-9,treeY-43,27,14)}drawAnimal(cw*.24,base-30,"#e6a4b4");drawAnimal(cw*.75,base-32,"#e8e5db")}
+ctx.restore();const px=cw/2,py=base+Math.min(0,blocks*tile)*0;drawMiner(px,blocks===0?base-70:Math.min(ch*.58,base+40));if(blocks>0){ctx.fillStyle="#080b11aa";ctx.fillRect(px-18,base-4,36,Math.max(0,ch-base));ctx.strokeStyle="#090c12";ctx.lineWidth=3;ctx.strokeRect(px-18,base-4,36,ch-base+4);drawMiner(px,Math.min(ch*.57,base+18))}}
+function drawAnimal(x,y,c){ctx.fillStyle="#51463e";ctx.fillRect(x,y,30,14);ctx.fillStyle=c;ctx.fillRect(x+3,y-9,25,16);ctx.fillRect(x+25,y-5,11,11);ctx.fillStyle="#332b2b";ctx.fillRect(x+7,y+7,5,9);ctx.fillRect(x+23,y+7,5,9);ctx.fillStyle="#29252b";ctx.fillRect(x+31,y-1,2,2)}
+function drawMiner(x,y){ctx.fillStyle="#4d382d";ctx.fillRect(x-8,y-24,16,13);ctx.fillStyle="#d4a078";ctx.fillRect(x-7,y-19,14,14);ctx.fillStyle="#20232a";ctx.fillRect(x-4,y-13,3,3);ctx.fillRect(x+3,y-13,3,3);ctx.fillStyle="#3976a0";ctx.fillRect(x-9,y-5,18,19);ctx.fillStyle="#263d54";ctx.fillRect(x-8,y+14,7,12);ctx.fillRect(x+2,y+14,7,12);ctx.fillStyle="#6b503c";ctx.fillRect(x-11,y-27,22,5)}
+function loop(t){const dt=Math.min(40,t-last||16);last=t;anim.camera+=(anim.target-anim.camera)*.16;anim.shake*=.88;drawWorld(t);ctx.save();for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life--;ctx.globalAlpha=Math.max(0,p.life/50);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,4,4)}ctx.restore();particles=particles.filter(p=>p.life>0);if(blocks>0&&$("#game").classList.contains("hidden")===false){ctx.fillStyle="#ffffff08";ctx.fillRect(0,0,cw,ch)}snow.forEach(s=>{s.y+=s.v;if(s.y>ch*.62)s.y=0;s.x+=Math.sin(t/700+s.y)*.2;ctx.fillStyle="#fff9";ctx.fillRect(s.x,s.y,s.s,s.s)});requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+renderHotbar();
