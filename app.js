@@ -524,10 +524,12 @@ function drawTile(col,depth,x,y,centerCol){
  if(layerAt(localDepth).name==="Cave"&&rand(col,depth+900)>.994)drawCaveBones(x,y);
 }
 function drawTree(x,surfaceY,scale=1){
- const u=PIXEL_UNIT,s=TILE_SIZE*scale,baseY=Math.round(surfaceY/u)*u;
- ctx.fillStyle="#62452f";ctx.fillRect(x-2*u,baseY-s*1.7,4*u,s*1.7);
- ctx.fillStyle="#315d43";ctx.fillRect(x-s*.7,baseY-s*2.45,s*1.4,s*.95);ctx.fillRect(x-s*.48,baseY-s*3.05,s*.96,s*.8);
- ctx.fillStyle="#eff5ff";ctx.fillRect(x-s*.78,baseY-s*2.5,s*1.56,s*.24);ctx.fillRect(x-s*.54,baseY-s*3.1,s*1.08,s*.22);
+ const u=PIXEL_UNIT,s=TILE_SIZE*scale,snap=v=>Math.round(v/u)*u;
+ const rect=(rx,ry,rw,rh)=>ctx.fillRect(snap(rx),snap(ry),Math.max(u,snap(rw)),Math.max(u,snap(rh)));
+ const baseY=snap(surfaceY);
+ ctx.fillStyle="#62452f";rect(x-2*u,baseY-s*1.7,4*u,s*1.7);
+ ctx.fillStyle="#315d43";rect(x-s*.7,baseY-s*2.45,s*1.4,s*.95);rect(x-s*.48,baseY-s*3.05,s*.96,s*.8);
+ ctx.fillStyle="#eff5ff";rect(x-s*.78,baseY-s*2.5,s*1.56,s*.24);rect(x-s*.54,baseY-s*3.1,s*1.08,s*.22);
 }
 function drawAnimal(x,y,color){
  const u=PIXEL_UNIT;x=Math.round(x/u)*u;y=Math.round(y/u)*u;
