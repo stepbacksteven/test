@@ -1,37 +1,28 @@
-# Minellion-style Minecraft Trivia
+# Minellion-style Minecraft Trivia Dig
 
-A static browser-based Minecraft trivia digging game built with HTML, CSS, and JavaScript.
+A browser-based Minecraft trivia digging game built with HTML, CSS, JavaScript, and a procedural Canvas world.
 
 ## Run locally
-Open `index.html` in a modern browser, or serve this folder with any static web server.
+Open `index.html` in a modern browser, or serve this folder with a static web server.
 
 ## GitHub Pages
-1. Open repository Settings, then Pages.
-2. Under Build and deployment, choose Deploy from a branch.
-3. Select the `main` branch and `/(root)`.
-4. Save. The site should publish at https://stepbacksteven.github.io/test/.
+The repository is configured for a static GitHub Pages deployment at https://stepbacksteven.github.io/test/ when Pages is enabled for the main branch and root folder.
 
-## Current functionality
-- Daily deterministic seven-question challenge.
-- Twenty-second answer timer.
-- Seven daily category prompts covering blocks, mobs, items, biomes, and enchantments.
-- Built-in Minecraft answer reference list plus live Minecraft Wiki category lookup for additional valid answers.
-- Answer validation, typo tolerance, and a retryable 20-second answer window.
-- Rarity tiers, one special 30-block answer per prompt, and underground progression.
-- Results, answer details, and wiki source links.
-- Browser-local streak, best score, and Knowledge Book.
-- Unlimited and previous-day practice modes.
-- Responsive desktop and mobile layout.
+## Gameplay
+- Seven prompts per run, shuffled from a pool of ten.
+- Daily prompt selection is deterministic for the UTC date. Unlimited mode creates a fresh shuffled set.
+- Each prompt has a curated answer list with fixed, hand-assigned rarity and points.
+- Exactly one answer per prompt is manually designated as One in a Minellion, worth 30 blocks.
+- Rarity tiers: Uncommon (8-11), Rare (12-15), Legendary (16-19), Mythic (20-25), and One in a Minellion (30).
+- Twenty-second timer, answer reveal, animated camera descent, layer notifications, particles, and a nine-slot hotbar.
+- Procedural pixel-style surface and underground layers, including stone, caves, iron, deepslate, redstone, ancient city, diamond, bedrock, and Nether strata.
+- Results include a score histogram, seven mini shafts, layer table, answer explorer, stats, and sharing controls.
+- Browser-local streak, best score, daily history, and Knowledge Book.
+- Synthesized sound effects use the Web Audio API and require sound to be enabled.
 
-## Current limitations
-The built-in answer list is curated. When an answer is not in that list, the game queries the Minecraft Wiki Action API and checks whether the page belongs to the requested category. This requires an internet connection and depends on the Wiki API being available. It does not import the entire wiki or guarantee that every page is categorized perfectly. Wiki-only answers receive a basic estimated score. The original game's rarity values come from shared player submissions. This local version cannot reproduce those live percentages.
+## Accuracy and limitations
+The rarity scores and pick-rate percentages are curated estimates. The histogram is simulated. They do not represent real Minellion player submissions or live multiplayer data. The answer explorer lists the curated answer pool for each prompt. The game currently accepts answers in those curated lists and does not query the Minecraft Wiki.
 
-Google authentication, cloud synchronization, Minecraft skin lookup, friends, shared leaderboards, weekly leagues, and real-time multiplayer are not connected in this static version. Those features need a backend and should not be represented as working until implemented.
+Potato Party, friends, sign-in, cloud sync, shared leaderboards, reminders, and past-dig archives are visual entry points only. They are not connected to an online backend. The prompt idea form currently gives local confirmation and does not transmit suggestions.
 
-## Sources
-- [Minecraft Wiki](https://minecraft.wiki/)
-- [Minecraft Java Edition version history](https://minecraft.wiki/w/Java_Edition_version_history)
-- [Minecraft Bedrock Edition version history](https://minecraft.wiki/w/Bedrock_Edition_version_history)
-- [Official Minecraft website](https://www.minecraft.net/)
-
-Independent fan-made project. Not an official Minecraft product and not approved by or associated with Mojang or Microsoft.
+This is an independent fan-made project. It is not an official Minecraft product and is not approved by or associated with Mojang or Microsoft.
