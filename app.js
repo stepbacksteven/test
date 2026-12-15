@@ -52,7 +52,7 @@ function shuffle(a,r){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floo
 function layerAt(depth){return layers.find(l=>depth>=l.start&&depth<=l.end)||layers[layers.length-1]}
 function yAt(b){return 64-b}
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.add("hidden"));$("#"+id).classList.remove("hidden");document.body.dataset.screen=id}
-function start(which="daily"){clearInterval(timer);mode=which;dayKey=today();const seed=which==="daily"?hash(dayKey):Math.floor(Math.random()*1e9);questions=shuffle(prompts,rng(seed)).slice(0,7);answers=[];index=0;blocksDug=0;currentY=64;cameraOffsetY=0;targetCameraOffsetY=0;previousAnimatedDepth=0;cameraShake=0;particles=[];show("game");$("#reveal").classList.add("hidden");$("#game-bottom").classList.remove("hidden");renderHotbar();renderQuestion();startTimer();audioUnlock()}
+function start(which="daily"){clearInterval(timer);mode=which;dayKey=today();const seed=which==="daily"?hash(dayKey):Math.floor(Math.random()*1e9);questions=shuffle(prompts,rng(seed)).slice(0,7);answers=[];index=0;blocksDug=0;currentY=64;cameraOffsetY=0;targetCameraOffsetY=0;previousAnimatedDepth=0;cameraShake=0;particles=[];layerQueue.length=0;layerToastActive=false;$("#layer-toast").classList.remove("show");show("game");$("#reveal").classList.add("hidden");$("#game-bottom").classList.remove("hidden");renderHotbar();renderQuestion();startTimer();audioUnlock()}
 function renderQuestion(){const q=questions[index];$("#prompt-count").textContent="PROMPT "+(index+1)+" OF 7";$("#prompt-category").textContent=q.category;$("#prompt").textContent=q.text;$("#answer").value="";$("#answer").disabled=false;$("#answer-form button").disabled=false;$("#answer-form button").textContent="MINE";$("#timer-fill").style.width="100%";$("#timer-text").textContent="20";$("#answer").focus();$("#depth").textContent="Y: "+yAt(blocksDug);$("#dug").textContent=blocksDug}
 function startTimer(){seconds=20;clearInterval(timer);startedAt=Date.now();timer=setInterval(()=>{seconds=Math.max(0,20-(Date.now()-startedAt)/1000);$("#timer-fill").style.width=(seconds/20*100)+"%";$("#timer-text").textContent=Math.ceil(seconds);if(seconds<=0){clearInterval(timer);finishAnswer(null,"",true)}},100)}
 function normalize(s){return String(s||"").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g,"")}
@@ -71,7 +71,7 @@ function renderHotbar(){
  $("#hotbar").innerHTML=counts.map((n,i)=>'<div class="slot '+(i===0?"selected":"")+'"><canvas class="hotbar-sprite" width="16" height="16" data-tile="'+tileIndexes[i]+'"></canvas>'+(n?'<small>'+n+'</small>':"")+'</div>').join("");
  document.querySelectorAll(".hotbar-sprite").forEach(c=>drawAtlasSprite(c.getContext("2d"),Number(c.dataset.tile)));
 }
-function spawnParticles(n){for(let i=0;i<n;i++)particles.push({x:cw*.5+(Math.random()-.5)*100,y:ch*.5+(Math.random()-.5)*70,vx:(Math.random()-.5)*5,vy:-Math.random()*4-1,life:30+Math.random()*25,color:["#a3a3a3","#facc15","#38bdf8","#f8fafc"][i%4]})}
+function spawnParticles(n){const base=Math.floor(ch*.62/TILE_SIZE)*TILE_SIZE;const lag=Math.min(TILE_SIZE*3,Math.max(0,targetCameraOffsetY-cameraOffsetY)*.12);const cx=Math.floor(cw/(2*TILE_SIZE))*TILE_SIZE+TILE_SIZE/2;const cy=base-TILE_SIZE+lag+TILE_SIZE/2;for(let i=0;i<n;i++)particles.push({x:cx+(Math.random()-.5)*TILE_SIZE,y:cy+(Math.random()-.5)*TILE_SIZE,vx:(Math.random()-.5)*5,vy:-Math.random()*4-1,life:30+Math.random()*25,color:["#a3a3a3","#facc15","#38bdf8","#f8fafc"][i%4]})}
 function finish(){clearInterval(timer);targetCameraOffsetY=blocksDug*TILE_SIZE;const total=blocksDug,depth=yAt(total),layer=layerAt(total);$("#day-label").textContent=mode==="daily"?"DAY "+Math.max(1,Math.floor((Date.now()-Date.UTC(2026,10,7))/DAY)+1)+" COMPLETE":"UNLIMITED DIG COMPLETE";$("#total").textContent=total;$("#final-depth").textContent="Y "+depth+" · "+layer.name.toUpperCase();const date=today();if(mode==="daily"&&state.history[date]===undefined){const yest=new Date(Date.now()-DAY).toISOString().slice(0,10);state.streak=state.lastDay===yest?state.streak+1:1;state.lastDay=date;state.days++;state.bestStreak=Math.max(state.bestStreak,state.streak)}state.best=Math.max(state.best,total);if(mode==="daily")state.history[date]={total,answers:answers.map(a=>({answer:a.answer,score:a.score,tier:a.tier}))};save();$("#streak").textContent=state.streak;$("#book-count").textContent=Object.keys(state.knowledge).length;renderHistogram(total);renderShafts();renderLayers(total);renderBreakdown();renderStats(total,depth);show("results")}
 function renderHistogram(total){
  const heights=[10,18,32,48,72,88,68,42,24,13],active=Math.min(9,Math.floor(total/30));
@@ -226,8 +226,10 @@ function drawAnimal(x,y,color){
 }
 function drawSurface(surfaceY){
  if(surfaceY>-TILE_SIZE*5&&surfaceY<ch+TILE_SIZE*2){
-  const xs=[.12,.31,.72,.89];xs.forEach((p,i)=>drawTree(cw*p,surfaceY,i===2?1.25:.9));
-  drawAnimal(cw*.24,surfaceY-18,"#e6a4b4");drawAnimal(cw*.76,surfaceY-20,"#e8e5db");
+  const sy=Math.round(surfaceY/TILE_SIZE)*TILE_SIZE;
+  const xs=[.12,.31,.72,.89];
+  xs.forEach((p,i)=>{const x=Math.round(cw*p/TILE_SIZE)*TILE_SIZE;drawTree(x,sy,i===2?2:1)});
+  drawAnimal(cw*.24,sy-18,"#e6a4b4");drawAnimal(cw*.76,sy-20,"#e8e5db");
  }
 }
 const layerQueue=[];
