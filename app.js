@@ -133,7 +133,8 @@ function finishGame(){
   $("#result-depth").textContent="Y: "+y;$("#result-subtitle").textContent="You dug "+total+" blocks below the surface.";
   $("#result-total").textContent=total;$("#result-layer").textContent=layer;$("#result-answers").textContent=currentAnswers.filter(a=>a.entry).length+"/7";
   $("#answer-results").innerHTML=currentAnswers.map((a,i)=>'<div class="answer-result"><span class="answer-index">'+String(i+1).padStart(2,"0")+'</span><div><strong>'+escapeHtml(a.answer)+'</strong><small>'+escapeHtml(a.prompt)+'</small>'+(a.entry?'<small><a class="wiki-link" href="'+a.entry.wiki+'" target="_blank" rel="noreferrer">Minecraft Wiki source ↗</a></small>':'')+'</div><span class="rarity">'+a.tier+'</span><span class="answer-score">+'+a.score+'</span></div>').join("");
-  const date=todayUTC();state.history[date]={total,answers:currentAnswers.map(a=>({answer:a.answer,score:a.score,tier:a.tier}))};
+  const date=todayUTC();
+  if(gameMode==="daily")state.history[date]={total,answers:currentAnswers.map(a=>({answer:a.answer,score:a.score,tier:a.tier}))};
   state.best=Math.max(state.best,total);
   if(gameMode==="daily"&&state.lastDaily!==date){const yesterday=new Date(Date.now()-DAY_MS).toISOString().slice(0,10);state.streak=state.lastDaily===yesterday?state.streak+1:1;state.lastDaily=date}
   saveState();showScreen("results-screen");
