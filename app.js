@@ -258,6 +258,8 @@ function renderDepth(blocks){
   slots.slice(0,5).forEach((slot,i)=>{const small=slot.querySelector("small");if(small)small.textContent=counts[i]||0});
 }
 function modalContent(type){
+  if(type==="menu")return '<div class="menu-grid"><button data-open="modes"><strong>Game modes</strong><small>Daily, Unlimited and Past digs</small></button><button data-open="how"><strong>How to play</strong><small>Learn the rules of the daily dig</small></button><button data-open="book"><strong>Knowledge Book</strong><small>Review answers you have found</small></button><button data-open="account"><strong>Account</strong><small>Your local player profile</small></button><button data-open="friends"><strong>Friends</strong><small>Friend features are not connected</small></button><button data-open="league"><strong>Weekly league</strong><small>View local progress</small></button><button data-open="settings"><strong>Settings</strong><small>Sound preference and saved progress</small></button><button data-open="about"><strong>About</strong><small>Project details and privacy</small></button></div>';
+  if(type==="history")return '<h3>About the original game</h3><p>The original Minellion was made by Hydro and launched on 7 November 2026. This is an independent fan-made recreation. It does not share the original game history, player records, answer statistics, accounts, or multiplayer rooms.</p><p>Your local daily history is saved only in this browser.</p>';
   if(type==="how")return '<h3>Seven prompts. One daily dig.</h3><p>Everyone receives the same seven Minecraft prompts each day. You have 20 seconds to enter a valid answer for each one.</p><p>The fewer players who name the same thing, the deeper that answer should dig. Think niche, but make sure your answer is real and fits the prompt.</p><h3>How digging works</h3><p>You start at Y 64. Every block earned moves you one level down. Bedrock is at Y -64, and the Nether lies below.</p><h3>What counts?</h3><p>Official Minecraft blocks, mobs, items, biomes, and enchantments count across Java, Bedrock, Education, China, snapshots, and older versions. Material and colour variants can be entered by their full names.</p><p>The game checks its built-in reference list first. If it cannot find your answer, it checks the Minecraft Wiki for a page in the right category. Wiki checks need an internet connection.</p><p class="wiki-note">The original uses shared player answer data to calculate rarity. This recreation uses a local estimate and cannot reproduce the original live percentages.</p>';
   if(type==="scoring")return '<h3>How many blocks an answer digs</h3><p>The original sets answer values from how often players name each answer. This version estimates values from its reference list. Each prompt has one special rarest built-in answer worth 30 blocks. Wiki-only answers are accepted with a basic estimated value.</p><ul><li>Basic: 5–7 blocks</li><li>Uncommon: 8–11 blocks</li><li>Rare: 12–15 blocks</li><li>Legendary: 16–19 blocks</li><li>Mythic: 20–25 blocks</li><li>One in a Minellion: 30 blocks</li></ul><p>Every block dug moves you down one Y level. You start at Y 64. Bedrock is at Y -64.</p>';
   if(type==="modes")return '<div class="mode-list"><button class="mode-option" data-mode="daily"><span class="mode-icon pickaxe-symbol" aria-hidden="true"></span><span><b>Today\'s Dig</b><small>Seven daily prompts. Your daily attempt.</small></span></button><button class="mode-option" type="button" disabled><span class="mode-icon party-symbol" aria-hidden="true">2</span><span><b>Potato Party</b><small>Multiplayer rooms are not connected in this version.</small></span></button><button class="mode-option" data-mode="unlimited"><span class="mode-icon">∞</span><span><b>Unlimited</b><small>Play another seven-prompt challenge.</small></span></button><button class="mode-option" data-mode="past"><span class="mode-icon">◷</span><span><b>Past Digs</b><small>Replay an earlier daily challenge.</small></span></button></div><p class="wiki-note">Unlimited and Past Digs are local practice modes. Shared player scores and the original archive are not connected.</p>';
@@ -271,10 +273,27 @@ function modalContent(type){
 }
 function bindModalActions(type){
   if(type==="modes")document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{closeModal();startGame(b.dataset.mode,b.dataset.mode==="past"?-1:0)}));
-  if(type==="settings"){const el=$("#sound-setting");if(el)el.addEventListener("change",e=>{state.sound=e.target.checked;saveState()});const clear=$("#clear-progress");if(clear)clear.addEventListener("click",()=>{if(confirm("Reset this browser's Minellion progress?")){state=defaultState();saveState();closeModal()}})}
+  if(type==="settings"){const el=$("#sound-setting");if(el)el.addEventListener("change",e=>{state.sound=e.target.checked;saveState();renderSoundControl()});const clear=$("#clear-progress");if(clear)clear.addEventListener("click",()=>{if(confirm("Reset this browser's Minellion progress?")){state=defaultState();saveState();closeModal()}})}
   if(type==="account"){const save=$("#save-name");if(save)save.addEventListener("click",()=>{const name=$("#player-name").value.trim();if(!/^[A-Za-z0-9_]{3,16}$/.test(name)){alert("Use 3 to 16 letters, numbers or underscores.");return}state.username=name;saveState();closeModal();const avatar=document.querySelector(".account-link");if(avatar){avatar.title=name;avatar.setAttribute("aria-label","Account for "+name)}})}
 }
-document.addEventListener("click",e=>{const trigger=e.target.closest("[data-open]");if(trigger){const type=trigger.dataset.open;const titles={how:"How to play",scoring:"Scoring",modes:"Game modes",book:"Knowledge book",settings:"Settings",account:"Account",friends:"Friends",league:"Weekly league",about:"About Minellion"};openModal(titles[type]||"Minellion",modalContent(type));bindModalActions(type)}});
+document.addEventListener("click",e=>{const trigger=e.target.closest("[data-open]");if(trigger){const type=trigger.dataset.open;const titles={menu:"Menu",how:"How to play",scoring:"Scoring",modes:"Game modes",book:"Knowledge Book",settings:"Settings",account:"Account",friends:"Friends",league:"Weekly league",history:"History",about:"About Minellion"};openModal(titles[type]||"Minellion",modalContent(type));bindModalActions(type)}});
+function renderSoundControl(){
+  const button=$("#sound-toggle");
+  if(!button)return;
+  button.classList.toggle("sound-on",!!state.sound);
+  button.classList.toggle("sound-off",!state.sound);
+  button.title=state.sound?"Sound preference on":"Sound preference off";
+  button.setAttribute("aria-label",button.title);
+}
+$("#sound-toggle").addEventListener("click",()=>{
+  state.sound=!state.sound;
+  saveState();
+  renderSoundControl();
+});
+$("#cookie-ok").addEventListener("click",()=>{
+  try{localStorage.setItem("minellion-cookie-dismissed","1")}catch{}
+  $("#cookie-banner").classList.add("hidden");
+});
 $("#close-modal").addEventListener("click",closeModal);
 $("#modal-backdrop").addEventListener("click",e=>{if(e.target.id==="modal-backdrop")closeModal()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
@@ -285,6 +304,9 @@ $("#play-again").addEventListener("click",()=>startGame("unlimited"));
 $("#return-home").addEventListener("click",()=>showScreen("home-screen"));
 $("#copy-result").addEventListener("click",async()=>{const total=currentAnswers.reduce((s,a)=>s+a.score,0);const text="My Minellion dig: "+total+" blocks, Y "+yFromBlocks(total)+". "+currentAnswers.map((a,i)=>(i+1)+". "+a.answer+" (+"+a.score+")").join("\n");try{await navigator.clipboard.writeText(text);$("#copy-result").textContent="Copied!"}catch{$("#copy-result").textContent="Copy unavailable"}});
 $("#share-result").addEventListener("click",async()=>{const total=currentAnswers.reduce((s,a)=>s+a.score,0);const data={title:"My Minellion dig",text:"I dug "+total+" blocks in Minellion! Can you dig deeper?",url:location.href};if(navigator.share){try{await navigator.share(data)}catch{}}else{await navigator.clipboard.writeText(data.text+" "+data.url);$("#share-result").textContent="Copied!"}});
-$("#today-label").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}).toUpperCase();
+const gameLaunchUtc=Date.UTC(2026,10,7);
+$("#day-count").textContent=Math.max(1,Math.floor((Date.now()-gameLaunchUtc)/DAY_MS)+1);
+renderSoundControl();
+try{if(localStorage.getItem("minellion-cookie-dismissed")==="1")$("#cookie-banner").classList.add("hidden")}catch{}
 renderDepth(0);
 
