@@ -12,20 +12,20 @@ const entries = [
 
 const questionBank = [
   {text:"Name a block added in Minecraft Java Edition 1.20.",category:"block",edition:"java",version:"1.20",hint:"Think about the Trails & Tales update."},
-  {text:"Name a mob introduced in Minecraft 1.21.",category:"mob",edition:"java",version:"1.21",hint:"Think about the Tricky Trials update."},
+  {text:"Name a mob introduced in Minecraft 1.21 or later.",category:"mob",edition:"java",version:"1.21.4",hint:"Think about the Tricky Trials and later updates."},
   {text:"Name an item added in Minecraft 1.19.",category:"item",edition:"java",version:"1.19",hint:"Think about the Wild Update."},
   {text:"Name a biome introduced in Minecraft 1.18 or later.",category:"biome",edition:"java",version:"1.18",hint:"Think about the Caves & Cliffs world generation changes."},
   {text:"Name an enchantment added after Minecraft 1.8.",category:"enchantment",edition:"java",version:"1.9",hint:"Some enchantments are tied to special movement or combat."},
-  {text:"Name a block that emits light.",category:"block",edition:"java",version:"1.0",hint:"It does not have to be a full light level."},
-  {text:"Name a mob from Minecraft Java Edition.",category:"mob",edition:"java",version:"1.0",hint:"There are more than the classic monsters."},
-  {text:"Name an item from Minecraft Java Edition.",category:"item",edition:"java",version:"1.0",hint:"Think beyond boats and minecarts."},
+  {text:"Name a block from Minecraft Java Edition.",category:"block",edition:"java",version:"1.21.4",hint:"It does not have to be a full light level."},
+  {text:"Name a mob from Minecraft Java Edition.",category:"mob",edition:"java",version:"1.21.4",hint:"There are more than the classic monsters."},
+  {text:"Name an item from Minecraft Java Edition.",category:"item",edition:"java",version:"1.21.4",hint:"Think beyond boats and minecarts."},
   {text:"Name a block added in Minecraft 1.19 or later.",category:"block",edition:"java",version:"1.19",hint:"The ancient city has several unique discoveries."},
-  {text:"Name a mob that was added after the Nether Update.",category:"mob",edition:"java",version:"1.17",hint:"Consider updates from Caves & Cliffs onward."},
-  {text:"Name a biome from Minecraft Java Edition.",category:"biome",edition:"java",version:"1.16",hint:"The Nether has several distinct environments."},
-  {text:"Name an enchantment from Minecraft Java Edition.",category:"enchantment",edition:"java",version:"1.0",hint:"Think about special sources rather than an enchanting table."},
+  {text:"Name a mob added in Minecraft 1.17 or later.",category:"mob",edition:"java",version:"1.17",hint:"Consider updates from Caves & Cliffs onward."},
+  {text:"Name a biome from Minecraft Java Edition.",category:"biome",edition:"java",version:"1.21.4",hint:"Minecraft has many distinct environments."},
+  {text:"Name an enchantment from Minecraft Java Edition.",category:"enchantment",edition:"java",version:"1.21.4",hint:"Think about special sources rather than an enchanting table."},
   {text:"Name an item added in Minecraft 1.21.",category:"item",edition:"java",version:"1.21",hint:"Trial chambers introduced several new items."},
   {text:"Name a block introduced in Minecraft 1.19 or later.",category:"block",edition:"java",version:"1.19",hint:"The Wild Update and later updates count."},
-  {text:"Name a mob introduced in Minecraft 1.20 or later.",category:"mob",edition:"java",version:"1.0",hint:"Neutral and passive mobs both count."}
+  {text:"Name a mob introduced in Minecraft 1.20 or later.",category:"mob",edition:"java",version:"1.20",hint:"Neutral and passive mobs both count."}
 ];
 
 let state = loadState();
@@ -46,7 +46,7 @@ function todayUTC(){return new Date().toISOString().slice(0,10)}
 function hashString(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function seeded(seed){let a=seed>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
 function shuffle(items,rng){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function versionText(v){return v==="1.0"?"JAVA · ALL VERSIONS":"JAVA · "+v}
+function versionText(v){return "JAVA · "+v}
 function compareVersions(a,b){const aa=String(a).split(".").map(Number),bb=String(b).split(".").map(Number);for(let i=0;i<Math.max(aa.length,bb.length);i++){const x=aa[i]||0,y=bb[i]||0;if(x!==y)return x-y}return 0}
 function isEligible(entry,q){return entry.category===q.category&&entry.editions.includes(q.edition)&&compareVersions(entry.intro,q.version)<=0&&(!entry.removed||compareVersions(entry.removed,q.version)>=0)}
 function makeQuestions(mode="daily",offset=0){
