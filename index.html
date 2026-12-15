@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17251d">
+  <meta name="description" content="A daily Minecraft trivia digging game. Find the rarest valid answers and dig deeper.">
+  <title>Minellion | One in a minellion!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="site-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Minellion home"><span class="brand-pick">⛏</span><span>MINELLION</span></a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <button data-open="modes">Game modes</button>
+        <button data-open="how">How to play</button>
+        <button data-open="book">Knowledge book</button>
+      </nav>
+      <div class="top-actions">
+        <button class="icon-button" data-open="settings" aria-label="Settings">⚙</button>
+        <button class="account-button" data-open="account"><span class="avatar">?</span><span>Account</span></button>
+      </div>
+    </header>
+
+    <main id="app">
+      <section id="home-screen" class="home-screen">
+        <div class="hero">
+          <div class="hero-eyebrow"><span class="live-dot"></span> THE DAILY MINECRAFT TRIVIA DIG</div>
+          <h1>MINELLION</h1>
+          <p class="tagline">One in a minellion!</p>
+          <p class="hero-copy">Seven prompts. One world of Minecraft knowledge.<br>Find the answer nobody else thinks of.</p>
+          <div class="hero-actions">
+            <button class="primary-button" id="start-daily"><span>⛏</span> Start today's dig</button>
+            <button class="secondary-button" data-open="how">How to play</button>
+          </div>
+          <div class="daily-meta"><span class="calendar-icon">▦</span><span id="today-label">TODAY'S DIG</span><span class="meta-separator">·</span><span>7 PROMPTS</span><span class="meta-separator">·</span><span>20 SECONDS EACH</span></div>
+        </div>
+
+        <section class="feature-grid">
+          <button class="feature-card" data-open="modes"><span class="feature-icon purple">▤</span><span><strong>Game modes</strong><small>Unlimited, past digs and more</small></span><span class="card-arrow">↗</span></button>
+          <button class="feature-card" data-open="book"><span class="feature-icon green">▣</span><span><strong>Knowledge book</strong><small>Every answer you discover</small></span><span class="card-arrow">↗</span></button>
+          <button class="feature-card" data-open="friends"><span class="feature-icon orange">♟</span><span><strong>Friends</strong><small>Compare your daily digs</small></span><span class="card-arrow">↗</span></button>
+          <button class="feature-card" data-open="league"><span class="feature-icon blue">◆</span><span><strong>Weekly league</strong><small>Track your weekly progress</small></span><span class="card-arrow">↗</span></button>
+        </section>
+
+        <section class="how-strip">
+          <div><span class="strip-number">01</span><span><strong>Read the prompt</strong><small>Everyone gets the same seven.</small></span></div>
+          <div><span class="strip-number">02</span><span><strong>Think niche</strong><small>Rare valid answers dig deeper.</small></span></div>
+          <div><span class="strip-number">03</span><span><strong>Reach bedrock</strong><small>How far can you get?</small></span></div>
+        </section>
+      </section>
+
+      <section id="game-screen" class="game-screen hidden">
+        <div class="game-topline"><button class="back-button" id="leave-game">← Home</button><span class="mode-chip" id="mode-chip">TODAY'S DIG</span><span class="question-counter" id="question-counter">QUESTION 1 / 7</span></div>
+        <div class="game-layout">
+          <aside class="depth-panel panel">
+            <div class="panel-label">YOUR DEPTH</div>
+            <div class="depth-number" id="depth-number">Y: 64</div>
+            <div class="depth-world" id="depth-world">THE OVERWORLD</div>
+            <div class="shaft" id="shaft">
+              <div class="shaft-sky"></div><div class="shaft-dirt"></div><div class="shaft-stone"></div><div class="shaft-player">☺</div><div class="shaft-depth-line"></div>
+            </div>
+            <div class="depth-stats"><div><strong id="blocks-count">0</strong><small>BLOCKS DUG</small></div><div><strong id="layer-name">Grass</strong><small>CURRENT LAYER</small></div></div>
+            <div class="depth-scale"><span>Y 64 · Surface</span><span>Y 0 · Deepslate</span><span>Y -64 · Bedrock</span></div>
+          </aside>
+
+          <section class="question-panel panel">
+            <div class="question-heading"><span class="question-kicker">YOUR NEXT CHALLENGE</span><span class="version-pill" id="version-pill">JAVA · ALL VERSIONS</span></div>
+            <div class="question-progress"><div id="question-progress-fill"></div></div>
+            <div class="question-number" id="question-number">PROMPT 01</div>
+            <h2 id="prompt-text">Name a block that emits light.</h2>
+            <p class="question-hint" id="prompt-hint">Think beyond the obvious answer.</p>
+            <div class="timer-wrap"><div class="timer-track"><div id="timer-fill"></div></div><span id="timer-number">20</span><span class="timer-label">SECONDS</span></div>
+            <form id="answer-form" autocomplete="off">
+              <label for="answer-input">YOUR ANSWER</label>
+              <div class="answer-row"><input id="answer-input" type="text" placeholder="Type a Minecraft answer..." maxlength="70" spellcheck="false"><button class="mine-button" type="submit">MINE ↗</button></div>
+              <p id="answer-feedback" class="answer-feedback" aria-live="polite">Enter an answer that matches the prompt.</p>
+            </form>
+            <div class="question-footer"><span>↵ ENTER TO SUBMIT</span><span>THE CLOCK WON'T WAIT</span></div>
+          </section>
+        </div>
+
+        <section class="inventory-panel panel">
+          <div class="inventory-heading"><span>INVENTORY</span><span id="inventory-count">0 BLOCKS COLLECTED</span></div>
+          <div class="hotbar" id="hotbar">
+            <div class="hotbar-slot selected"><span class="block-texture grass-texture"></span><small>0</small></div>
+            <div class="hotbar-slot"><span class="block-texture stone-texture"></span><small>0</small></div>
+            <div class="hotbar-slot"><span class="block-texture deep-texture"></span><small>0</small></div>
+            <div class="hotbar-slot"><span class="block-texture ore-texture"></span><small>0</small></div>
+            <div class="hotbar-slot"><span class="block-texture bedrock-texture"></span><small>0</small></div>
+            <div class="hotbar-slot empty-slot"></div><div class="hotbar-slot empty-slot"></div><div class="hotbar-slot empty-slot"></div><div class="hotbar-slot empty-slot"></div>
+          </div>
+        </section>
+      </section>
+
+      <section id="results-screen" class="results-screen hidden">
+        <div class="results-hero">
+          <div class="hero-eyebrow">DIG COMPLETE</div>
+          <h2>LOOK HOW DEEP<br>YOU WENT.</h2>
+          <div class="result-depth" id="result-depth">Y: 12</div>
+          <p id="result-subtitle">You dug 52 blocks below the surface.</p>
+        </div>
+        <div class="result-summary">
+          <div><strong id="result-total">52</strong><small>BLOCKS DUG</small></div>
+          <div><strong id="result-layer">Iron level</strong><small>DEEPEST LAYER</small></div>
+          <div><strong id="result-answers">7/7</strong><small>ANSWERS SUBMITTED</small></div>
+        </div>
+        <div class="results-list panel"><div class="results-list-head"><h3>Your answers</h3><span>SELECT AN ANSWER FOR DETAILS</span></div><div id="answer-results"></div></div>
+        <div class="results-actions"><button class="primary-button" id="copy-result">Copy result</button><button class="secondary-button" id="share-result">Share</button><button class="secondary-button" id="play-again">Next dig</button></div>
+        <p class="next-reset" id="next-reset">Next daily dig resets at 00:00 UTC.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-brand">⛏ MINELLION</div>
+      <p>A fan-made Minecraft trivia digging game.</p>
+      <p class="disclaimer">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+      <div class="footer-links"><a href="https://minecraft.wiki/" target="_blank" rel="noreferrer">Minecraft Wiki ↗</a><button data-open="how">How to play</button><button data-open="scoring">Scoring</button><button data-open="about">About</button></div>
+    </footer>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal-backdrop">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head"><div><span class="modal-kicker">MINELLION GUIDE</span><h2 id="modal-title">How to play</h2></div><button class="close-modal" id="close-modal" aria-label="Close">×</button></div>
+      <div class="modal-content" id="modal-content"></div>
+    </section>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
