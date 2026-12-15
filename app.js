@@ -41,6 +41,7 @@ let answerLocked = false;
 let timeExpired = false;
 let advanceTimer = null;
 let lookupController = null;
+let turnToken = 0;
 
 function loadState(){
   try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||defaultState()}catch{return defaultState()}
@@ -74,7 +75,7 @@ function showScreen(id){["home-screen","game-screen","results-screen"].forEach(x
 function openModal(title,html){$("#modal-title").textContent=title;$("#modal-content").innerHTML=html;$("#modal-backdrop").classList.remove("hidden")}
 function closeModal(){$("#modal-backdrop").classList.add("hidden")}
 function startGame(mode="daily",offset=0){
-  clearInterval(timerId);clearTimeout(advanceTimer);
+  clearInterval(timerId);clearTimeout(advanceTimer);turnToken++;
   if(lookupController)lookupController.abort();
   answerResolving=false;answerLocked=false;timeExpired=false;
   if(mode==="daily"&&state.history[todayUTC()]){alert("You have already completed today’s dig. Try Unlimited or Past Digs.");return}
@@ -188,6 +189,7 @@ function completeAnswer(entry,raw,timeout){
 
 async function submitAnswer(timeout=false){
   if(!gameStarted||answerLocked||answerResolving)return;
+  const requestToken=turnToken;
   const input=$("#answer-input");const raw=input.value.trim();const q=currentQuestions[currentIndex];
   if(!raw&&!timeout){$("#answer-feedback").textContent="Type an answer first.";$("#answer-feedback").className="answer-feedback error";input.focus();return}
   answerResolving=true;
@@ -198,7 +200,7 @@ async function submitAnswer(timeout=false){
     input.disabled=true;$("#answer-form button").disabled=true;
     entry=await lookupWikiAnswer(raw,q);
   }
-  if(!gameStarted||answerLocked)return;
+  if(requestToken!==turnToken||!gameStarted||answerLocked)return;
   if(!entry&&!timeout&&!timeExpired){
     answerResolving=false;input.disabled=false;$("#answer-form button").disabled=false;
     $("#answer-feedback").textContent="That name was not found in this prompt category. Try another answer.";
@@ -209,7 +211,7 @@ async function submitAnswer(timeout=false){
 
 function advanceQuestion(){
   if(!answerLocked||!gameStarted)return;
-  clearTimeout(advanceTimer);answerLocked=false;answerResolving=false;timeExpired=false;
+  clearTimeout(advanceTimer);turnToken++;answerLocked=false;answerResolving=false;timeExpired=false;
   const btn=$("#answer-form button");btn.textContent="MINE ↗";btn.type="submit";btn.onclick=null;btn.disabled=false;
   currentIndex++;if(currentIndex>=7){finishGame();return}
   renderQuestion();startTimer();$("#answer-input").focus();
@@ -255,7 +257,7 @@ $("#close-modal").addEventListener("click",closeModal);
 $("#modal-backdrop").addEventListener("click",e=>{if(e.target.id==="modal-backdrop")closeModal()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
 $("#start-daily").addEventListener("click",()=>startGame("daily"));
-$("#leave-game").addEventListener("click",()=>{if(confirm("Leave this dig? Your current answers will not be saved.")){clearInterval(timerId);clearTimeout(advanceTimer);if(lookupController)lookupController.abort();answerResolving=false;answerLocked=false;gameStarted=false;showScreen("home-screen")}});
+$("#leave-game").addEventListener("click",()=>{if(confirm("Leave this dig? Your current answers will not be saved.")){clearInterval(timerId);clearTimeout(advanceTimer);if(lookupController)lookupController.abort();turnToken++;answerResolving=false;answerLocked=false;gameStarted=false;showScreen("home-screen")}});
 $("#answer-form").addEventListener("submit",e=>{e.preventDefault();submitAnswer(false)});
 $("#play-again").addEventListener("click",()=>startGame("unlimited"));
 $("#copy-result").addEventListener("click",async()=>{const total=currentAnswers.reduce((s,a)=>s+a.score,0);const text="My Minellion dig: "+total+" blocks, Y "+yFromBlocks(total)+". "+currentAnswers.map((a,i)=>(i+1)+". "+a.answer+" (+"+a.score+")").join("\n");try{await navigator.clipboard.writeText(text);$("#copy-result").textContent="Copied!"}catch{$("#copy-result").textContent="Copy unavailable"}});
