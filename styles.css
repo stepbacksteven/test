@@ -310,3 +310,72 @@ main{position:relative;z-index:1}
  .account-menu-row{align-items:flex-start}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+\n
+/* Active gameplay: full-screen Minecraft world with a compact floating HUD. */
+body[data-screen="game-screen"]{background:#aebfdc}
+body[data-screen="game-screen"] .world-scene{filter:saturate(1.22) contrast(1.08)}
+body[data-screen="game-screen"] .site-shell{min-height:100vh;overflow:hidden}
+body[data-screen="game-screen"] main{z-index:2}
+body[data-screen="game-screen"] .game-screen{width:100%;max-width:none;min-height:100vh;height:100svh;padding:0;margin:0;overflow:hidden}
+body[data-screen="game-screen"] .game-topline,
+body[data-screen="game-screen"] .depth-panel,
+body[data-screen="game-screen"] .question-heading,
+body[data-screen="game-screen"] .question-progress-track,
+body[data-screen="game-screen"] .prompt-series,
+body[data-screen="game-screen"] .question-footer,
+body[data-screen="game-screen"] .timer-wrap{display:none!important}
+body[data-screen="game-screen"] .game-hud{position:absolute;z-index:5;top:20px;left:50%;transform:translateX(-50%);width:auto;max-width:none;display:flex;gap:24px;margin:0;padding:7px 13px;background:#35313edb;border:2px solid #aaa0bf;box-shadow:inset 0 0 0 2px #171521,0 3px #252231;white-space:nowrap}
+body[data-screen="game-screen"] .hud-stat{display:flex;flex-direction:row;align-items:center;gap:7px;padding:0;background:none;border:0;box-shadow:none}
+body[data-screen="game-screen"] .hud-stat small{display:none}
+body[data-screen="game-screen"] .hud-stat strong{font:8px var(--pixel);color:#f5f2fb;text-shadow:1px 2px #211e2d}
+body[data-screen="game-screen"] .hud-stat:nth-child(n+3){display:none}
+body[data-screen="game-screen"] .game-layout{display:block;position:static;width:100%;max-width:none;margin:0}
+body[data-screen="game-screen"] .question-panel{position:absolute;top:86px;left:50%;transform:translateX(-50%);width:min(570px,calc(100% - 28px));min-height:0;padding:13px 17px 14px;background:#211d2fee;border:3px solid #a99ad7;border-right-color:#76669f;border-bottom-color:#76669f;box-shadow:inset 0 0 0 2px #51436d,0 5px 0 #282238,0 8px 18px #24203766}
+body[data-screen="game-screen"] .prompt-topline{margin:0 0 9px;padding-bottom:8px;border-bottom:1px solid #71618e}
+body[data-screen="game-screen"] .question-number{font:8px var(--pixel);color:#e5d7ff}
+body[data-screen="game-screen"] .prompt-content{min-height:0;padding:0}
+body[data-screen="game-screen"] .prompt-content h2{font:clamp(13px,1.55vw,18px)/1.55 var(--pixel);letter-spacing:-.5px;color:#fff;text-shadow:2px 2px #403553}
+body[data-screen="game-screen"] .question-hint{margin:8px 0 0;color:#d9cfe9;font-size:10px;font-weight:600}
+body[data-screen="game-screen"] #answer-form{position:absolute;left:50%;bottom:117px;transform:translateX(-50%);width:min(450px,calc(100vw - 28px));padding:0;background:transparent}
+body[data-screen="game-screen"] #answer-form label{display:none}
+body[data-screen="game-screen"] .answer-row{gap:5px;padding:4px;background:#25212e;border:3px solid #9185a7;box-shadow:0 4px 0 #27212f}
+body[data-screen="game-screen"] .answer-row input{height:39px;padding:0 11px;background:#211e29;border:2px solid #635c70;border-right-color:#17141f;border-bottom-color:#17141f;color:#fff;font:10px var(--pixel);box-shadow:none}
+body[data-screen="game-screen"] .answer-row input::placeholder{color:#aaa2b8;font:8px var(--sans)}
+body[data-screen="game-screen"] .mine-button{flex:0 0 91px;min-height:39px;padding:5px 8px;background:linear-gradient(#c5cbd0 0 12%,#8e969e 12% 100%);border:3px solid #f4f5f3;border-right-color:#4e5863;border-bottom-color:#4e5863;box-shadow:inset 0 0 0 2px #69747d,0 3px #414a54;color:#fff;font:9px var(--pixel);text-shadow:1px 2px #4b5661}
+body[data-screen="game-screen"] .mine-button span{display:none}
+body[data-screen="game-screen"] .answer-feedback{position:absolute;top:100%;left:0;width:100%;min-height:14px;margin:7px 0 0;text-align:center;color:#fff;text-shadow:1px 1px #30283d;font-size:9px;font-weight:700}
+body[data-screen="game-screen"] .inventory-panel{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(450px,calc(100vw - 28px));max-width:none;margin:0;padding:17px 5px 5px;background:#292532;border:3px solid #b4a9c5;border-right-color:#62596f;border-bottom-color:#62596f;box-shadow:inset 0 0 0 2px #51495e,0 4px #25202d}
+body[data-screen="game-screen"] .inventory-heading{position:absolute;top:-22px;left:0;right:0;height:17px;margin:0;justify-content:flex-start}
+body[data-screen="game-screen"] .inventory-heading span:first-child{display:none}
+body[data-screen="game-screen"] .inventory-heading span:last-child{display:none}
+body[data-screen="game-screen"] .inventory-panel:before{content:"18";position:absolute;top:-25px;left:7px;color:#54e35e;font:10px var(--pixel);text-shadow:2px 2px #24542b}
+body[data-screen="game-screen"] .inventory-panel:after{content:"";position:absolute;top:-15px;left:31px;right:0;height:8px;background:#1d2822;border:2px solid #111b17;box-shadow:inset 0 0 0 2px #364c3b;background-image:linear-gradient(90deg,#55d65a 0 5%,transparent 5% 100%)}
+body[data-screen="game-screen"] .hotbar{gap:3px}
+body[data-screen="game-screen"] .hotbar-slot{height:45px;background:#777b80;border:3px solid #d9dadd;border-right-color:#343941;border-bottom-color:#343941;box-shadow:inset 2px 2px #ffffff55,inset -2px -2px #24282d}
+body[data-screen="game-screen"] .hotbar-slot.selected{outline:3px solid #f5d85f;outline-offset:0;z-index:1}
+body[data-screen="game-screen"] .block-texture{width:25px;height:25px}
+body[data-screen="game-screen"] .game-hud:before{content:"";position:fixed;top:0;left:0;pointer-events:none}
+body[data-screen="game-screen"] .corner-control{position:fixed;top:14px;z-index:8}
+body[data-screen="game-screen"] .menu-control{left:14px}
+body[data-screen="game-screen"] .sound-control{right:14px}
+body[data-screen="game-screen"] .game-hud{padding-left:58px;padding-right:58px}
+body[data-screen="game-screen"] .site-footer{display:none}
+@media(max-width:600px){
+ body[data-screen="game-screen"] .game-hud{top:13px;gap:12px;padding:6px 9px 6px 45px;padding-right:45px}
+ body[data-screen="game-screen"] .hud-stat strong{font-size:6px}
+ body[data-screen="game-screen"] .corner-control{top:10px;width:34px;height:34px}
+ body[data-screen="game-screen"] .menu-control{left:8px}
+ body[data-screen="game-screen"] .sound-control{right:8px}
+ body[data-screen="game-screen"] .question-panel{top:65px;width:calc(100% - 18px);padding:10px 11px}
+ body[data-screen="game-screen"] .prompt-content h2{font-size:12px}
+ body[data-screen="game-screen"] .question-hint{font-size:8px}
+ body[data-screen="game-screen"] #answer-form{bottom:105px;width:calc(100vw - 18px)}
+ body[data-screen="game-screen"] .inventory-panel{bottom:8px;width:calc(100vw - 18px);padding:14px 4px 4px}
+ body[data-screen="game-screen"] .hotbar-slot{height:39px}
+ body[data-screen="game-screen"] .block-texture{width:19px;height:19px}
+}
+@media(max-height:620px) and (min-width:601px){
+ body[data-screen="game-screen"] .question-panel{top:65px}
+ body[data-screen="game-screen"] #answer-form{bottom:92px}
+ body[data-screen="game-screen"] .inventory-panel{bottom:5px}
+}
