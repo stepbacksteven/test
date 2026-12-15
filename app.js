@@ -454,6 +454,98 @@ function resize(){
 }
 window.addEventListener("resize",resize);resize();
 function rand(x,y){let n=Math.sin(x*127.1+y*311.7+17.31)*43758.5453;return n-Math.floor(n)}
+const PIXEL_TEX={
+ deepslate:{rows:["PqPpPqPP","pPqPppPq","PPqpPqPp","qPppPqPP","PqPpPqpp","pPPqPppP","PqPpqpPP","ppPqPPqP"],colors:{P:"#2b2b30",p:"#1b1b1f",q:"#3e3e47"}},
+ bedrock:{rows:["BbbBBBbB","bBBbBbBB","BBbBbbBb","bBbBBBbB","BBbBbbBB","bBBbBBbB","BbBBbBbB","BBBbbBBB"],colors:{B:"#141417",b:"#2a2a30",C:"#4a4a52"}},
+ netherrack:{rows:["R H RrHR".replace(/ /g,""),"rRHHRRrH","RrHrRHRr","HrRrHRrR","rHrRrHHR","RrHHRRrH","HrRrHrRr","rRrHRrHR"],colors:{R:"#692020",r:"#421212",H:"#8c2f2a"}},
+ nether_brick:{rows:["BBBBBBBB","BbbBBBBB","BbbBBBBB","BBBBBBBB","BBBBbbBB","BBBBbbBB","BBBBBBBB","BBBBBBBB"],colors:{B:"#3d181c",b:"#170709"}},
+ oak_log:{rows:["bBLBbBLb","bLBbbLBb","bBbBbBLb","bLBBbbBb","bBLBbLBb","bBbbbBbb","bLBLbBLb","bBbBbbBb"],colors:{B:"#7a542e",b:"#4f341a",L:"#966b3e"}},
+ oak_planks:{rows:["LLLLLLLL","LLbLLLLL","LLLLLLLL","bbbbbbbb","LLLLLLLL","LLbLLLLL","LLLLLLLL","bbbbbbbb"],colors:{L:"#b89458",b:"#7d6032"}},
+ stone:{rows:["ShSssShS","sSSShsSS","SSshSSsS","hssSSShS","SShssSsh","sSSShSSs","SSshssSS","hsSSShSS"],colors:{S:"#7a7a7a",s:"#636363",h:"#8e8e8e"}},
+ dirt:{rows:["DLDKDDLD","KDDLDKDD","DDKLDLDD","LDKDDKLD","DDLDKDLD","KDDLDDKL","DLDKLDLD","KDDLDKDD"],colors:{D:"#8b5a2b",L:"#a6703c",K:"#6b421e"}},
+ snow_grass:{rows:["WWWWWWWW","WIWWIWIW","DLDKKDDK","KDDLDDLD","DKLDDKLD","LDDKDDKL","DLKDDLKL","KDDLDKDD"],colors:{W:"#f7fbff",I:"#b9d9f0",D:"#8b5a2b",L:"#a6703c",K:"#6b421e"}},
+ cobble:{rows:["ssSSssSS","sSSSsSSS","SSssSSss","hSSssSSh","ssSSssSS","SSssSSss","sSSSsSSS","ssSSssSS"],colors:{S:"#737373",s:"#474747",h:"#969696"}}
+};
+const PIXEL_TEX_CACHE=new Map();
+function pixelTexture(key,variant=0){
+ const cacheKey=key+":"+variant;
+ if(PIXEL_TEX_CACHE.has(cacheKey))return PIXEL_TEX_CACHE.get(cacheKey);
+ const def=PIXEL_TEX[key];if(!def)return null;
+ const tile=document.createElement("canvas");tile.width=8;tile.height=8;
+ const tctx=tile.getContext("2d");tctx.imageSmoothingEnabled=false;
+ const rows=def.rows;
+ for(let y=0;y<8;y++)for(let x=0;x<8;x++){
+  let cell=rows[y][x],color=def.colors[cell]||"#777";
+  const v=rand(hash(key)+variant*29+x*13,y*17+variant);
+  if(key==="deepslate"&&cell==="P"&&v>.84)color=def.colors.q;
+  if(key==="deepslate"&&cell==="P"&&v<.07)color=def.colors.p;
+  if(key==="netherrack"&&cell==="R"&&v>.84)color=def.colors.H;
+  if(key==="netherrack"&&cell==="R"&&v<.08)color=def.colors.r;
+  tctx.fillStyle=color;tctx.fillRect(x,y,1,1);
+ }
+ PIXEL_TEX_CACHE.set(cacheKey,tile);return tile;
+}
+function drawPixelTile(key,x,y,variant=0){
+ const tile=pixelTexture(key,variant);
+ ctx.imageSmoothingEnabled=false;
+ if(tile)ctx.drawImage(tile,0,0,8,8,Math.round(x/PIXEL_UNIT)*PIXEL_UNIT,Math.round(y/PIXEL_UNIT)*PIXEL_UNIT,TILE_SIZE,TILE_SIZE);
+ else{ctx.fillStyle="#444";ctx.fillRect(x,y,TILE_SIZE,TILE_SIZE)}
+}
+const ORE_PALETTES={
+ coal:{edge:"#151518",main:"#24252a",light:"#41434a"},
+ copper:{edge:"#8e4932",main:"#c96a42",light:"#e08256",patina:"#4c967e",shine:"#6ab59c"},
+ iron:{edge:"#8f6d58",main:"#cfa482",light:"#e3be9e"},
+ gold:{edge:"#c99314",main:"#f5c827",light:"#ffe66d"},
+ lapis:{edge:"#112b7a",main:"#1e4fd6",light:"#3b78ff"},
+ redstone:{edge:"#820d0a",main:"#d91e18",light:"#ff4d42"},
+ diamond:{edge:"#178c94",main:"#2be0e6",light:"#8cf7fa"},
+ emerald:{edge:"#0c6b29",main:"#17b848",light:"#52f27e"},
+ quartz:{edge:"#816653",main:"#e0d1ba",light:"#fff0d9"},
+ nether_gold:{edge:"#8c4e16",main:"#e7a82f",light:"#ffe06a"}
+};
+const ORE_CLUSTERS=[
+ [[1,1],[2,1],[1,2],[2,2],[3,2]],
+ [[4,4],[5,4],[4,5],[5,5],[6,5]],
+ [[5,1],[6,1],[6,2],[7,2]]
+];
+function drawOreOverlay(ore,x,y,variant=0){
+ const p=ORE_PALETTES[ore];if(!p)return;
+ const u=PIXEL_UNIT,groups=ORE_CLUSTERS;
+ const choice=variant%groups.length,cluster=groups[choice];
+ for(let i=0;i<cluster.length;i++){
+  const [gx,gy]=cluster[i],color=i%4===0?p.edge:i%3===0?p.light:p.main;
+  ctx.fillStyle=color;ctx.fillRect(x+gx*u,y+gy*u,u,u);
+ }
+ const accent=groups[(choice+1)%groups.length].slice(0,2);
+ for(const [gx,gy] of accent){ctx.fillStyle=p.light;ctx.fillRect(x+gx*u,y+gy*u,u,u)}
+ if(p.patina){
+  const [gx,gy]=groups[(choice+2)%groups.length][0];
+  ctx.fillStyle=p.patina;ctx.fillRect(x+gx*u,y+gy*u,u,u);
+  ctx.fillStyle=p.shine;ctx.fillRect(x+(gx+1)*u,y+gy*u,u,u);
+ }
+}
+
+const GRID_SPRITES={
+ pig:{rows:["PPPPPPPP","PPPPPPPP","PEPPPP EP".replace(/ /g,""),"PPSSSSPP","PPSSNNPP","Pppppppp","pPppppPp","pPppppPp"],colors:{P:"#f09c9c",p:"#d47979",E:"#1c1414",N:"#8a4545",S:"#e08787"}},
+ sheep:{rows:["WWWWWWWW","WwWWWWwW","TTTTTTTT","tETTTT Et".replace(/ /g,""),"tTtTTtTt","tTTttTTt","wTTTTTtw","wwttttww"],colors:{W:"#f2f2f2",w:"#cfcfcf",T:"#e0b493",t:"#ba8c6c",E:"#1f1c1c"}},
+ cow:{rows:["CCCCCCCC","WCCccCCW","CECCCCEC","CCWWWWCC","cWMMMMWc","ccMMMMcc","cccccccc","cccccccc"],colors:{C:"#593821",c:"#3d2413",W:"#f5f5f5",M:"#e3b4a8",E:"#1a1414"}},
+ zombie:{rows:["gggGGggg","GLGGGGLG","GGGGGGGG","GEEG GEEG".replace(/ /g,""),"GGGggGGG","gGggggGg","ggGggGgg","gggggggg"],colors:{G:"#5b8c42",g:"#3e632b",L:"#72a656",E:"#181c16"}},
+ bat:{rows:["........","Hb.b b.H".replace(/ /g,""),"BBbBBbBB",".BBEEBB.","..BBBB..","...bb...","........","........"],colors:{B:"#3b2920",b:"#211712",H:"#543c2f",E:"#e08989"}},
+ spider:{rows:["........","...AA...","s.SSSS.s","sSRS SRs".replace(/ /g,""),"s.SssS.s","s.s..s.s","........","........"],colors:{S:"#2e241f",s:"#1a1412",A:"#592c24",R:"#ff3b30"}},
+ creeper:{rows:["..gggg..",".gggggg.","..g..g..","..gggg..","..g..g..","..gggg..","..g..g..","..g..g.."],colors:{g:"#3d9a4a"}},
+ skeleton:{rows:["..ssss..",".ssssss.","..s..s..","..sssss.","..s.s.s.","..sssss.","..s..s..","..s..s.."],colors:{s:"#c6c8bd"}}
+};
+function drawGridSprite(kind,x,y,size=TILE_SIZE){
+ const def=GRID_SPRITES[kind];if(!def)return;
+ const unit=size/8;
+ ctx.imageSmoothingEnabled=false;
+ for(let row=0;row<8;row++)for(let col=0;col<8;col++){
+  const symbol=def.rows[row][col];if(symbol==="."||!def.colors[symbol])continue;
+  ctx.fillStyle=def.colors[symbol];
+  ctx.fillRect(Math.round((x+col*unit)/PIXEL_UNIT)*PIXEL_UNIT,Math.round((y+row*unit)/PIXEL_UNIT)*PIXEL_UNIT,unit,unit);
+ }
+}
+
 function drawSteveHead(targetCtx,x,y,size=TILE_SIZE){
  if(!targetCtx)return;
  const cell=size/8,px=Math.round(x/cell)*cell,py=Math.round(y/cell)*cell;
@@ -492,62 +584,92 @@ function drawOreSpecks(x,y,color,seed){
  }
 }
 function textureForDepth(depth,col){
- const r=rand(col,depth+101),layer=layerAt(depth);
- if(depth===0)return {index:1};
- if(depth<=5)return {index:0};
+ const r=rand(col+103,depth*19+71);
+ if(depth===0)return {base:"snow_grass"};
+ if(depth<=5)return {base:"dirt"};
+ const layer=layerAt(depth);
  if(layer.name==="Stone"){
-  if(r>.977)return {index:6};if(r>.95)return {index:5};if(r>.92)return {index:4};if(r>.84)return {index:3};return {index:2};
+  if(r>.975)return {base:"stone",ore:"coal"};
+  if(r>.95)return {base:"stone",ore:"copper"};
+  if(r>.925)return {base:"stone",ore:"iron"};
+  if(r>.91)return {base:"stone",ore:"gold"};
+  if(r>.83)return {base:"cobble"};
+  return {base:"stone"};
  }
  if(layer.name==="Cave"){
-  if(r>.965)return {index:4};if(r>.93)return {index:5};if(r>.86)return {index:3};return {index:2};
+  if(r>.972)return {base:"stone",ore:"coal"};
+  if(r>.95)return {base:"stone",ore:"copper"};
+  if(r>.92)return {base:"stone",ore:"iron"};
+  return {base:r>.76?"cobble":"stone"};
  }
- if(layer.name==="Iron"){if(r>.91)return {index:5};if(r>.24)return {index:6};return {index:2}}
- if(layer.name==="Deepslate"){
-  if(r>.982)return {index:7};if(r>.965)return {index:6,ore:"#b7a27c"};if(r>.945)return {index:5,ore:"#dc926e"};if(r>.92)return {index:4,ore:"#191b1e"};return {index:8};
+ if(layer.name==="Iron"){
+  if(r>.96)return {base:"stone",ore:"copper"};
+  if(r>.72)return {base:"stone",ore:"iron"};
+  if(r>.94)return {base:"stone",ore:"gold"};
+  return {base:"stone"};
  }
- if(layer.name==="Redstone")return {index:8,ore:r>.50?"#c9343a":null};
- if(layer.name==="Ancient City")return {index:8,ore:r>.55?"#37a8a0":null,tint:"#08171b22"};
- if(layer.name==="Diamond")return {index:8,ore:r>.38?"#56dbe5":null};
- if(layer.name==="Bedrock")return {index:8,tint:"#07090dcc"};
- if(layer.name==="The Nether")return {index:r>.68?3:8,tint:"#822c2255",ore:r>.92?"#e05c36":null};
- return {index:3,tint:"#2a161dcc",ore:r>.91?"#c24a36":null};
+ if(["Deepslate","Redstone","Ancient City","Diamond"].includes(layer.name)){
+  if(r>.986)return {base:"deepslate",ore:"deepslate_diamond"};
+  if(r>.972)return {base:"deepslate",ore:"deepslate_emerald"};
+  if(r>.956)return {base:"deepslate",ore:"deepslate_gold"};
+  if(r>.936)return {base:"deepslate",ore:"deepslate_redstone"};
+  if(r>.916)return {base:"deepslate",ore:"deepslate_lapis"};
+  if(r>.896)return {base:"deepslate",ore:"deepslate_iron"};
+  if(r>.872)return {base:"deepslate",ore:"deepslate_copper"};
+  if(r>.85)return {base:"deepslate",ore:"deepslate_coal"};
+  if(layer.name==="Redstone"&&r>.47)return {base:"deepslate",ore:"deepslate_redstone"};
+  if(layer.name==="Diamond"&&r>.7)return {base:"deepslate",ore:"deepslate_diamond"};
+  if(layer.name==="Ancient City"&&r>.66)return {base:"deepslate",ore:null,sculk:true};
+  return {base:"deepslate"};
+ }
+ if(layer.name==="Bedrock")return {base:"bedrock"};
+ if(layer.name==="The Nether"){
+  if(r>.91)return {base:"netherrack",ore:"nether_gold"};
+  if(r>.86)return {base:"netherrack",ore:"quartz"};
+  return {base:"netherrack"};
+ }
+ return {base:"nether_brick",ore:r>.94?"quartz":null};
 }
-function isCaveCell(col,depth){
- if(depth<20||depth>61)return false;
- for(let worm=-7;worm<=7;worm++){
-  const origin=worm*10+3;
-  const center=origin+2.5*Math.sin(depth*.22+worm*1.35)+1.8*Math.sin(depth*.075+worm*2.1);
-  const radius=1.35+.55*(.5+.5*Math.sin(depth*.17+worm));
-  if(Math.abs(col-center)<=radius)return true;
- }
- const region=Math.floor((col+7)/15);
- const chamberX=region*15+7+2*Math.sin(region*1.7);
- const chamberY=34+4*Math.sin(region*1.23);
- const chamber=((col-chamberX)/4.4)**2+((depth-chamberY)/5.8)**2;
- return chamber<1;
+function caveNoise(wx,wy){
+ const a=rand(Math.floor(wx/13),Math.floor(wy/17));
+ const b=rand(Math.floor(wx/5),Math.floor(wy/7));
+ return (a*.65+b*.35);
 }
-const MOB_PALETTES={
- zombie:{g:"#548b56",d:"#315a3a",s:"#9b775b",b:"#334d88",e:"#dfd4be"},
- skeleton:{g:"#c6c8bd",d:"#858b8b",s:"#343a40",e:"#9b302d"},
- creeper:{g:"#3d9a4a",d:"#286c38",s:"#172a25"},
- spider:{g:"#29202a",d:"#17141b",e:"#b83238"},
- bat:{g:"#4e485e",d:"#292536",e:"#d7bb91"}
-};
-const MOB_MAPS={
- zombie:["..gggg..",".gggggg.","..ssss..","..s..s..","..sssss.","..bbbb..","..b..b..","..d..d.."],
- skeleton:["..ssss..",".ssssss.","..s..s..","..sssss.","..s.s.s.","..sssss.","..s..s..","..s..s.."],
- creeper:["..gggg..",".gggggg.","..g..g..","..gggg..","..g..g..","..gggg..","..g..g..","..g..g.."],
- spider:["g......g",".g....g.","..gggg..",".gggggg.","gggggggg",".g....g.","g......g","........"],
- bat:["...gg...","..gggg..",".gg..gg.","gg....gg",".gg..gg.","..g..g..","...gg...","........"]
-};
+function isCavePixel(wx,wy){
+ if(wy<112)return false;
+ const wormIndex=Math.floor(wx/176);
+ for(let worm=wormIndex-1;worm<=wormIndex+1;worm++){
+  const anchor=worm*176+88;
+  const center=anchor+Math.sin(wy*.014+worm*1.73)*36+Math.sin(wy*.037+worm*2.17)*13;
+  const radius=8+Math.sin(wy*.019+worm*.77)*2.4+(caveNoise(wx,wy)-.5)*2.6;
+  if(Math.abs(wx-center)<radius)return true;
+ }
+ const chamberBand=Math.floor((wy-112)/320);
+ for(let worm=wormIndex-1;worm<=wormIndex+1;worm++){
+  const cx=worm*176+88+Math.sin(worm*2.1+chamberBand)*19;
+  const cy=150+chamberBand*320+Math.sin(worm*1.9+chamberBand*.7)*38;
+  const nx=(wx-cx)/(27+(caveNoise(wx,wy)-.5)*5);
+  const ny=(wy-cy)/36;
+  if(nx*nx+ny*ny<1)return true;
+ }
+ return false;
+}
+function drawCaveMask(col,depth,x,y){
+ let cavePixels=0,centerOpen=false;
+ for(let gy=0;gy<8;gy++)for(let gx=0;gx<8;gx++){
+  const wx=col*8+gx,wy=depth*8+gy;
+  if(!isCavePixel(wx,wy))continue;
+  cavePixels++;if(gx>=3&&gx<=4&&gy>=3&&gy<=4)centerOpen=true;
+  const edge=!isCavePixel(wx-1,wy)||!isCavePixel(wx+1,wy)||!isCavePixel(wx,wy-1)||!isCavePixel(wx,wy+1);
+  ctx.fillStyle=edge?"#18191f":(rand(wx,wy)>.68?"#09090d":"#0d0e13");
+  ctx.fillRect(x+gx*PIXEL_UNIT,y+gy*PIXEL_UNIT,PIXEL_UNIT,PIXEL_UNIT);
+ }
+ return {coverage:cavePixels/64,centerOpen};
+}
 function drawCaveMob(x,y,seed){
- const kinds=["zombie","skeleton","creeper","spider","bat"],kind=kinds[Math.floor(rand(seed,19)*kinds.length)];
- const map=MOB_MAPS[kind],palette=MOB_PALETTES[kind],cell=TILE_SIZE/8,scale=cell;
- for(let row=0;row<8;row++)for(let col=0;col<8;col++){
-  const ch=map[row][col];if(ch==="." )continue;
-  const color=ch==="g"?palette.g:ch==="s"?palette.s:ch==="b"?palette.b:ch==="d"?palette.d:ch==="e"?palette.e:palette.d;
-  ctx.fillStyle=color;ctx.fillRect(x+col*scale,y+row*scale,scale,scale);
- }
+ const kinds=["zombie","skeleton","creeper","spider","bat"];
+ const kind=kinds[Math.floor(rand(seed,19)*kinds.length)];
+ drawGridSprite(kind,x,y,TILE_SIZE);
 }
 
 function drawCaveBones(x,y){
@@ -560,47 +682,48 @@ function drawTile(col,depth,x,y,centerCol){
  if(depth<0)return;
  const shaftDepth=phase==="results"?Math.max(blocksDug,80):blocksDug;
  if(col===centerCol&&depth<shaftDepth){
-  ctx.fillStyle="#05070c";ctx.fillRect(x,y,TILE_SIZE,TILE_SIZE);
-  ctx.fillStyle="#171c25";ctx.fillRect(x,y,PIXEL_UNIT,TILE_SIZE);
-  ctx.fillStyle="#303743";ctx.fillRect(x+PIXEL_UNIT,y,PIXEL_UNIT,TILE_SIZE);
-  ctx.fillStyle="#141820";ctx.fillRect(x+TILE_SIZE-PIXEL_UNIT,y,PIXEL_UNIT,TILE_SIZE);
+  ctx.fillStyle="#09090d";ctx.fillRect(x,y,TILE_SIZE,TILE_SIZE);
+  ctx.fillStyle="#171820";ctx.fillRect(x,y,PIXEL_UNIT,TILE_SIZE);
+  ctx.fillStyle="#30313b";ctx.fillRect(x+PIXEL_UNIT,y,PIXEL_UNIT,TILE_SIZE);
+  ctx.fillStyle="#14151b";ctx.fillRect(x+TILE_SIZE-PIXEL_UNIT,y,PIXEL_UNIT,TILE_SIZE);
   return;
  }
- if(isCaveCell(col,depth)){
-  ctx.fillStyle="#070a11";ctx.fillRect(x,y,TILE_SIZE,TILE_SIZE);
-  const edge=rand(col*3,depth*5);
-  if(edge>.77){ctx.fillStyle="#171d25";ctx.fillRect(x,y,TILE_SIZE,PIXEL_UNIT*2)}
-  if(col!==centerCol&&rand(col+34,depth+84)>.982)drawCaveMob(x+TILE_SIZE/4,y+TILE_SIZE/4,depth*41+col*13);
-  return;
+ const tex=textureForDepth(depth,col);
+ const variant=Math.floor(rand(col+9,depth+31)*4);
+ if(tex.base==="snow_grass"||tex.base==="dirt"||tex.base==="stone"||tex.base==="cobble"){
+  const atlasIndex={dirt:0,snow_grass:1,stone:2,cobble:3}[tex.base];
+  drawAtlasTile(atlasIndex,x,y);
+ }else{
+  drawPixelTile(tex.base,x,y,variant);
  }
- const localDepth=depth+(col===centerCol?0:Math.round((rand(col,73)-.5)*2));
- const tex=textureForDepth(localDepth,col);
- if(tex.index===1&&depth===0){drawAtlasTile(1,x,y);return}
- drawAtlasTile(tex.index===undefined?2:tex.index,x,y,tex.tint||null);
- if(tex.ore)drawOreSpecks(x,y,tex.ore,depth*31+col*17);
- if(layerAt(localDepth).name==="Cave"&&rand(col,depth+900)>.994)drawCaveBones(x,y);
+ if(tex.ore)drawOreOverlay(tex.ore,x,y,variant);
+ if(tex.sculk){
+  ctx.fillStyle="#10171d";ctx.fillRect(x+2*PIXEL_UNIT,y+2*PIXEL_UNIT,4*PIXEL_UNIT,4*PIXEL_UNIT);
+  ctx.fillStyle="#327d83";ctx.fillRect(x+3*PIXEL_UNIT,y+3*PIXEL_UNIT,2*PIXEL_UNIT,2*PIXEL_UNIT);
+ }
+ const cave=drawCaveMask(col,depth,x,y);
+ if(cave.coverage>.62&&cave.centerOpen&&col!==centerCol&&rand(col+57,depth+91)>.984){
+  drawCaveMob(x,y,depth*41+col*13);
+ }
 }
 function drawTree(x,surfaceY,scale=1){
- const u=PIXEL_UNIT,s=TILE_SIZE*scale,snap=v=>Math.round(v/u)*u;
- const rect=(rx,ry,rw,rh)=>ctx.fillRect(snap(rx),snap(ry),Math.max(u,snap(rw)),Math.max(u,snap(rh)));
- const baseY=snap(surfaceY);
- ctx.fillStyle="#62452f";rect(x-2*u,baseY-s*1.7,4*u,s*1.7);
- ctx.fillStyle="#315d43";rect(x-s*.7,baseY-s*2.45,s*1.4,s*.95);rect(x-s*.48,baseY-s*3.05,s*.96,s*.8);
- ctx.fillStyle="#eff5ff";rect(x-s*.78,baseY-s*2.5,s*1.56,s*.24);rect(x-s*.54,baseY-s*3.1,s*1.08,s*.22);
+ const u=PIXEL_UNIT,s=TILE_SIZE*scale,baseY=Math.round(surfaceY/u)*u;
+ drawPixelTile("oak_log",x-2*u,baseY-s*1.7,0);
+ ctx.fillStyle="#315d43";
+ const canopyX=x-s*.7,canopyY=baseY-s*2.45;
+ ctx.fillRect(Math.round(canopyX/u)*u,Math.round(canopyY/u)*u,Math.round(s*1.4/u)*u,Math.round(s*.95/u)*u);
+ ctx.fillStyle="#eff5ff";ctx.fillRect(Math.round((x-s*.78)/u)*u,Math.round((baseY-s*2.5)/u)*u,Math.round(s*1.56/u)*u,Math.round(s*.24/u)*u);
+ ctx.fillRect(Math.round((x-s*.54)/u)*u,Math.round((baseY-s*3.1)/u)*u,Math.round(s*1.08/u)*u,Math.round(s*.22/u)*u);
 }
-function drawAnimal(x,y,color){
- const u=PIXEL_UNIT;x=Math.round(x/u)*u;y=Math.round(y/u)*u;
- ctx.fillStyle="#51463e";ctx.fillRect(x,y,13*u,5*u);
- ctx.fillStyle=color;ctx.fillRect(x+u,y-3*u,10*u,6*u);ctx.fillRect(x+10*u,y-u,4*u,4*u);
- ctx.fillStyle="#332b2b";ctx.fillRect(x+3*u,y+4*u,2*u,4*u);ctx.fillRect(x+10*u,y+4*u,2*u,4*u);
- ctx.fillStyle="#29252b";ctx.fillRect(x+12*u,y, u,u);
-}
+function drawAnimal(x,y,color){drawGridSprite(color,x,y,TILE_SIZE)}
 function drawSurface(surfaceY,originX){
  if(surfaceY>-TILE_SIZE*5&&surfaceY<ch+TILE_SIZE*2){
   const sy=Math.round(surfaceY/TILE_SIZE)*TILE_SIZE;
   [-7,-4,4,7].forEach((col,i)=>drawTree(originX+col*TILE_SIZE,sy,i===2?2:1));
-  drawAnimal(originX-4*TILE_SIZE,sy-PIXEL_UNIT*6,"#e6a4b4");
-  drawAnimal(originX+5*TILE_SIZE,sy-PIXEL_UNIT*6,"#e8e5db");
+  const drift=Math.sin(Date.now()/1200)*TILE_SIZE*.22;
+  drawGridSprite("pig",Math.round((originX-5*TILE_SIZE+drift)/PIXEL_UNIT)*PIXEL_UNIT,sy-2*PIXEL_UNIT,TILE_SIZE);
+  drawGridSprite("sheep",Math.round((originX+4*TILE_SIZE-drift)/PIXEL_UNIT)*PIXEL_UNIT,sy-2*PIXEL_UNIT,TILE_SIZE);
+  drawGridSprite("cow",Math.round((originX+7*TILE_SIZE+drift)/PIXEL_UNIT)*PIXEL_UNIT,sy-2*PIXEL_UNIT,TILE_SIZE);
  }
 }
 const layerQueue=[];
