@@ -11,21 +11,21 @@ const entries = [
 ].map(([name,category,intro,removed,editions,slug,rarity],i)=>({id:i,name,category,intro,removed,editions,slug,rarity,aliases:[],wiki:"https://minecraft.wiki/w/"+slug}));
 
 const questionBank = [
-  {text:"Name a block introduced in Minecraft Java Edition 1.20.",category:"block",edition:"java",version:"1.20",exactIntro:true,hint:"Think about the Trails & Tales update."},
-  {text:"Name a mob introduced in Minecraft 1.21 or later.",category:"mob",edition:"java",version:"1.21",introducedAfter:true,hint:"Think about the Tricky Trials and later updates."},
-  {text:"Name an item introduced in Minecraft 1.19.",category:"item",edition:"java",version:"1.19",exactIntro:true,hint:"Think about the Wild Update."},
-  {text:"Name a biome introduced in Minecraft 1.18 or later.",category:"biome",edition:"java",version:"1.18",introducedAfter:true,hint:"Think about the Caves & Cliffs world generation changes."},
-  {text:"Name an enchantment introduced in Minecraft 1.9 or later.",category:"enchantment",edition:"java",version:"1.9",introducedAfter:true,hint:"Some enchantments are tied to special movement or combat."},
-  {text:"Name a block from Minecraft Java Edition.",category:"block",edition:"java",version:"1.21.4",hint:"It does not have to be a full light level."},
-  {text:"Name a mob from Minecraft Java Edition.",category:"mob",edition:"java",version:"1.21.4",hint:"There are more than the classic monsters."},
-  {text:"Name an item from Minecraft Java Edition.",category:"item",edition:"java",version:"1.21.4",hint:"Think beyond boats and minecarts."},
-  {text:"Name a block introduced in Minecraft 1.19 or later.",category:"block",edition:"java",version:"1.19",introducedAfter:true,hint:"The ancient city has several unique discoveries."},
-  {text:"Name a mob introduced in Minecraft 1.17 or later.",category:"mob",edition:"java",version:"1.17",introducedAfter:true,hint:"Consider updates from Caves & Cliffs onward."},
-  {text:"Name a biome from Minecraft Java Edition.",category:"biome",edition:"java",version:"1.21.4",hint:"Minecraft has many distinct environments."},
-  {text:"Name an enchantment from Minecraft Java Edition.",category:"enchantment",edition:"java",version:"1.21.4",hint:"Think about special sources rather than an enchanting table."},
-  {text:"Name an item introduced in Minecraft 1.21.",category:"item",edition:"java",version:"1.21",exactIntro:true,hint:"Trial chambers introduced several new items."},
-  {text:"Name a block available in Minecraft Java Edition 1.19.",category:"block",edition:"java",version:"1.19",hint:"The Wild Update and later updates count."},
-  {text:"Name a mob introduced in Minecraft 1.20 or later.",category:"mob",edition:"java",version:"1.20",introducedAfter:true,hint:"Neutral and passive mobs both count."}
+  {text:"Name any block in Minecraft.",category:"block",edition:"all",version:"ALL",hint:"Any block from any official Minecraft version counts."},
+  {text:"Name a mob in Minecraft.",category:"mob",edition:"all",version:"ALL",hint:"Think of passive, neutral, and hostile mobs."},
+  {text:"Name an item in Minecraft.",category:"item",edition:"all",version:"ALL",hint:"Tools, food, equipment, and other items count."},
+  {text:"Name a Minecraft biome.",category:"biome",edition:"all",version:"ALL",hint:"Overworld, Nether, and End biomes count."},
+  {text:"Name an enchantment in Minecraft.",category:"enchantment",edition:"all",version:"ALL",hint:"Any official enchantment counts."},
+  {text:"Name a block found in the Overworld.",category:"block",edition:"all",version:"ALL",hint:"Think about caves, oceans, villages, and the surface."},
+  {text:"Name a hostile or neutral mob.",category:"mob",edition:"all",version:"ALL",hint:"Any official hostile or neutral mob counts."},
+  {text:"Name a placeable or usable Minecraft item.",category:"item",edition:"all",version:"ALL",hint:"Think beyond the basic tools."},
+  {text:"Name a biome found outside the Overworld.",category:"biome",edition:"all",version:"ALL",hint:"The Nether and End each have their own biomes."},
+  {text:"Name an enchantment that can go on equipment.",category:"enchantment",edition:"all",version:"ALL",hint:"Consider armor, tools, weapons, and books."},
+  {text:"Name a block added in any Minecraft update.",category:"block",edition:"all",version:"ALL",hint:"Older and newer official versions count."},
+  {text:"Name a passive or neutral mob.",category:"mob",edition:"all",version:"ALL",hint:"Farm animals are only the beginning."},
+  {text:"Name a food or utility item.",category:"item",edition:"all",version:"ALL",hint:"Any official item in the game counts."},
+  {text:"Name an Overworld biome.",category:"biome",edition:"all",version:"ALL",hint:"Consider caves, mountains, oceans, and forests."},
+  {text:"Name a combat or movement enchantment.",category:"enchantment",edition:"all",version:"ALL",hint:"There are enchantments for more than swords."}
 ];
 
 let state = loadState();
@@ -36,6 +36,11 @@ let timerId = null;
 let secondsLeft = 20;
 let gameMode = "daily";
 let gameStarted = false;
+let answerResolving = false;
+let answerLocked = false;
+let timeExpired = false;
+let advanceTimer = null;
+let lookupController = null;
 
 function loadState(){
   try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||defaultState()}catch{return defaultState()}
@@ -46,9 +51,9 @@ function todayUTC(){return new Date().toISOString().slice(0,10)}
 function hashString(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function seeded(seed){let a=seed>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
 function shuffle(items,rng){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function versionText(v,q){return "JAVA · "+v+(q&&q.introducedAfter?"+":"")}
+function versionText(v,q){return v==="ALL"?"ALL EDITIONS · ALL VERSIONS":"JAVA · "+v+(q&&q.introducedAfter?"+":"")}
 function compareVersions(a,b){const aa=String(a).split(".").map(Number),bb=String(b).split(".").map(Number);for(let i=0;i<Math.max(aa.length,bb.length);i++){const x=aa[i]||0,y=bb[i]||0;if(x!==y)return x-y}return 0}
-function isEligible(entry,q){if(entry.category!==q.category||!entry.editions.includes(q.edition))return false;if(q.exactIntro&&compareVersions(entry.intro,q.version)!==0)return false;if(q.introducedAfter&&compareVersions(entry.intro,q.version)<0)return false;if(!q.exactIntro&&!q.introducedAfter&&compareVersions(entry.intro,q.version)>0)return false;return !entry.removed||compareVersions(entry.removed,q.version)>=0}
+function isEligible(entry,q){if(entry.category!==q.category)return false;if(q.edition!=="all"&&!entry.editions.includes(q.edition))return false;if(q.version==="ALL")return true;if(q.exactIntro&&compareVersions(entry.intro,q.version)!==0)return false;if(q.introducedAfter&&compareVersions(entry.intro,q.version)<0)return false;if(!q.exactIntro&&!q.introducedAfter&&compareVersions(entry.intro,q.version)>0)return false;return !entry.removed||compareVersions(entry.removed,q.version)>=0}
 function makeQuestions(mode="daily",offset=0){
   const day=new Date(Date.now()+offset*DAY_MS).toISOString().slice(0,10);
   const seedMode=mode==="past"?"daily":mode;
@@ -70,10 +75,13 @@ function showScreen(id){["home-screen","game-screen","results-screen"].forEach(x
 function openModal(title,html){$("#modal-title").textContent=title;$("#modal-content").innerHTML=html;$("#modal-backdrop").classList.remove("hidden")}
 function closeModal(){$("#modal-backdrop").classList.add("hidden")}
 function startGame(mode="daily",offset=0){
+  clearInterval(timerId);clearTimeout(advanceTimer);
+  if(lookupController)lookupController.abort();
+  answerResolving=false;answerLocked=false;timeExpired=false;
   if(mode==="daily"&&state.history[todayUTC()]){alert("You have already completed today’s dig. Try Unlimited or Past Digs.");return}
   gameMode=mode;currentQuestions=makeQuestions(mode,offset);currentIndex=0;currentAnswers=[];gameStarted=true;
   $("#mode-chip").textContent=mode==="daily"?"TODAY'S DIG":mode==="past"?"PAST DIG":"UNLIMITED";
-  showScreen("game-screen");renderQuestion();startTimer();$("#answer-input").focus();
+  renderDepth(0);showScreen("game-screen");renderQuestion();startTimer();$("#answer-input").focus();
 }
 function renderQuestion(){
   const q=currentQuestions[currentIndex];if(!q){finishGame();return}
@@ -86,8 +94,13 @@ function renderQuestion(){
   $("#answer-form button").disabled=false;
 }
 function startTimer(){
-  clearInterval(timerId);secondsLeft=20;updateTimer();
-  timerId=setInterval(()=>{secondsLeft--;updateTimer();if(secondsLeft<=0){clearInterval(timerId);submitAnswer(true)}},1000);
+  clearInterval(timerId);clearTimeout(advanceTimer);
+  secondsLeft=20;timeExpired=false;answerResolving=false;answerLocked=false;updateTimer();
+  timerId=setInterval(()=>{
+    if(!gameStarted||answerLocked)return;
+    secondsLeft=Math.max(0,secondsLeft-1);updateTimer();
+    if(secondsLeft===0){clearInterval(timerId);timeExpired=true;submitAnswer(true)}
+  },1000);
 }
 function updateTimer(){
   $("#timer-number").textContent=secondsLeft;
@@ -104,12 +117,64 @@ function findAnswer(value,q){
   return near.length===1?near[0]:null;
 }
 function levenshtein(a,b){if(Math.abs(a.length-b.length)>1)return 9;let prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let cur=[i];for(let j=1;j<=b.length;j++)cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur}return prev[b.length]}
-function submitAnswer(timeout=false){
-  if(!gameStarted)return;
-  const input=$("#answer-input");const raw=input.value.trim();const q=currentQuestions[currentIndex];
-  const entry=findAnswer(raw,q);
-  if(!entry&&!timeout){$("#answer-feedback").textContent=raw?"That answer doesn't match this prompt and version. Try another.":"Type an answer first.";$("#answer-feedback").className="answer-feedback error";input.focus();return}
-  clearInterval(timerId);
+const wikiAnswerCache = new Map();
+
+function wikiCategoryMatches(categories,category){
+  const names=categories.map(c=>String(c.title||"").replace(/^Category:/,"").toLowerCase());
+  if(category==="block")return names.some(n=>n==="blocks"||n.includes("block variants")||n.includes("block types"));
+  if(category==="mob")return names.some(n=>n==="mobs"||n.includes("mob variants")||n.includes("hostile mobs")||n.includes("passive mobs")||n.includes("neutral mobs"));
+  if(category==="item")return names.some(n=>n==="items"||n.includes("item variants")||n.includes("tools")||n.includes("weapons")||n.includes("food")||n.includes("armor")||n.includes("potions"));
+  if(category==="biome")return names.some(n=>n==="biomes"||n.includes("biome variants"));
+  if(category==="enchantment")return names.some(n=>n==="enchantments"||n.includes("enchantment"));
+  return false;
+}
+
+async function wikiPageForTitle(title,signal){
+  const params=new URLSearchParams({action:"query",format:"json",origin:"*",redirects:"1",prop:"categories",cllimit:"max",titles:title});
+  const response=await fetch("https://minecraft.wiki/api.php?"+params.toString(),{signal,headers:{"Accept":"application/json"}});
+  if(!response.ok)throw new Error("Wiki request failed");
+  const data=await response.json();
+  const pages=Object.values(data.query?.pages||{});
+  const page=pages.find(p=>!p.missing);
+  return page||null;
+}
+
+async function lookupWikiAnswer(raw,q){
+  const key=q.category+"|"+normalize(raw);
+  if(wikiAnswerCache.has(key))return wikiAnswerCache.get(key);
+  const controller=new AbortController();lookupController=controller;
+  const timeout=setTimeout(()=>controller.abort(),4500);
+  try{
+    let page=await wikiPageForTitle(raw,controller.signal);
+    if(!page){
+      const searchParams=new URLSearchParams({action:"query",format:"json",origin:"*",list:"search",srsearch:raw,srwhat:"title",srlimit:"5"});
+      const searchResponse=await fetch("https://minecraft.wiki/api.php?"+searchParams.toString(),{signal:controller.signal,headers:{"Accept":"application/json"}});
+      if(searchResponse.ok){
+        const searchData=await searchResponse.json();
+        const matches=searchData.query?.search||[];
+        for(const match of matches){
+          const candidate=await wikiPageForTitle(match.title,controller.signal);
+          if(candidate&&wikiCategoryMatches(candidate.categories||[],q.category)){page=candidate;break}
+        }
+      }
+    }
+    if(!page||!wikiCategoryMatches(page.categories||[],q.category))return null;
+    const name=String(page.title||raw).replace(/_/g," ");
+    const result={id:"wiki-"+hashString(name.toLowerCase()),name,category:q.category,intro:"unknown",removed:0,editions:["java","bedrock"],slug:name.replace(/ /g,"_"),rarity:36,aliases:[raw],wiki:"https://minecraft.wiki/w/"+encodeURIComponent(name.replace(/ /g,"_"))};
+    wikiAnswerCache.set(key,result);
+    return result;
+  }catch(error){
+    return null;
+  }finally{
+    clearTimeout(timeout);
+    if(lookupController===controller)lookupController=null;
+  }
+}
+
+function completeAnswer(entry,raw,timeout){
+  if(answerLocked||!gameStarted)return;
+  answerResolving=false;answerLocked=true;clearInterval(timerId);
+  const q=currentQuestions[currentIndex];
   const score=entry?rarityFor(entry,q):0;
   const record={prompt:q.text,answer:entry?entry.name:(raw||"No answer"),entry,score,tier:entry?tierFor(score):"NOT FOUND",timedOut:timeout&&!raw,version:q.version};
   currentAnswers.push(record);
@@ -117,12 +182,35 @@ function submitAnswer(timeout=false){
   if(entry){state.knowledge[entry.id]??={name:entry.name,category:entry.category,wiki:entry.wiki,firstSeen:todayUTC()};saveState()}
   $("#answer-feedback").textContent=entry?entry.name+" accepted · "+score+" blocks · "+record.tier:"No valid answer · 0 blocks";
   $("#answer-feedback").className="answer-feedback "+(entry?"success":"error");
-  input.disabled=true;$("#answer-form button").disabled=true;
-  const btn=$("#answer-form button");btn.textContent="NEXT PROMPT →";
-  btn.type="button";btn.onclick=()=>advanceQuestion();
-  if(timeout)setTimeout(advanceQuestion,850);
+  const input=$("#answer-input");input.disabled=true;
+  const btn=$("#answer-form button");btn.disabled=false;btn.textContent="NEXT PROMPT →";btn.type="button";btn.onclick=()=>advanceQuestion();
+  if(timeout)advanceTimer=setTimeout(advanceQuestion,900);
 }
+
+async function submitAnswer(timeout=false){
+  if(!gameStarted||answerLocked||answerResolving)return;
+  const input=$("#answer-input");const raw=input.value.trim();const q=currentQuestions[currentIndex];
+  if(!raw&&!timeout){$("#answer-feedback").textContent="Type an answer first.";$("#answer-feedback").className="answer-feedback error";input.focus();return}
+  answerResolving=true;
+  let entry=findAnswer(raw,q);
+  if(!entry&&raw){
+    $("#answer-feedback").textContent="Checking the Minecraft Wiki...";
+    $("#answer-feedback").className="answer-feedback";
+    input.disabled=true;$("#answer-form button").disabled=true;
+    entry=await lookupWikiAnswer(raw,q);
+  }
+  if(!gameStarted||answerLocked)return;
+  if(!entry&&!timeout&&!timeExpired){
+    answerResolving=false;input.disabled=false;$("#answer-form button").disabled=false;
+    $("#answer-feedback").textContent="That name was not found in this prompt category. Try another answer.";
+    $("#answer-feedback").className="answer-feedback error";input.focus();return;
+  }
+  completeAnswer(entry,raw,timeout||timeExpired);
+}
+
 function advanceQuestion(){
+  if(!answerLocked||!gameStarted)return;
+  clearTimeout(advanceTimer);answerLocked=false;answerResolving=false;timeExpired=false;
   const btn=$("#answer-form button");btn.textContent="MINE ↗";btn.type="submit";btn.onclick=null;btn.disabled=false;
   currentIndex++;if(currentIndex>=7){finishGame();return}
   renderQuestion();startTimer();$("#answer-input").focus();
@@ -143,7 +231,7 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":
 function renderDepth(blocks){
   const y=yFromBlocks(blocks);$("#depth-number").textContent="Y: "+y;$("#blocks-count").textContent=blocks;$("#layer-name").textContent=layerAt(y);$("#depth-world").textContent=y<=-65?"THE NETHER":"THE OVERWORLD";
   $("#inventory-count").textContent=blocks+" BLOCKS COLLECTED";
-  const counts=[Math.min(64,Math.max(0,blocks)),Math.max(0,blocks-64),Math.max(0,blocks-128),Math.max(0,blocks-192),Math.max(0,blocks-256)];
+  const counts=Array.from({length:5},(_,i)=>Math.min(64,Math.max(0,blocks-i*64)));
   const slots=[...$("#hotbar").children];slots.slice(0,5).forEach((s,i)=>{const small=s.querySelector("small");if(small)small.textContent=counts[i]||0});
 }
 function modalContent(type){
@@ -168,7 +256,7 @@ $("#close-modal").addEventListener("click",closeModal);
 $("#modal-backdrop").addEventListener("click",e=>{if(e.target.id==="modal-backdrop")closeModal()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
 $("#start-daily").addEventListener("click",()=>startGame("daily"));
-$("#leave-game").addEventListener("click",()=>{if(confirm("Leave this dig? Your current answers will not be saved.")){clearInterval(timerId);gameStarted=false;showScreen("home-screen")}});
+$("#leave-game").addEventListener("click",()=>{if(confirm("Leave this dig? Your current answers will not be saved.")){clearInterval(timerId);clearTimeout(advanceTimer);if(lookupController)lookupController.abort();answerResolving=false;answerLocked=false;gameStarted=false;showScreen("home-screen")}});
 $("#answer-form").addEventListener("submit",e=>{e.preventDefault();submitAnswer(false)});
 $("#play-again").addEventListener("click",()=>startGame("unlimited"));
 $("#copy-result").addEventListener("click",async()=>{const total=currentAnswers.reduce((s,a)=>s+a.score,0);const text="My Minellion dig: "+total+" blocks, Y "+yFromBlocks(total)+". "+currentAnswers.map((a,i)=>(i+1)+". "+a.answer+" (+"+a.score+")").join("\n");try{await navigator.clipboard.writeText(text);$("#copy-result").textContent="Copied!"}catch{$("#copy-result").textContent="Copy unavailable"}});
