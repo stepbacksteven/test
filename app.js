@@ -72,6 +72,7 @@ function tierFor(score){if(score===30)return"ONE IN A MINELLION";if(score>=20)re
 function layerAt(y){if(y<=-92)return"Nether Fortress";if(y<=-65)return"Nether";if(y<=-64)return"Bedrock";if(y<=-58)return"Diamond level";if(y<=-51)return"Ancient City";if(y<=-30)return"Redstone";if(y<=0)return"Deepslate";if(y<=16)return"Iron level";if(y<=41)return"Cave";if(y<=58)return"Stone";return"Grass"}
 function yFromBlocks(blocks){return 64-blocks}
 function showScreen(id){
+  document.body.dataset.screen=id;
   ["home-screen","game-screen","results-screen"].forEach(x=>$("#"+x).classList.toggle("hidden",x!==id));
   const footer=$(".site-footer");
   if(footer)footer.classList.toggle("hidden",id!=="home-screen");
