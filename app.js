@@ -13,7 +13,7 @@ const prompts=[
  {id:"light",category:"BLOCKS",text:"Name a Minecraft block that emits light.",special:"ochre_froglight",answers:[
  A("Torch","Uncommon",9,["torch"],"♨"),A("Glowstone","Rare",13,[],"✦"),A("Sea Lantern","Legendary",18,[],"✧"),A("Shroomlight","Mythic",23,[],"✹"),A("Ochre Froglight","One in a Minellion",30,[],"✦"),A("Jack o'Lantern","Uncommon",10,["jackolantern"],"▣"),A("End Rod","Rare",14,[],"│"),A("Beacon","Legendary",19,[],"◇"),A("Crying Obsidian","Mythic",22,[],"◈"),A("Lantern","Uncommon",11,[],"♨"),A("Magma Block","Rare",12,[],"▦"),A("Froglight","Mythic",24,[],"✦")
  ]},
- {id:"dispenser",category:"REDSTONE",text:"Name something a dispenser can shoot or use.",special:"dragons_breath",answers:[
+ {id:"dispenser",category:"REDSTONE",text:"Name something a dispenser can shoot or use.",special:"dragon_s_breath",answers:[
  A("Arrow","Uncommon",9,[],"➤"),A("Fire Charge","Rare",14,[],"✹"),A("Water Bucket","Legendary",18,[],"▤"),A("Dragon's Breath","One in a Minellion",30,["dragons breath"],"✧"),A("Splash Potion","Mythic",22,[],"⚗"),A("Firework Rocket","Rare",13,[],"↑"),A("Snowball","Uncommon",10,[],"●"),A("TNT","Legendary",19,[],"▣"),A("Bone Meal","Mythic",24,[],"✳"),A("Egg","Uncommon",8,[],"●"),A("Flint and Steel","Rare",15,[],"♨"),A("Lava Bucket","Mythic",23,[],"▤")
  ]},
  {id:"nether",category:"BIOMES",text:"Name a biome found in the Nether.",special:"soul_sand_valley",answers:[
