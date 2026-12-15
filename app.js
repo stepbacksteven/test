@@ -169,11 +169,16 @@ document.addEventListener("error",event=>{
  image.replaceWith(fallback);
 },true);
 function validatePromptCatalog(){
+ const ranges={"Uncommon":[8,11],"Rare":[12,15],"Legendary":[16,19],"Mythic":[20,25],"One in a Minellion":[30,30]};
  for(const prompt of prompts){
   const rares=prompt.answers.filter(a=>a.tier==="One in a Minellion");
   if(rares.length!==1||rares[0].id!==prompt.special)throw new Error("Each prompt must contain exactly its manually assigned One in a Minellion answer: "+prompt.id);
   const ids=prompt.answers.map(a=>a.id);
   if(new Set(ids).size!==ids.length)throw new Error("Duplicate answer id in prompt: "+prompt.id);
+  for(const answer of prompt.answers){
+   const range=ranges[answer.tier];
+   if(!range||answer.points<range[0]||answer.points>range[1])throw new Error("Invalid rarity score for "+answer.name+" in "+prompt.id);
+  }
  }
 }
 validatePromptCatalog();
