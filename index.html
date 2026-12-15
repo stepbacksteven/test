@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#151b17">
-  <meta name="description" content="A daily Minecraft trivia digging game. Find rare answers and dig deeper.">
+  <meta name="theme-color" content="#b6cbe4">
+  <meta name="description" content="A fan-made daily Minecraft trivia digging game.">
   <title>Minellion | One in a minellion!</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,130 +12,192 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <svg class="world-scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#aebfdf"/>
+        <stop offset=".62" stop-color="#c9d9e8"/>
+        <stop offset="1" stop-color="#e3e9ee"/>
+      </linearGradient>
+      <linearGradient id="farSnow" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f7fbff"/>
+        <stop offset="1" stop-color="#c8d7e4"/>
+      </linearGradient>
+    </defs>
+    <rect width="1600" height="900" fill="url(#sky)"/>
+    <g fill="#fff" opacity=".72">
+      <rect x="88" y="88" width="3" height="3"/><rect x="190" y="162" width="2" height="2"/>
+      <rect x="302" y="72" width="3" height="3"/><rect x="427" y="135" width="2" height="2"/>
+      <rect x="560" y="62" width="3" height="3"/><rect x="668" y="177" width="2" height="2"/>
+      <rect x="786" y="96" width="3" height="3"/><rect x="927" y="148" width="2" height="2"/>
+      <rect x="1040" y="61" width="3" height="3"/><rect x="1170" y="123" width="2" height="2"/>
+      <rect x="1298" y="81" width="3" height="3"/><rect x="1430" y="168" width="2" height="2"/>
+      <rect x="1518" y="71" width="3" height="3"/><rect x="240" y="260" width="2" height="2"/>
+      <rect x="470" y="236" width="3" height="3"/><rect x="718" y="285" width="2" height="2"/>
+      <rect x="1012" y="246" width="3" height="3"/><rect x="1378" y="281" width="2" height="2"/>
+    </g>
+    <g fill="#edf5fb" stroke="#8199b4" stroke-width="3" shape-rendering="crispEdges">
+      <rect x="94" y="245" width="190" height="14"/><rect x="94" y="259" width="190" height="8" fill="#c4d0de"/>
+      <rect x="1267" y="215" width="220" height="14"/><rect x="1267" y="229" width="220" height="8" fill="#c4d0de"/>
+      <rect x="535" y="330" width="126" height="11"/><rect x="535" y="341" width="126" height="7" fill="#c4d0de"/>
+    </g>
+    <g shape-rendering="crispEdges">
+      <!-- distant snowy ridge -->
+      <path d="M0 565h90v-20h65v-18h70v22h76v-30h78v-17h70v30h65v-17h70v29h76v-20h75v26h74v-16h72v-23h64v26h70v-14h75v29h72v-19h78v17h86v88H0z" fill="url(#farSnow)"/>
+      <path d="M0 605h1600v95H0z" fill="#795b43"/>
+      <path d="M0 582h90v-20h65v-18h70v22h76v-30h78v-17h70v30h65v-17h70v29h76v-20h75v26h74v-16h72v-23h64v26h70v-14h75v29h72v-19h78v17h86v23H0z" fill="#f4f7f7"/>
+      <!-- left hill / dirt strata -->
+      <path d="M0 638h75v-28h90v-26h78v18h63v-24h75v-18h82v29h77v-20h87v35h73v-20h82v30h89v-19h72v29h92v-21h82v30h112v120H0z" fill="#815c3f"/>
+      <path d="M0 638h75v-28h90v-26h78v18h63v-24h75v-18h82v29h77v-20h87v35h73v-20h82v30h89v-19h72v29h92v-21h82v30h112v-10h-120v-28h-92v18h-68v-27h-90v19h-82v-29h-72v20h-85v-34h-77v19h-78v-29h-76v-18h-83v28h-78v23h-63v-18h-77v26H0z" fill="#f3f7f8"/>
+      <!-- individual snow caps -->
+      <rect x="0" y="637" width="80" height="9" fill="#f8fbff"/><rect x="78" y="608" width="87" height="10" fill="#f8fbff"/>
+      <rect x="165" y="582" width="78" height="10" fill="#f8fbff"/><rect x="305" y="579" width="77" height="10" fill="#f8fbff"/>
+      <rect x="463" y="602" width="78" height="10" fill="#f8fbff"/><rect x="622" y="606" width="88" height="10" fill="#f8fbff"/>
+      <rect x="795" y="616" width="88" height="10" fill="#f8fbff"/><rect x="973" y="626" width="77" height="10" fill="#f8fbff"/>
+      <rect x="1122" y="610" width="92" height="10" fill="#f8fbff"/><rect x="1301" y="630" width="100" height="10" fill="#f8fbff"/>
+      <rect x="1440" y="641" width="160" height="10" fill="#f8fbff"/>
+      <!-- stone underside -->
+      <path d="M0 735h1600v165H0z" fill="#646b70"/>
+      <path d="M0 735h1600v13H0z" fill="#879198"/>
+      <g fill="#505a61">
+        <rect x="0" y="774" width="95" height="50"/><rect x="110" y="760" width="80" height="66"/>
+        <rect x="215" y="782" width="120" height="48"/><rect x="370" y="756" width="100" height="70"/>
+        <rect x="500" y="778" width="105" height="55"/><rect x="630" y="760" width="95" height="62"/>
+        <rect x="760" y="784" width="120" height="47"/><rect x="920" y="760" width="95" height="68"/>
+        <rect x="1050" y="780" width="115" height="50"/><rect x="1200" y="760" width="95" height="66"/>
+        <rect x="1320" y="778" width="110" height="54"/><rect x="1460" y="757" width="140" height="72"/>
+      </g>
+      <g fill="#727b81">
+        <rect x="80" y="844" width="88" height="56"/><rect x="280" y="842" width="92" height="58"/>
+        <rect x="480" y="840" width="110" height="60"/><rect x="710" y="842" width="96" height="58"/>
+        <rect x="905" y="844" width="92" height="56"/><rect x="1115" y="841" width="102" height="59"/>
+        <rect x="1310" y="842" width="108" height="58"/>
+      </g>
+    </g>
+    <!-- snow-covered spruce trees -->
+    <g shape-rendering="crispEdges">
+      <g transform="translate(170 0)">
+        <rect x="48" y="492" width="22" height="128" fill="#765036"/><rect x="54" y="494" width="8" height="126" fill="#966746"/>
+        <path d="M59 342l-78 92h40l-57 70h53l-43 63h170l-42-63h53l-57-70h40z" fill="#315d43"/>
+        <path d="M59 337l-73 91h145z" fill="#eef5f6"/><path d="M59 410l-52 63h104z" fill="#eaf2f3"/>
+        <path d="M59 478l-38 43h76z" fill="#e7eff2"/>
+        <rect x="43" y="444" width="31" height="8" fill="#3c744b"/><rect x="13" y="500" width="92" height="9" fill="#356a43"/>
+        <rect x="35" y="540" width="56" height="9" fill="#346743"/>
+      </g>
+      <g transform="translate(1160 0) scale(1.18)">
+        <rect x="48" y="492" width="22" height="128" fill="#765036"/><rect x="54" y="494" width="8" height="126" fill="#966746"/>
+        <path d="M59 342l-78 92h40l-57 70h53l-43 63h170l-42-63h53l-57-70h40z" fill="#315d43"/>
+        <path d="M59 337l-73 91h145z" fill="#eef5f6"/><path d="M59 410l-52 63h104z" fill="#eaf2f3"/><path d="M59 478l-38 43h76z" fill="#e7eff2"/>
+        <rect x="43" y="444" width="31" height="8" fill="#3c744b"/><rect x="13" y="500" width="92" height="9" fill="#356a43"/>
+      </g>
+      <g transform="translate(710 55) scale(.72)">
+        <rect x="48" y="492" width="22" height="128" fill="#765036"/>
+        <path d="M59 342l-78 92h40l-57 70h53l-43 63h170l-42-63h53l-57-70h40z" fill="#315d43"/>
+        <path d="M59 337l-73 91h145z" fill="#eef5f6"/><path d="M59 410l-52 63h104z" fill="#eaf2f3"/>
+      </g>
+    </g>
+    <!-- pixel pigs -->
+    <g shape-rendering="crispEdges">
+      <g transform="translate(405 545)">
+        <rect x="4" y="12" width="52" height="27" fill="#df9caa" stroke="#704e57" stroke-width="3"/>
+        <rect x="48" y="18" width="22" height="17" fill="#e7aab7" stroke="#704e57" stroke-width="3"/>
+        <rect x="60" y="21" width="10" height="9" fill="#bd798a"/>
+        <rect x="13" y="37" width="10" height="13" fill="#b77b86"/><rect x="43" y="37" width="10" height="13" fill="#b77b86"/>
+        <rect x="12" y="5" width="8" height="10" fill="#e7aab7"/><rect x="42" y="5" width="8" height="10" fill="#e7aab7"/>
+        <rect x="57" y="22" width="4" height="4" fill="#3d3135"/>
+      </g>
+      <g transform="translate(1010 572) scale(.72)">
+        <rect x="4" y="12" width="52" height="27" fill="#df9caa" stroke="#704e57" stroke-width="3"/>
+        <rect x="48" y="18" width="22" height="17" fill="#e7aab7" stroke="#704e57" stroke-width="3"/>
+        <rect x="60" y="21" width="10" height="9" fill="#bd798a"/>
+        <rect x="13" y="37" width="10" height="13" fill="#b77b86"/><rect x="43" y="37" width="10" height="13" fill="#b77b86"/>
+        <rect x="12" y="5" width="8" height="10" fill="#e7aab7"/><rect x="42" y="5" width="8" height="10" fill="#e7aab7"/>
+        <rect x="57" y="22" width="4" height="4" fill="#3d3135"/>
+      </g>
+    </g>
+    <!-- miner -->
+    <g transform="translate(770 530)" shape-rendering="crispEdges">
+      <rect x="4" y="3" width="42" height="39" fill="#d4a078" stroke="#543d32" stroke-width="4"/>
+      <rect x="4" y="0" width="42" height="9" fill="#5d493d"/><rect x="0" y="7" width="50" height="8" fill="#765947"/>
+      <rect x="12" y="19" width="6" height="6" fill="#292b29"/><rect x="32" y="19" width="6" height="6" fill="#292b29"/>
+      <rect x="15" y="33" width="19" height="5" fill="#70483c"/>
+      <rect x="6" y="42" width="38" height="45" fill="#3e79a1" stroke="#293f55" stroke-width="4"/>
+      <rect x="8" y="84" width="13" height="23" fill="#343a4c"/><rect x="30" y="84" width="13" height="23" fill="#343a4c"/>
+      <rect x="0" y="48" width="8" height="32" fill="#d4a078"/><rect x="42" y="48" width="8" height="32" fill="#d4a078"/>
+    </g>
+  </svg>
+
   <div class="site-shell">
     <header class="topbar">
-      <a class="brand" href="#" aria-label="Minellion home">
-        <span class="brand-mark" aria-hidden="true"><i></i><b></b></span>
-        <span class="brand-name">MINELLION</span>
-      </a>
-      <nav class="desktop-nav" aria-label="Main navigation">
-        <button class="nav-active" data-open="modes">Game modes</button>
-        <button data-open="how">How to play</button>
-        <button data-open="book">Knowledge Book</button>
-        <button data-open="friends">Friends</button>
-        <button data-open="league">Weekly league</button>
-      </nav>
-      <div class="top-actions">
-        <button class="icon-button" data-open="settings" aria-label="Settings" title="Settings">⚙</button>
-        <button class="account-button" data-open="account"><span class="avatar">?</span><span>Account</span></button>
+      <button class="corner-control menu-control" id="menu-toggle" data-open="menu" aria-label="Open menu" title="Menu">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="title-lockup">
+        <h1>MINELLION</h1>
+        <span class="creator-ribbon">ORIGINAL BY HYDROMC</span>
+        <p>One in a minellion!</p>
       </div>
+      <button class="corner-control sound-control sound-off" id="sound-toggle" type="button" aria-label="Toggle sound" title="Sound off">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M4 12h6l8-7v22l-8-7H4z" fill="currentColor"/>
+          <path class="sound-wave" d="M22 11q7 5 0 10M25 7q11 9 0 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/>
+          <path class="sound-muted" d="M22 12l8 8m0-8l-8 8" fill="none" stroke="#8f3f50" stroke-width="3"/>
+        </svg>
+      </button>
     </header>
 
     <main id="app">
       <section id="home-screen" class="home-screen">
-        <div class="home-world">
-          <div class="home-world-label"><span class="status-square"></span> DAILY MINECRAFT TRIVIA</div>
-          <div class="wordmark-wrap">
-            <div class="wordmark-shadow" aria-hidden="true">MINELLION</div>
-            <h1>MINELLION</h1>
-          </div>
-          <p class="tagline">One in a minellion!</p>
-          <div class="home-actions">
-            <button class="primary-button" id="start-daily"><span class="button-pick" aria-hidden="true"></span> Start today's dig</button>
-            <button class="secondary-button" data-open="modes">Game modes <span class="button-arrow">›</span></button>
-            <button class="secondary-button party-button" type="button" disabled title="Multiplayer rooms are not connected in this version">Potato Party</button>
-          </div>
-          <div class="daily-meta">
-            <span id="today-label">TODAY'S DIG</span><i></i><span>7 PROMPTS</span><i></i><span>20 SECONDS EACH</span><i></i><span>00:00 UTC RESET</span>
-          </div>
-          <div class="terrain-edge" aria-hidden="true">
-            <div class="terrain-grass"></div>
-            <div class="terrain-dirt"></div>
-            <div class="terrain-stone"></div>
+        <div class="main-menu">
+          <button class="stone-button start-button" id="start-daily"><span class="button-shine"></span><span>Start today's dig</span></button>
+          <button class="stone-button party-button" type="button" disabled title="Multiplayer is not connected in this fan-made build">
+            <span class="button-shine"></span><span>Potato Party</span><small>MULTIPLAYER NOT CONNECTED</small>
+          </button>
+          <div class="home-shortcuts">
+            <button class="stone-button small-stone how-button" data-open="how">How to play</button>
+            <button class="stone-button small-stone modes-button" data-open="modes">Game modes</button>
+            <a class="square-link discord-link" href="https://discord.com/invite/nuscmwvsyA" target="_blank" rel="noreferrer" aria-label="Original Minellion Discord" title="Original Minellion Discord"><span class="discord-mark">●</span></a>
+            <button class="square-link account-link" data-open="account" aria-label="Account" title="Account"><span class="mini-head"><i></i><b></b></span></button>
           </div>
         </div>
-
-        <section class="home-content">
-          <div class="home-section-heading">
-            <span class="section-overline">YOUR NEXT DIG</span>
-            <span class="section-rule"></span>
-            <span class="section-side">7 CHANCES TO REACH BEDROCK</span>
-          </div>
-          <div class="home-lower-grid">
-            <button class="home-tile mode-tile" data-open="modes">
-              <span class="tile-symbol pickaxe-symbol" aria-hidden="true"></span>
-              <span class="tile-copy"><strong>Choose a game mode</strong><small>Today's dig, Unlimited, or Past digs.</small></span>
-              <span class="tile-chevron">›</span>
-            </button>
-            <button class="home-tile book-tile" data-open="book">
-              <span class="tile-symbol book-symbol" aria-hidden="true">▤</span>
-              <span class="tile-copy"><strong>Knowledge Book</strong><small>Keep track of the Minecraft answers you find.</small></span>
-              <span class="tile-chevron">›</span>
-            </button>
-            <button class="home-tile help-tile" data-open="how">
-              <span class="tile-symbol help-symbol" aria-hidden="true">?</span>
-              <span class="tile-copy"><strong>How to play</strong><small>Learn how answers turn into blocks dug.</small></span>
-              <span class="tile-chevron">›</span>
-            </button>
-          </div>
-          <div class="home-bottom-line">
-            <span>THE LESS COMMON THE ANSWER, THE DEEPER YOU GO.</span>
-            <span class="home-depth-mark">Y 64 <b>↓</b> Y -64</span>
-          </div>
-        </section>
       </section>
 
       <section id="game-screen" class="game-screen hidden">
         <div class="game-topline">
-          <button class="back-button" id="leave-game"><span aria-hidden="true">‹</span> Home</button>
+          <button class="stone-button back-button" id="leave-game">‹ Home</button>
           <div class="game-top-center"><span class="mode-chip" id="mode-chip">TODAY'S DIG</span><span class="topline-divider"></span><span class="question-counter" id="question-counter">QUESTION 1 / 7</span></div>
-          <button class="game-help-button" data-open="how" aria-label="How to play">?</button>
+          <button class="stone-button game-help-button" data-open="how" aria-label="How to play">?</button>
+        </div>
+
+        <div class="game-hud">
+          <div class="hud-stat"><small>YOUR COORDINATE</small><strong id="depth-number">Y: 64</strong></div>
+          <div class="hud-stat"><small>BLOCKS DUG</small><strong id="blocks-count">0</strong></div>
+          <div class="hud-stat"><small>BIOME</small><strong id="layer-name">Grass</strong></div>
+          <div class="hud-stat"><small>WORLD</small><strong id="depth-world">OVERWORLD</strong></div>
         </div>
 
         <div class="game-layout">
           <aside class="depth-panel panel">
-            <div class="panel-heading"><span class="panel-label">YOUR DIG</span><span class="depth-world" id="depth-world">THE OVERWORLD</span></div>
-            <div class="depth-readout"><strong class="depth-number" id="depth-number">Y: 64</strong><span class="depth-coordinate">COORDINATE</span></div>
+            <div class="panel-heading"><span class="panel-label">YOUR MINE</span><span class="depth-coordinate">Y LEVEL</span></div>
             <div class="shaft-frame">
               <div class="shaft" id="shaft">
-                <div class="shaft-sky"></div>
-                <div class="shaft-dirt"></div>
-                <div class="shaft-stone"></div>
-                <div class="shaft-player"><span></span></div>
-                <div class="shaft-depth-line"></div>
-                <div class="shaft-marker">YOU ARE HERE</div>
+                <div class="shaft-sky"></div><div class="shaft-dirt"></div><div class="shaft-stone"></div>
+                <div class="shaft-player"><span></span></div><div class="shaft-depth-line"></div><div class="shaft-marker">YOU ARE HERE</div>
               </div>
               <div class="shaft-scale"><span>64</span><span>32</span><span>0</span><span>-32</span><span>-64</span></div>
             </div>
-            <div class="depth-stats">
-              <div><strong id="blocks-count">0</strong><small>BLOCKS DUG</small></div>
-              <div><strong id="layer-name">Grass</strong><small>CURRENT LAYER</small></div>
-            </div>
-            <div class="depth-scale"><span>Surface</span><span>Bedrock</span></div>
+            <div class="depth-scale"><span>GRASS</span><span>BEDROCK</span></div>
           </aside>
 
           <section class="question-panel panel">
-            <div class="question-heading">
-              <div class="question-kicker">THE FEWER PLAYERS NAME IT, THE DEEPER YOU DIG</div>
-              <span class="version-pill" id="version-pill">ALL EDITIONS · ALL VERSIONS</span>
-            </div>
+            <div class="question-heading"><span class="question-kicker">THE FEWER PLAYERS NAME IT, THE DEEPER YOU DIG</span><span class="version-pill" id="version-pill">ALL EDITIONS · ALL VERSIONS</span></div>
             <div class="question-progress-track"><div class="question-progress"><div id="question-progress-fill"></div></div></div>
-            <div class="prompt-topline"><span class="question-number" id="question-number">PROMPT 01</span><span class="prompt-series">DAILY CHALLENGE</span></div>
-            <div class="prompt-content">
-              <h2 id="prompt-text">Name a block that emits light.</h2>
-              <p class="question-hint" id="prompt-hint">Think beyond the obvious answer.</p>
-            </div>
-            <div class="timer-wrap">
-              <div class="timer-icon" aria-hidden="true">◷</div>
-              <div class="timer-track"><div id="timer-fill"></div></div>
-              <span id="timer-number">20</span><span class="timer-label">SEC</span>
-            </div>
+            <div class="prompt-topline"><span class="question-number" id="question-number">PROMPT 01</span><span class="prompt-series">DAILY DIG</span></div>
+            <div class="prompt-content"><h2 id="prompt-text">Name a block that emits light.</h2><p class="question-hint" id="prompt-hint">Think beyond the obvious answer.</p></div>
+            <div class="timer-wrap"><span class="timer-icon">◷</span><div class="timer-track"><div id="timer-fill"></div></div><span id="timer-number">20</span><span class="timer-label">SECONDS</span></div>
             <form id="answer-form" autocomplete="off">
               <label for="answer-input">YOUR ANSWER</label>
-              <div class="answer-row">
-                <input id="answer-input" type="text" placeholder="Type a Minecraft answer..." maxlength="70" spellcheck="false" autocapitalize="off">
-                <button class="mine-button" type="submit">MINE <span aria-hidden="true">›</span></button>
-              </div>
+              <div class="answer-row"><input id="answer-input" type="text" placeholder="Type a Minecraft answer..." maxlength="70" spellcheck="false" autocapitalize="off"><button class="stone-button mine-button" type="submit">MINE <span>›</span></button></div>
               <p id="answer-feedback" class="answer-feedback" aria-live="polite">Enter an answer that matches the prompt.</p>
             </form>
             <div class="question-footer"><span>ENTER TO MINE</span><span>THE CLOCK WON'T WAIT</span></div>
@@ -143,67 +205,58 @@
         </div>
 
         <section class="inventory-panel panel">
-          <div class="inventory-heading"><span>YOUR HOTBAR</span><span id="inventory-count">0 BLOCKS COLLECTED</span></div>
+          <div class="inventory-heading"><span>BLOCKS DUG</span><span id="inventory-count">0 BLOCKS COLLECTED</span></div>
           <div class="hotbar" id="hotbar">
             <div class="hotbar-slot selected"><span class="block-texture grass-texture"></span><small>0</small></div>
             <div class="hotbar-slot"><span class="block-texture dirt-texture"></span><small>0</small></div>
             <div class="hotbar-slot"><span class="block-texture stone-texture"></span><small>0</small></div>
             <div class="hotbar-slot"><span class="block-texture deep-texture"></span><small>0</small></div>
             <div class="hotbar-slot"><span class="block-texture ore-texture"></span><small>0</small></div>
-            <div class="hotbar-slot empty-slot"></div>
-            <div class="hotbar-slot empty-slot"></div>
-            <div class="hotbar-slot empty-slot"></div>
-            <div class="hotbar-slot empty-slot"></div>
+            <div class="hotbar-slot empty-slot"></div><div class="hotbar-slot empty-slot"></div><div class="hotbar-slot empty-slot"></div><div class="hotbar-slot empty-slot"></div>
           </div>
         </section>
-        <div class="game-bottom-note"><span>MINELLION</span><span>ONE IN A MINELLION!</span></div>
       </section>
 
       <section id="results-screen" class="results-screen hidden">
         <div class="results-hero panel">
-          <div class="result-kicker"><span class="status-square"></span> DIG COMPLETE</div>
+          <div class="result-kicker">DIG COMPLETE</div>
           <h2>YOUR DIG<br><span>GOES THIS DEEP.</span></h2>
           <div class="result-depth" id="result-depth">Y: 12</div>
           <p id="result-subtitle">You dug 52 blocks below the surface.</p>
-          <div class="result-ground-line"><span></span><span></span><span></span><span></span><span></span></div>
         </div>
         <div class="result-summary">
           <div><strong id="result-total">52</strong><small>BLOCKS DUG</small></div>
           <div><strong id="result-layer">Iron level</strong><small>DEEPEST LAYER</small></div>
           <div><strong id="result-answers">7/7</strong><small>VALID ANSWERS</small></div>
         </div>
-        <div class="results-list panel">
-          <div class="results-list-head"><div><span class="section-overline">YOUR RUN</span><h3>Your answers</h3></div><span>SELECT AN ANSWER FOR DETAILS</span></div>
-          <div id="answer-results"></div>
-        </div>
-        <div class="results-actions">
-          <button class="primary-button" id="play-again">Next dig</button>
-          <button class="secondary-button" id="copy-result">Copy result</button>
-          <button class="secondary-button" id="share-result">Share</button>
-        </div>
+        <div class="results-list panel"><div class="results-list-head"><div><span class="section-overline">YOUR RUN</span><h3>Your answers</h3></div><span>SELECT AN ANSWER FOR DETAILS</span></div><div id="answer-results"></div></div>
+        <div class="results-actions"><button class="stone-button primary-results" id="play-again">Next dig</button><button class="stone-button" id="copy-result">Copy result</button><button class="stone-button" id="share-result">Share</button></div>
         <p class="next-reset" id="next-reset">Next daily dig resets at 00:00 UTC.</p>
         <button class="return-home-button" id="return-home" type="button">Back to the surface</button>
       </section>
     </main>
 
+    <div class="cookie-banner" id="cookie-banner" role="region" aria-label="Privacy notice">
+      <div class="cookie-icon" aria-hidden="true">▣</div>
+      <p>This fan-made game saves your progress and this choice in your browser. It does not use the original Minellion account, advertising, or player-count services. See About for details.</p>
+      <button id="cookie-ok" type="button">OK</button>
+    </div>
+
     <footer class="site-footer">
-      <div class="footer-brand"><span class="footer-mark" aria-hidden="true">▦</span> MINELLION</div>
-      <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
-      <div class="footer-links">
-        <a href="https://minecraft.wiki/" target="_blank" rel="noreferrer">Minecraft Wiki</a>
-        <button data-open="how">How to play</button>
-        <button data-open="scoring">Scoring</button>
-        <button data-open="about">About</button>
+      <div class="footer-left"><strong>DAY <span id="day-count">39</span></strong><span>7 PROMPTS TODAY</span></div>
+      <div class="footer-right">
+        <span class="disclaimer">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</span>
+        <nav class="footer-links" aria-label="Footer links">
+          <button data-open="how">FAQ</button><button data-open="scoring">Scoring</button><button data-open="history">History</button><button data-open="about">About</button>
+          <a href="https://www.youtube.com/@ImHydroMC" target="_blank" rel="noreferrer">YouTube</a>
+        </nav>
       </div>
     </footer>
   </div>
 
   <div class="modal-backdrop hidden" id="modal-backdrop">
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <div class="modal-head">
-        <div><span class="modal-kicker">MINELLION</span><h2 id="modal-title">How to play</h2></div>
-        <button class="close-modal" id="close-modal" aria-label="Close">×</button>
-      </div>
+      <div class="modal-head"><div><span class="modal-kicker">MINELLION</span><h2 id="modal-title">Menu</h2></div><button class="close-modal" id="close-modal" aria-label="Close">×</button></div>
       <div class="modal-content" id="modal-content"></div>
     </section>
   </div>
