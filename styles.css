@@ -105,3 +105,7 @@ canvas,img,.mc-sprite,.sprite-fallback{image-rendering:pixelated;-ms-interpolati
 .countdown-overlay{top:clamp(72px,10vh,100px)}
 .descent-callout.active{animation-name:dig-callout;animation-timing-function:ease-out;animation-fill-mode:both}
 @media(max-width:650px){.countdown-overlay{top:58px}.countdown-overlay strong{font-size:52px}.prompt-wrap{top:150px}}
+
+.countdown-overlay{top:38%;max-width:420px}
+.countdown-overlay strong{font-size:clamp(72px,10vw,112px)}
+@media(max-width:650px){.countdown-overlay{top:36%}.countdown-overlay strong{font-size:72px}}
