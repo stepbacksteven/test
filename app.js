@@ -59,14 +59,30 @@ function normalize(s){return String(s||"").toLowerCase().normalize("NFKD").repla
 function matchAnswer(raw,q){const n=normalize(raw);return q.answers.find(a=>[a.name,...a.aliases].some(v=>normalize(v)===n))||null}
 function finishAnswer(entry,raw="",timeout=false){if($("#reveal").dataset.open==="1")return;clearInterval(timer);const q=questions[index];const rec={prompt:q.text,category:q.category,entry,raw,answer:entry?entry.name:(timeout?"No answer":raw),score:entry?entry.points:0,tier:entry?entry.tier:"No answer",timedOut:timeout};answers.push(rec);const before=blocksDug;blocksDug+=rec.score;targetCameraOffsetY=blocksDug*TILE_SIZE;spawnParticles(entry?24:9);playSound(entry?"break":"error");if(entry){state.knowledge[entry.name]??={name:entry.name,tier:entry.tier};save()}updateHud(before);showReveal(rec);$("#answer").disabled=true}
 function updateHud(before){cameraShake=3;targetCameraOffsetY=blocksDug*TILE_SIZE;$("#dug").textContent=blocksDug;renderHotbar()}
-function showReveal(r){$("#reveal").dataset.open="1";$("#reveal").classList.remove("hidden");$("#game-bottom").classList.add("hidden");$("#reveal-prompt").textContent=r.prompt;$("#reveal-icon").textContent=r.entry?r.entry.icon:"×";$("#reveal-tier").textContent=r.tier.toUpperCase();$("#reveal-tier").style.color=r.entry?tierColors[r.entry.tier]:"#f87171";$("#reveal-answer").textContent=r.answer;$("#reveal-note").textContent=r.entry?(r.entry.note||"Accepted as "+r.entry.name+". Dig deeper."):"No valid answer this round.";$("#reveal-reward").textContent="+"+r.score+" BLOCKS";$("#reveal-rate").textContent=r.entry?"Estimated pick rate: about "+pickRate(r.entry)+"%":"0 blocksDug dug";$("#next").textContent=index===6?"SEE RESULTS":"NEXT PROMPT"}
+function showReveal(r){$("#reveal").dataset.open="1";$("#reveal").classList.remove("hidden");$("#game-bottom").classList.add("hidden");$("#reveal-prompt").textContent=r.prompt;$("#reveal-icon").textContent=r.entry?r.entry.icon:"×";$("#reveal-tier").textContent=r.tier.toUpperCase();$("#reveal-tier").style.color=r.entry?tierColors[r.entry.tier]:"#f87171";$("#reveal-answer").textContent=r.answer;$("#reveal-note").textContent=r.entry?(r.entry.note||"Accepted as "+r.entry.name+". Dig deeper."):"No valid answer this round.";$("#reveal-reward").textContent="+"+r.score+" BLOCKS";$("#reveal-rate").textContent=r.entry?"Estimated pick rate: about "+pickRate(r.entry)+"%":"0 blocks dug";$("#next").textContent=index===6?"SEE RESULTS":"NEXT PROMPT"}
 function pickRate(a){return Math.max(.01,Math.round((31-a.points)*10)/10)}
 function next(){if($("#reveal").dataset.open!=="1")return;$("#reveal").dataset.open="0";$("#reveal").classList.add("hidden");index++;if(index>=7){finish();return}$("#game-bottom").classList.remove("hidden");renderQuestion();startTimer()}
-function renderHotbar(){const counts=[0,0,0,0,0,0,0,0,0];for(let d=0;d<blocksDug;d++){const l=layerAt(d);let slot=l.name==="Grass"?0:l.name==="Stone"||l.name==="Cave"||l.name==="Iron"?1:l.name==="Deepslate"||l.name==="Redstone"||l.name==="Ancient City"||l.name==="Diamond"?2:l.name==="Bedrock"?3:l.name==="The Nether"||l.name==="Nether Fortress"?4:5;counts[slot]++}const colors=["#719b50","#85898b","#363941","#17191d","#963e31","#388f9d","#9b773b","#8c3a5c","#c3a45b"];$("#hotbar").innerHTML=counts.map((n,i)=>'<div class="slot '+(i===0?"selected":"")+'">'+(n?'<span class="block" style="background:'+colors[i]+'"></span><small>'+n+'</small>':'')+'</div>').join("")}
+function renderHotbar(){
+ const tileIndexes=[1,0,2,3,4,5,6,7,8],counts=Array(9).fill(0);
+ for(let d=0;d<blocksDug;d++){
+  const tex=textureForDepth(d,0),tile=tex.index===undefined?(tex.cave?8:2):tex.index,slot=tileIndexes.indexOf(tile);
+  if(slot>=0)counts[slot]++;
+ }
+ $("#hotbar").innerHTML=counts.map((n,i)=>'<div class="slot '+(i===0?"selected":"")+'"><canvas class="hotbar-sprite" width="16" height="16" data-tile="'+tileIndexes[i]+'"></canvas>'+(n?'<small>'+n+'</small>':"")+'</div>').join("");
+ document.querySelectorAll(".hotbar-sprite").forEach(c=>drawAtlasSprite(c.getContext("2d"),Number(c.dataset.tile)));
+}
 function spawnParticles(n){for(let i=0;i<n;i++)particles.push({x:cw*.5+(Math.random()-.5)*100,y:ch*.5+(Math.random()-.5)*70,vx:(Math.random()-.5)*5,vy:-Math.random()*4-1,life:30+Math.random()*25,color:["#a3a3a3","#facc15","#38bdf8","#f8fafc"][i%4]})}
 function finish(){clearInterval(timer);targetCameraOffsetY=blocksDug*TILE_SIZE;const total=blocksDug,depth=yAt(total),layer=layerAt(total);$("#day-label").textContent=mode==="daily"?"DAY "+Math.max(1,Math.floor((Date.now()-Date.UTC(2026,10,7))/DAY)+1)+" COMPLETE":"UNLIMITED DIG COMPLETE";$("#total").textContent=total;$("#final-depth").textContent="Y "+depth+" · "+layer.name.toUpperCase();const date=today();if(mode==="daily"&&state.history[date]===undefined){const yest=new Date(Date.now()-DAY).toISOString().slice(0,10);state.streak=state.lastDay===yest?state.streak+1:1;state.lastDay=date;state.days++;state.bestStreak=Math.max(state.bestStreak,state.streak)}state.best=Math.max(state.best,total);if(mode==="daily")state.history[date]={total,answers:answers.map(a=>({answer:a.answer,score:a.score,tier:a.tier}))};save();$("#streak").textContent=state.streak;$("#book-count").textContent=Object.keys(state.knowledge).length;renderHistogram(total);renderShafts();renderLayers(total);renderBreakdown();renderStats(total,depth);show("results")}
-function renderHistogram(total){const heights=[10,18,32,48,72,88,68,42,24,13];const active=Math.min(9,Math.floor(total/30));$("#histogram").innerHTML=heights.map((h,i)=>'<div class="bar '+(i===active?"player":"")+'" style="height:'+h+'%"><span>'+["0","15","30","45","60","75","90","110","130","150+"][i]+'</span></div>').join("");$("#percentile").textContent="Estimated deeper than "+Math.min(94,Math.max(8,Math.round(active*8+12)))+"% of players. Simulated distribution, not live data."}
-function renderShafts(){$("#dig-shafts").innerHTML=answers.map((a,i)=>'<div class="dig-column">'+(i+1)+'<div class="mini-shaft" style="height:'+(48+Math.max(0,a.score)*2)+'px"><i>'+(a.entry?a.entry.icon:"⊘")+'</i></div><b style="color:'+(a.entry?tierColors[a.tier]:"#f87171")+'">'+a.score+'</b></div>').join("")}
+function renderHistogram(total){
+ const heights=[10,18,32,48,72,88,68,42,24,13],active=Math.min(9,Math.floor(total/30));
+ $("#histogram").innerHTML=heights.map((h,i)=>'<div class="bar '+(i===active?"player":"")+'" style="height:'+h+'%">'+(i===active?'<canvas class="histogram-steve" width="8" height="8"></canvas>':"")+'<span>'+["0","15","30","45","60","75","90","110","130","150+"][i]+'</span></div>').join("");
+ const marker=$("#histogram .histogram-steve");if(marker)drawSteveHead(marker.getContext("2d"),0,0,8);
+ $("#percentile").textContent="Estimated deeper than "+Math.min(94,Math.max(8,Math.round(active*8+12)))+"% of players. Simulated distribution, not live data.";
+}
+function renderShafts(){
+ $("#dig-shafts").innerHTML=answers.map((a,i)=>'<div class="dig-column">'+(i+1)+'<div class="mini-shaft" style="height:'+(48+Math.max(0,a.score)*2)+'px"><canvas class="mini-steve" width="8" height="8"></canvas></div><b style="color:'+(a.entry?tierColors[a.tier]:"#f87171")+'">'+a.score+'</b></div>').join("");
+ document.querySelectorAll(".mini-steve").forEach(c=>drawSteveHead(c.getContext("2d"),0,0,8));
+}
 function renderLayers(depth){$("#layers-table").innerHTML=layers.map(l=>'<div class="layer-row '+(depth>=l.start&&depth<=l.end?"current":"")+'"><span class="layer-icon" style="background:'+l.color+'"></span><span>'+l.start+'-'+(l.end===9999?"+":l.end)+" "+l.name+'</span><b>'+(depth>=l.start&&depth<=l.end?"YOU":"")+'</b></div>').join("")}
 function renderBreakdown(){$("#answer-breakdown").innerHTML=answers.map((a,i)=>'<div class="answer-row-result"><button class="answer-summary" data-expand="'+i+'"><span>'+(a.entry?a.entry.icon:"⊘")+'</span><span><strong>'+a.prompt+'</strong><small>'+a.answer+'</small></span><b>+'+a.score+'</b></button><div class="answer-drawer '+(expanded===i?"":"hidden")+'" id="drawer-'+i+'">'+drawerHtml(i)+'</div></div>').join("")}
 function drawerHtml(i){const q=questions[i],a=answers[i],valid=q.answers.filter(x=>filter==="All"||x.tier===filter).filter(x=>x.name.toLowerCase().includes(search.toLowerCase()));return '<p>'+(a.entry?"About "+pickRate(a.entry)+"% of players might choose this. Pick-rate is an estimate.":"No valid answer recorded.")+'</p><div class="rarity-filters">'+["All","One in a Minellion","Mythic","Legendary","Rare","Uncommon"].map(f=>'<button data-filter="'+f+'" class="'+(filter===f?"active":"")+'">'+f+'</button>').join("")+'</div><input class="answer-search" data-search="'+i+'" placeholder="Search answers..." value="'+escapeAttr(search)+'"><div class="answer-grid">'+valid.map(x=>'<div class="answer-option"><b style="color:'+tierColors[x.tier]+'">'+x.icon+' '+x.name+'</b><span>+'+x.points+'</span></div>').join("")+'</div>'}
@@ -103,7 +119,7 @@ const HEAD_COLORS={H:"#2b1b0c",S:"#c6926e",W:"#ffffff",B:"#3b358c",N:"#87583c",M
 let cw=0,ch=0,dpr=1,lastFrame=0,snow=[],atlasReady=false;
 const blockAtlas=new Image();
 blockAtlas.src="assets/block-atlas.png";
-blockAtlas.addEventListener("load",()=>{atlasReady=true;});
+blockAtlas.addEventListener("load",()=>{atlasReady=true;renderHotbar();});
 blockAtlas.addEventListener("error",()=>console.error("Could not load assets/block-atlas.png"));
 function resize(){
  dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1));
@@ -124,6 +140,11 @@ function drawSteveHead(targetCtx,x,y,size=TILE_SIZE){
   targetCtx.fillRect(px+col*cell,py+row*cell,cell,cell);
  }
  targetCtx.restore();
+}
+function drawAtlasSprite(targetCtx,index){
+ if(!targetCtx)return;targetCtx.imageSmoothingEnabled=false;targetCtx.clearRect(0,0,16,16);
+ if(atlasReady)targetCtx.drawImage(blockAtlas,(index%3)*16,Math.floor(index/3)*16,16,16,0,0,16,16);
+ else{targetCtx.fillStyle="#73777a";targetCtx.fillRect(0,0,16,16)}
 }
 function drawAtlasTile(index,x,y,tint=null){
  const dx=Math.round(x),dy=Math.round(y);
