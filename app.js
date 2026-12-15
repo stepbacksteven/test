@@ -71,7 +71,18 @@ function rarityFor(entry,q){
 function tierFor(score){if(score===30)return"ONE IN A MINELLION";if(score>=20)return"MYTHIC";if(score>=16)return"LEGENDARY";if(score>=12)return"RARE";if(score>=8)return"UNCOMMON";if(score>=5)return"BASIC";return"NOT FOUND"}
 function layerAt(y){if(y<=-92)return"Nether Fortress";if(y<=-65)return"Nether";if(y<=-64)return"Bedrock";if(y<=-58)return"Diamond level";if(y<=-51)return"Ancient City";if(y<=-30)return"Redstone";if(y<=0)return"Deepslate";if(y<=16)return"Iron level";if(y<=41)return"Cave";if(y<=58)return"Stone";return"Grass"}
 function yFromBlocks(blocks){return 64-blocks}
-function showScreen(id){["home-screen","game-screen","results-screen"].forEach(x=>$("#"+x).classList.toggle("hidden",x!==id));window.scrollTo({top:0,behavior:"smooth"})}
+function showScreen(id){
+  ["home-screen","game-screen","results-screen"].forEach(x=>$("#"+x).classList.toggle("hidden",x!==id));
+  const footer=$(".site-footer");
+  if(footer)footer.classList.toggle("hidden",id!=="home-screen");
+  const cookie=$("#cookie-banner");
+  if(cookie){
+    let showCookie=id==="home-screen";
+    try{showCookie=showCookie&&localStorage.getItem("minellion-cookie-dismissed")!=="1"}catch{}
+    cookie.classList.toggle("hidden",!showCookie);
+  }
+  window.scrollTo({top:0,behavior:"smooth"});
+}
 function openModal(title,html){$("#modal-title").textContent=title;$("#modal-content").innerHTML=html;$("#modal-backdrop").classList.remove("hidden")}
 function closeModal(){$("#modal-backdrop").classList.add("hidden")}
 function startGame(mode="daily",offset=0){
@@ -261,7 +272,7 @@ function modalContent(type){
 function bindModalActions(type){
   if(type==="modes")document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{closeModal();startGame(b.dataset.mode,b.dataset.mode==="past"?-1:0)}));
   if(type==="settings"){const el=$("#sound-setting");if(el)el.addEventListener("change",e=>{state.sound=e.target.checked;saveState()});const clear=$("#clear-progress");if(clear)clear.addEventListener("click",()=>{if(confirm("Reset this browser's Minellion progress?")){state=defaultState();saveState();closeModal()}})}
-  if(type==="account"){const save=$("#save-name");if(save)save.addEventListener("click",()=>{const name=$("#player-name").value.trim();if(!/^[A-Za-z0-9_]{3,16}$/.test(name)){alert("Use 3 to 16 letters, numbers or underscores.");return}state.username=name;saveState();closeModal();document.querySelector(".account-button span:last-child").textContent=name})}
+  if(type==="account"){const save=$("#save-name");if(save)save.addEventListener("click",()=>{const name=$("#player-name").value.trim();if(!/^[A-Za-z0-9_]{3,16}$/.test(name)){alert("Use 3 to 16 letters, numbers or underscores.");return}state.username=name;saveState();closeModal();const avatar=document.querySelector(".account-link");if(avatar){avatar.title=name;avatar.setAttribute("aria-label","Account for "+name)}})}
 }
 document.addEventListener("click",e=>{const trigger=e.target.closest("[data-open]");if(trigger){const type=trigger.dataset.open;const titles={how:"How to play",scoring:"Scoring",modes:"Game modes",book:"Knowledge book",settings:"Settings",account:"Account",friends:"Friends",league:"Weekly league",about:"About Minellion"};openModal(titles[type]||"Minellion",modalContent(type));bindModalActions(type)}});
 $("#close-modal").addEventListener("click",closeModal);
