@@ -200,7 +200,6 @@ function start(which="daily"){
  $("#game-bottom").classList.remove("hidden");$("#prompt-wrap").classList.remove("hidden");renderHotbar();renderQuestion();startQuestionCountdown();audioUnlock();
 }
 function renderQuestion(){
- $("#prompt-wrap").classList.remove("hidden");
  const q=questions[index];$("#prompt-count").textContent="PROMPT "+(index+1)+" OF 7";
  $("#prompt-category").textContent=q.category;$("#prompt").textContent=q.text;
  $("#answer").value="";$("#answer").disabled=true;$("#answer-form button").disabled=true;
@@ -213,11 +212,11 @@ function startQuestionCountdown(){
  const overlay=$("#countdown-overlay"),number=$("#countdown-number");
  $("#countdown-label").textContent="PROMPT "+(index+1)+" OF 7";
  number.textContent=count;overlay.classList.remove("hidden");
- $("#answer").disabled=true;$("#answer-form button").disabled=true;
+ $("#answer").disabled=true;$("#answer-form button").disabled=true;$("#prompt-wrap").classList.add("hidden");$("#game-bottom").classList.add("hidden");
  countdownTimer=setInterval(()=>{
   count--;
   if(count>0){number.textContent=count;number.classList.remove("countdown-pop");void number.offsetWidth;number.classList.add("countdown-pop");return}
-  clearInterval(countdownTimer);countdownTimer=null;overlay.classList.add("hidden");
+  clearInterval(countdownTimer);countdownTimer=null;overlay.classList.add("hidden");$("#prompt-wrap").classList.remove("hidden");$("#game-bottom").classList.remove("hidden");
   $("#answer").disabled=false;$("#answer-form button").disabled=false;phase="answering";
   startTimer();$("#answer").focus();
  },1000);
