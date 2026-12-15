@@ -143,6 +143,12 @@ const SPRITE_OVERRIDES={
  "powered_redstone_lamp":"redstone_lamp","froglight":"ochre_froglight","soul_torch":"soul_torch",
  "redstone_torch":"redstone_torch","soul_lantern":"soul_lantern","jack_o_lantern":"jack_o_lantern",
  "powered_rail":"powered_rail","detector_rail":"detector_rail","activator_rail":"activator_rail",
+ "empty_bucket":"bucket","armor":"leather_chestplate","horse_armor":"iron_horse_armor",
+ "turtle":"turtle_spawn_egg","sea_turtle":"turtle_spawn_egg","lava":"lava_bucket",
+ "nether_portal":"obsidian","end_portal":"end_portal_frame","end_gateway":"ender_eye",
+ "crimson":"crimson_stem","warped":"warped_stem","birch":"birch_log","jungle":"jungle_log",
+ "pale_oak_log":"pale_oak_log","glow_lichen":"glow_lichen","moss_carpet":"moss_carpet",
+ "lit_furnace":"furnace","lit_blast_furnace":"blast_furnace","lit_smoker":"smoker",
  "oak_pressure_plate":"oak_pressure_plate","stone_button":"stone_button","redstone_dust":"redstone"
 };
 function spriteId(entry){return SPRITE_OVERRIDES[entry.id]||entry.id}
@@ -191,9 +197,10 @@ function start(which="daily"){
  layerQueue.length=0;layerToastActive=false;$("#layer-toast").classList.remove("show");
  $("#descent-callout").classList.add("hidden");$("#descent-callout").classList.remove("active");$("#countdown-overlay").classList.add("hidden");
  phase="countdown";show("game");$("#reveal").classList.add("hidden");$("#reveal").dataset.open="0";
- $("#game-bottom").classList.remove("hidden");renderHotbar();renderQuestion();startQuestionCountdown();audioUnlock();
+ $("#game-bottom").classList.remove("hidden");$("#prompt-wrap").classList.remove("hidden");renderHotbar();renderQuestion();startQuestionCountdown();audioUnlock();
 }
 function renderQuestion(){
+ $("#prompt-wrap").classList.remove("hidden");
  const q=questions[index];$("#prompt-count").textContent="PROMPT "+(index+1)+" OF 7";
  $("#prompt-category").textContent=q.category;$("#prompt").textContent=q.text;
  $("#answer").value="";$("#answer").disabled=true;$("#answer-form button").disabled=true;
@@ -239,7 +246,7 @@ function finishAnswer(entry,raw="",timeout=false){
   save();
  }
  updateHud(before);
- $("#answer").disabled=true;$("#answer-form button").disabled=true;
+ $("#answer").disabled=true;$("#answer-form button").disabled=true;$("#game-bottom").classList.add("hidden");$("#prompt-wrap").classList.add("hidden");
  if(record.score>0){
   phase="descent";startCameraDescent(record.score);
   $("#descent-points").textContent="+"+record.score+" BLOCKS";
@@ -259,7 +266,7 @@ function showReveal(r){
  phase="reveal";pendingReveal=r;
  $("#descent-callout").classList.add("hidden");$("#descent-callout").classList.remove("active");
  $("#reveal").dataset.open="1";$("#reveal").classList.remove("hidden");
- $("#game-bottom").classList.add("hidden");$("#reveal-prompt").textContent=r.prompt;
+ $("#game-bottom").classList.add("hidden");$("#prompt-wrap").classList.add("hidden");$("#reveal-prompt").textContent=r.prompt;
  const image=r.entry?spriteMarkup(r.entry,"reveal-sprite"):barrierMarkup("reveal-sprite");
  $("#reveal-icon").innerHTML=image;
  $("#reveal-tier").textContent=r.entry?r.tier.toUpperCase():(r.timedOut?"TIME'S UP":"NO ANSWER");
@@ -276,7 +283,7 @@ function next(){
  if(phase!=="reveal"||$("#reveal").dataset.open!=="1")return;
  $("#reveal").dataset.open="0";$("#reveal").classList.add("hidden");index++;
  if(index>=7){finish();return}
- $("#game-bottom").classList.remove("hidden");renderQuestion();startQuestionCountdown();
+ $("#game-bottom").classList.remove("hidden");$("#prompt-wrap").classList.remove("hidden");renderQuestion();startQuestionCountdown();
 }
 function renderHotbar(){
  const tileIndexes=[1,0,2,3,4,5,6,7,8],counts=Array(9).fill(0);
