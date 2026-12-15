@@ -21,3 +21,6 @@ body[data-screen="game"] .brand,body[data-screen="results"] .brand{display:none}
 .histogram .bar.player{z-index:2}
 .histogram-steve{position:absolute;left:50%;top:-25px;transform:translateX(-50%);width:24px;height:24px;image-rendering:pixelated}
 .results-screen{background:#090c13d9}
+
+.reveal-layer{background:#080a1360;backdrop-filter:none}
+canvas{image-rendering:pixelated}
