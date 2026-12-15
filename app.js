@@ -276,4 +276,4 @@ $("#copy-result").addEventListener("click",async()=>{const total=currentAnswers.
 $("#share-result").addEventListener("click",async()=>{const total=currentAnswers.reduce((s,a)=>s+a.score,0);const data={title:"My Minellion dig",text:"I dug "+total+" blocks in Minellion! Can you dig deeper?",url:location.href};if(navigator.share){try{await navigator.share(data)}catch{}}else{await navigator.clipboard.writeText(data.text+" "+data.url);$("#share-result").textContent="Copied!"}});
 $("#today-label").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}).toUpperCase();
 renderDepth(0);
-if(state.username)document.querySelector(".account-button span:last-child").textContent=state.username;
+
