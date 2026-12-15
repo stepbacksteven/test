@@ -127,7 +127,7 @@ function resize(){
  canvas.width=Math.round(cw*dpr);canvas.height=Math.round(ch*dpr);
  canvas.style.width=cw+"px";canvas.style.height=ch+"px";
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;
- snow=Array.from({length:110},()=>({x:Math.random()*cw,y:Math.random()*ch,size:1+Math.floor(Math.random()*2),speed:.25+Math.random()*.8}));
+ snow=Array.from({length:110},()=>({x:Math.random()*cw,y:Math.random()*ch,size:2,speed:.25+Math.random()*.8}));
 }
 window.addEventListener("resize",resize);resize();
 function rand(x,y){let n=Math.sin(x*127.1+y*311.7+17.31)*43758.5453;return n-Math.floor(n)}
@@ -220,7 +220,7 @@ function drawTree(x,surfaceY,scale=1){
  ctx.fillStyle="#eff5ff";ctx.fillRect(x-s*.78,surfaceY-s*2.55,s*1.56,s*.23);ctx.fillRect(x-s*.54,surfaceY-s*3.15,s*1.08,s*.22);
 }
 function drawAnimal(x,y,color){
- x=Math.round(x);y=Math.round(y);ctx.fillStyle="#51463e";ctx.fillRect(x,y,30,14);ctx.fillStyle=color;
+ x=Math.round(x/(TILE_SIZE/ATLAS_TILE))*(TILE_SIZE/ATLAS_TILE);y=Math.round(y/(TILE_SIZE/ATLAS_TILE))*(TILE_SIZE/ATLAS_TILE);ctx.fillStyle="#51463e";ctx.fillRect(x,y,30,14);ctx.fillStyle=color;
  ctx.fillRect(x+3,y-9,25,16);ctx.fillRect(x+25,y-5,11,11);ctx.fillStyle="#332b2b";
  ctx.fillRect(x+7,y+7,5,9);ctx.fillRect(x+23,y+7,5,9);ctx.fillStyle="#29252b";ctx.fillRect(x+31,y-1,2,2);
 }
@@ -256,7 +256,7 @@ function drawWorld(timestamp){
  ctx.imageSmoothingEnabled=false;ctx.fillStyle="#b8c9ff";ctx.fillRect(0,0,cw,ch);
  const base=Math.floor(ch*.62/TILE_SIZE)*TILE_SIZE;
  const centerCol=Math.floor(cw/(2*TILE_SIZE));
- const camera=Math.round(cameraOffsetY*dpr)/dpr;
+ const camera=Math.round(cameraOffsetY/(TILE_SIZE/ATLAS_TILE))*(TILE_SIZE/ATLAS_TILE);
  const surfaceY=base-camera;
  ctx.save();ctx.translate(0,Math.round(Math.sin(timestamp/36)*cameraShake));
  if(surfaceY>0){
@@ -294,13 +294,13 @@ function loop(timestamp){
  updateCamera(dt);drawWorld(timestamp);
  if(particles.length){
   ctx.save();
-  for(const p of particles){p.x+=p.vx*dt/16;p.y+=p.vy*dt/16;p.vy+=.12*dt/16;p.life-=dt/16;ctx.globalAlpha=Math.max(0,p.life/50);ctx.fillStyle=p.color;ctx.fillRect(Math.round(p.x),Math.round(p.y),4,4)}
+  for(const p of particles){p.x+=p.vx*dt/16;p.y+=p.vy*dt/16;p.vy+=.12*dt/16;p.life-=dt/16;ctx.globalAlpha=Math.max(0,p.life/50);ctx.fillStyle=p.color;ctx.fillRect(Math.round(p.x/(TILE_SIZE/ATLAS_TILE))*(TILE_SIZE/ATLAS_TILE),Math.round(p.y/(TILE_SIZE/ATLAS_TILE))*(TILE_SIZE/ATLAS_TILE),4,4)}
   ctx.restore();particles=particles.filter(p=>p.life>0);
  }
  const visibleSky=Math.max(0,Math.floor(ch*.62-cameraOffsetY));
  snow.forEach(s=>{
   if(s.y<visibleSky){s.y+=s.speed*dt/16;s.x+=Math.sin(timestamp/700+s.y)*.12;if(s.y>visibleSky)s.y=0;
-   ctx.fillStyle="#fff9";ctx.fillRect(Math.round(s.x),Math.round(s.y),s.size,s.size)}
+   ctx.fillStyle="#fff9";ctx.fillRect(Math.round(s.x/(TILE_SIZE/ATLAS_TILE))*(TILE_SIZE/ATLAS_TILE),Math.round(s.y/(TILE_SIZE/ATLAS_TILE))*(TILE_SIZE/ATLAS_TILE),s.size,s.size)}
  });
  requestAnimationFrame(loop);
 }
