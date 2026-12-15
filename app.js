@@ -64,7 +64,7 @@ function rarityFor(entry,q){
   return Math.max(5,Math.min(30,score));
 }
 function tierFor(score){if(score>=30)return"ONE IN A MINELLION";if(score>=23)return"MYTHIC";if(score>=18)return"LEGENDARY";if(score>=14)return"RARE";if(score>=10)return"UNCOMMON";return"BASIC"}
-function layerAt(y){if(y<=-65)return"Nether";if(y<=-64)return"Bedrock";if(y<=-58)return"Diamond level";if(y<=-51)return"Ancient City";if(y<=-30)return"Redstone";if(y<=0)return"Deepslate";if(y<=16)return"Iron level";if(y<=41)return"Cave";if(y<=58)return"Stone";return"Grass"}
+function layerAt(y){if(y<=-92)return"Nether Fortress";if(y<=-65)return"Nether";if(y<=-64)return"Bedrock";if(y<=-58)return"Diamond level";if(y<=-51)return"Ancient City";if(y<=-30)return"Redstone";if(y<=0)return"Deepslate";if(y<=16)return"Iron level";if(y<=41)return"Cave";if(y<=58)return"Stone";return"Grass"}
 function yFromBlocks(blocks){return 64-blocks}
 function showScreen(id){["home-screen","game-screen","results-screen"].forEach(x=>$("#"+x).classList.toggle("hidden",x!==id));window.scrollTo({top:0,behavior:"smooth"})}
 function openModal(title,html){$("#modal-title").textContent=title;$("#modal-content").innerHTML=html;$("#modal-backdrop").classList.remove("hidden")}
