@@ -148,6 +148,20 @@ const SPRITE_OVERRIDES={
 function spriteId(entry){return SPRITE_OVERRIDES[entry.id]||entry.id}
 const TEXTURE_CDN="https://project-crafting.github.io/minecraft-auto-updated-textures-api/items/";
 function spriteUrl(entry){return TEXTURE_CDN+encodeURIComponent(spriteId(entry))+".png"}
+function spriteMarkup(entry,className="mc-sprite"){
+ return '<img class="mc-sprite '+className+'" src="'+spriteUrl(entry)+'" alt="'+escapeAttr(entry.name)+'" loading="lazy" decoding="async" data-fallback="'+escapeAttr(entry.icon||"▧")+'">';
+}
+function barrierMarkup(className="mc-sprite"){
+ return '<img class="mc-sprite '+className+'" src="'+TEXTURE_CDN+'barrier.png" alt="No answer" loading="lazy" decoding="async" data-fallback="⊘">';
+}
+document.addEventListener("error",event=>{
+ const image=event.target;
+ if(!image||image.tagName!=="IMG"||!image.classList.contains("mc-sprite"))return;
+ const fallback=document.createElement("span");
+ fallback.className="sprite-fallback "+[...image.classList].filter(x=>x!=="mc-sprite").join(" ");
+ fallback.textContent=image.dataset.fallback||"▧";
+ image.replaceWith(fallback);
+},true);
 function validatePromptCatalog(){
  for(const prompt of prompts){
   const rares=prompt.answers.filter(a=>a.tier==="One in a Minellion");
@@ -297,12 +311,27 @@ function renderHistogram(total){
  $("#percentile").textContent="Estimated deeper than "+Math.min(94,Math.max(8,Math.round(active*8+12)))+"% of players. Simulated distribution, not live data.";
 }
 function renderShafts(){
- $("#dig-shafts").innerHTML=answers.map((a,i)=>'<div class="dig-column">'+(i+1)+'<div class="mini-shaft" style="height:'+(48+Math.max(0,a.score)*2)+'px"><canvas class="mini-steve" width="8" height="8"></canvas></div><b style="color:'+(a.entry?tierColors[a.tier]:"#f87171")+'">'+a.score+'</b></div>').join("");
+ $("#dig-shafts").innerHTML=answers.map((a,i)=>{
+  const icon=a.entry?spriteMarkup(a.entry,"mini-answer-sprite"):barrierMarkup("mini-answer-sprite");
+  return '<div class="dig-column">'+(i+1)+'<div class="mini-shaft" style="height:'+(48+Math.max(0,a.score)*2)+'px">'+icon+'<canvas class="mini-steve" width="8" height="8"></canvas></div><b style="color:'+(a.entry?tierColors[a.tier]:"#f87171")+'">'+a.score+'</b></div>';
+ }).join("");
  document.querySelectorAll(".mini-steve").forEach(c=>drawSteveHead(c.getContext("2d"),0,0,8));
 }
 function renderLayers(depth){$("#layers-table").innerHTML=layers.map(l=>'<div class="layer-row '+(depth>=l.start&&depth<=l.end?"current":"")+'"><span class="layer-icon" style="background:'+l.color+'"></span><span>'+l.start+'-'+(l.end===9999?"+":l.end)+" "+l.name+'</span><b>'+(depth>=l.start&&depth<=l.end?"YOU":"")+'</b></div>').join("")}
-function renderBreakdown(){$("#answer-breakdown").innerHTML=answers.map((a,i)=>'<div class="answer-row-result"><button class="answer-summary" data-expand="'+i+'"><span>'+(a.entry?a.entry.icon:"⊘")+'</span><span><strong>'+a.prompt+'</strong><small>'+a.answer+'</small></span><b>+'+a.score+'</b></button><div class="answer-drawer '+(expanded===i?"":"hidden")+'" id="drawer-'+i+'">'+drawerHtml(i)+'</div></div>').join("")}
-function drawerHtml(i){const q=questions[i],a=answers[i],valid=q.answers.filter(x=>filter==="All"||x.tier===filter).filter(x=>x.name.toLowerCase().includes(search.toLowerCase()));return '<p>'+(a.entry?"About "+pickRate(a.entry)+"% of players might choose this. Pick-rate is an estimate.":"No valid answer recorded.")+'</p><div class="rarity-filters">'+["All","One in a Minellion","Mythic","Legendary","Rare","Uncommon"].map(f=>'<button data-filter="'+f+'" class="'+(filter===f?"active":"")+'">'+f+'</button>').join("")+'</div><input class="answer-search" data-search="'+i+'" placeholder="Search answers..." value="'+escapeAttr(search)+'"><div class="answer-grid">'+valid.map(x=>'<div class="answer-option"><b style="color:'+tierColors[x.tier]+'">'+x.icon+' '+x.name+'</b><span>+'+x.points+'</span></div>').join("")+'</div>'}
+function renderBreakdown(){
+ $("#answer-breakdown").innerHTML=answers.map((a,i)=>{
+  const icon=a.entry?spriteMarkup(a.entry,"answer-list-sprite"):barrierMarkup("answer-list-sprite");
+  return '<div class="answer-row-result"><button class="answer-summary" data-expand="'+i+'">'+icon+'<span><strong>'+escapeAttr(a.prompt)+'</strong><small>'+escapeAttr(a.answer)+'</small></span><b>+'+a.score+'</b></button><div class="answer-drawer '+(expanded===i?"":"hidden")+'" id="drawer-'+i+'">'+drawerHtml(i)+'</div></div>';
+ }).join("");
+}
+function drawerHtml(i){
+ const q=questions[i],a=answers[i];
+ const filtered=q.answers.filter(x=>(filter==="All"||x.tier===filter)&&x.name.toLowerCase().includes(search.toLowerCase()));
+ const filters=["All","One in a Minellion","Mythic","Legendary","Rare","Uncommon"];
+ const counts=Object.fromEntries(filters.map(f=>[f,f==="All"?q.answers.length:q.answers.filter(x=>x.tier===f).length]));
+ const summary=a.entry?"Estimated pick rate about "+pickRate(a.entry)+"%. Actual player statistics are not connected.":"No valid answer recorded.";
+ return '<p>'+summary+'</p><div class="rarity-filters">'+filters.map(f=>'<button data-filter="'+f+'" class="'+(filter===f?"active":"")+'">'+f+' <small>'+counts[f]+'</small></button>').join("")+'</div><input class="answer-search" data-search="'+i+'" placeholder="Search answers..." value="'+escapeAttr(search)+'"><div class="answer-grid">'+filtered.map(x=>'<div class="answer-option">'+spriteMarkup(x,"answer-grid-sprite")+'<span><b style="color:'+tierColors[x.tier]+'">'+escapeAttr(x.name)+'</b><small>'+x.tier+'</small></span><strong>+'+x.points+'</strong></div>').join("")+'</div>';
+}
 function renderStats(total,depth){const vals=[["STREAK",state.streak],["BEST STREAK",state.bestStreak||state.streak],["DAYS PLAYED",state.days],["AVERAGE",Object.values(state.history).length?Math.round(Object.values(state.history).reduce((s,h)=>s+h.total,0)/Object.values(state.history).length):total],["DEEPEST",depth]];$("#personal-stats").innerHTML=vals.map(v=>'<div><small>'+v[0]+'</small><b>'+v[1]+'</b></div>').join("")}
 function escapeAttr(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
 function toast(s){$("#toast").textContent=s;$("#toast").classList.add("show");setTimeout(()=>$("#toast").classList.remove("show"),2200)}
