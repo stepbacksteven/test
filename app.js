@@ -899,7 +899,7 @@ function getTerrainTile(tex,variant,caveEdges){
 }
 function ensureCaveMob(col,depth){
  const id=col+":"+depth;
- if(MOB_SPAWNED.has(id)||!canMobOccupy(col,depth)||rand(col+501,depth+911)<.9975)return;
+ if(MOB_SPAWNED.has(id)||MOB_ENTITIES.length>=18||!canMobOccupy(col,depth)||rand(col+501,depth+911)<.99)return;
  if(MOB_ENTITIES.some(m=>m.col===col&&m.depth===depth))return;
  MOB_SPAWNED.add(id);
  const kinds=["zombie","skeleton","spider","bat","creeper"];
