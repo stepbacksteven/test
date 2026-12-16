@@ -902,30 +902,54 @@ function updateMobs(dt){
   }
  }
 }
-function drawTree(x,surfaceY,scale=1){
- const unit=PIXEL_UNIT,baseY=Math.round(surfaceY/unit)*unit;
- const trunkBlocks=scale>1?3:2;
- for(let block=1;block<=trunkBlocks;block++){
-  drawPixelTile("oak_log",x-TILE_SIZE/2,baseY-block*TILE_SIZE,block);
+function drawTile(col,worldRow,x,y,centerCol){
+ const surface=terrainHeight(col),depth=worldRow-surface;
+ if(depth<0)return;
+ const shaftDepth=phase==="results"?Math.max(blocksDug,80):blocksDug;
+ if(col===centerCol&&depth<shaftDepth){
+  ctx.fillStyle="#09090d";ctx.fillRect(x,y,TILE_SIZE,TILE_SIZE);
+  ctx.fillStyle="#171820";ctx.fillRect(x,y,PIXEL_UNIT,TILE_SIZE);
+  ctx.fillStyle="#30313b";ctx.fillRect(x+PIXEL_UNIT,y,PIXEL_UNIT,TILE_SIZE);
+  ctx.fillStyle="#14151b";ctx.fillRect(x+TILE_SIZE-PIXEL_UNIT,y,PIXEL_UNIT,TILE_SIZE);
+  return;
  }
- const canopyY=baseY-(trunkBlocks+0.4)*TILE_SIZE;
- drawPixelTile("leaves",x-TILE_SIZE,canopyY,1);
- drawPixelTile("leaves",x,canopyY,2);
- drawPixelTile("leaves",x-TILE_SIZE/2,canopyY-TILE_SIZE*.72,3);
- ctx.fillStyle="#f5f9ff";
- ctx.fillRect(Math.round((x-TILE_SIZE/2)/unit)*unit,Math.round((canopyY-TILE_SIZE*.72)/unit)*unit,TILE_SIZE,unit*2);
- ctx.fillStyle="#b9d9f0";
- ctx.fillRect(Math.round((x-TILE_SIZE/2)/unit)*unit,Math.round((canopyY-TILE_SIZE*.72+unit*2)/unit)*unit,TILE_SIZE,unit);
+ const tex=textureForDepth(depth,col),variant=Math.floor(rand(col+9,depth+31)*4);
+ let edges=null;
+ if(isCaveTile(col,worldRow)){
+  const neighbors=caveNeighbors(col,worldRow);
+  edges={top:!neighbors.up,bottom:!neighbors.down,left:!neighbors.left,right:!neighbors.right};
+  ensureCaveMob(col,worldRow);
+ }
+ const tile=getTerrainTile(tex,variant,edges);
+ ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(tile,Math.round(x/PIXEL_UNIT)*PIXEL_UNIT,Math.round(y/PIXEL_UNIT)*PIXEL_UNIT,TILE_SIZE,TILE_SIZE);
 }
-function drawAnimal(x,y,color){drawGridSprite(color,x,y,TILE_SIZE)}
-function drawSurface(surfaceY,originX){
- if(surfaceY>-TILE_SIZE*5&&surfaceY<ch+TILE_SIZE*2){
-  const sy=Math.round(surfaceY/TILE_SIZE)*TILE_SIZE;
-  [-7,-4,4,7].forEach((col,i)=>drawTree(originX+col*TILE_SIZE,sy,i===2?2:1));
-  const drift=Math.sin(Date.now()/1200)*TILE_SIZE*.22;
-  drawGridSprite("pig",Math.round((originX-5*TILE_SIZE+drift)/PIXEL_UNIT)*PIXEL_UNIT,sy-2*PIXEL_UNIT,TILE_SIZE);
-  drawGridSprite("sheep",Math.round((originX+4*TILE_SIZE-drift)/PIXEL_UNIT)*PIXEL_UNIT,sy-2*PIXEL_UNIT,TILE_SIZE);
-  drawGridSprite("cow",Math.round((originX+7*TILE_SIZE+drift)/PIXEL_UNIT)*PIXEL_UNIT,sy-2*PIXEL_UNIT,TILE_SIZE);
+function drawTree(centerX,surfaceY,variant=0){
+ const left=Math.round((centerX-TILE_SIZE/2)/PIXEL_UNIT)*PIXEL_UNIT;
+ const ground=Math.round(surfaceY/PIXEL_UNIT)*PIXEL_UNIT;
+ const height=2+(variant%2);
+ for(let row=1;row<=height;row++)drawPixelTile("oak_log",left,ground-row*TILE_SIZE,row+variant);
+ const canopyTop=ground-(height+2)*TILE_SIZE;
+ for(const row of [0,1])for(const col of [-1,0,1]){
+  const x=left+col*TILE_SIZE,y=canopyTop+row*TILE_SIZE;
+  drawPixelTile("leaves",x,y,variant+row+col+3);
+  ctx.fillStyle="#f5f9ff";ctx.fillRect(x,y,TILE_SIZE,PIXEL_UNIT);
+  ctx.fillStyle="#b9d9f0";ctx.fillRect(x,y+PIXEL_UNIT,TILE_SIZE,PIXEL_UNIT);
+ }
+}
+function drawAnimal(kind,x,y){
+ drawGridSprite(kind,Math.round(x/PIXEL_UNIT)*PIXEL_UNIT,Math.round(y/PIXEL_UNIT)*PIXEL_UNIT,TILE_SIZE);
+}
+function drawSurface(originX,firstCol,lastCol){
+ for(let col=firstCol;col<=lastCol;col++){
+  if(col===0)continue;
+  const region=Math.floor(col/9),treeCol=region*9+4;
+  if(col===treeCol&&rand(region,71)>.23){
+   drawTree(originX+col*TILE_SIZE+TILE_SIZE/2,terrainHeight(col)*TILE_SIZE,Math.abs(region)%2);
+  }
+ }
+ for(const [kind,col] of [["pig",-6],["sheep",4],["cow",7]]){
+  drawAnimal(kind,originX+col*TILE_SIZE,(terrainHeight(col)-1)*TILE_SIZE);
  }
 }
 const layerQueue=[];
