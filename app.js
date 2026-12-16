@@ -248,6 +248,85 @@ const today=()=>new Date().toISOString().slice(0,10);
 function load(){try{return {...{best:0,bestStreak:0,streak:0,lastDay:"",days:0,history:{},knowledge:{},sound:true},...JSON.parse(localStorage.getItem(STORE)||"{}")}}catch{return {best:0,streak:0,lastDay:"",days:0,history:{},knowledge:{},sound:true}}}
 function save(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch{}}
 
+let questionBank=null,questionBankPromise=null;
+function candidateRarityScore(candidate){
+ const id=slugifyAnswer(candidate?.id||candidate?.name||"");
+ const name=String(candidate?.name||"");
+ let score=Math.max(0,id.split("_").length-2)*.62+id.length*.022;
+ const niche=["waxed","exposed","weathered","oxidized","chiseled","cracked","infested","suspicious","budding","calibrated","reinforced","ominous","heavy","trial","ancient","sniffer","vault","resin","cinnabar","sulfur","echo","recovery","creaking","piglin","sculk","pale_moss","copper_bulb","soulshale","brittle","icicle","poplar","shelf_mushroom","red_shrub","leaf_litter"];
+ for(const term of niche)if(id.includes(term))score+=["waxed","oxidized","reinforced","ominous","calibrated","budding"].includes(term)?2.8:1.5;
+ if(/^(stone|dirt|grass_block|cobblestone|oak_planks|oak_log|sand|gravel|glass|crafting_table|furnace|chest|torch|white_wool|coal_ore|iron_ore|diamond_ore|oak_leaves|deepslate|granite|oak_door|oak_stairs|oak_slab|redstone|diamond|emerald|bread|apple)$/.test(id))score-=8;
+ if(/^(oak|spruce|birch|jungle|acacia|dark_oak|mangrove|cherry|pale_oak|bamboo)_/.test(id))score-=.55;
+ if(name.length>28)score+=.35;
+ return score;
+}
+function buildQuestionAnswers(prompt,candidates,sourceVersion){
+ const uniqueByName=new Map();
+ for(const candidate of candidates||[]){
+  const name=String(candidate?.name||"").trim(),id=String(candidate?.id||"").trim();
+  const key=normalize(name);
+  if(!id||!name||!key||uniqueByName.has(key))continue;
+  uniqueByName.set(key,candidate);
+ }
+ const unique=[...uniqueByName.values()];
+ if(unique.length<100)throw new Error("Question "+prompt.id+" has fewer than 100 distinct answer names.");
+ const special=unique.find(candidate=>candidate.id===prompt.special);
+ if(!special)throw new Error("Question "+prompt.id+" is missing its selected special answer.");
+ const ordinary=unique.filter(candidate=>candidate.id!==prompt.special)
+  .sort((left,right)=>candidateRarityScore(left)-candidateRarityScore(right)||left.name.localeCompare(right.name));
+ const ranges={"Uncommon":[8,11],"Rare":[12,15],"Legendary":[16,19],"Mythic":[20,25]};
+ const answers=ordinary.map((candidate,index)=>{
+  const rank=index/Math.max(1,ordinary.length);
+  const tier=rank<.40?"Uncommon":rank<.70?"Rare":rank<.90?"Legendary":"Mythic";
+  const [min,max]=ranges[tier];
+  const aliases=Array.isArray(candidate.aliases)?candidate.aliases.slice(0,12):[];
+  const spaced=String(candidate.id).replace(/_/g," ");
+  if(normalize(spaced)!==normalize(candidate.name))aliases.push(spaced);
+  return {
+   id:candidate.id,name:candidate.name,tier,
+   points:min+(hash(prompt.id+":"+candidate.id)%(max-min+1)),
+   aliases:[...new Set(aliases.map(String))],icon:candidate.icon||"▧",note:"",
+   source:"PrismarineJS Java "+sourceVersion+" with Mojang 26.3/26.4 additions"
+  };
+ });
+ const specialAliases=Array.isArray(special.aliases)?special.aliases.slice(0,12):[];
+ const specialSpaced=String(special.id).replace(/_/g," ");
+ if(normalize(specialSpaced)!==normalize(special.name))specialAliases.push(specialSpaced);
+ answers.push({
+  id:special.id,name:special.name,tier:"One in a Minellion",points:30,
+  aliases:[...new Set(specialAliases.map(String))],icon:"✦",
+  note:"A hand-selected high-specificity answer. Rarity is estimated, not based on live player submissions.",
+  source:"Mojang update notes and versioned Java registry references"
+ });
+ return answers;
+}
+async function loadQuestionBank(){
+ if(questionBank)return questionBank;
+ if(!questionBankPromise){
+  questionBankPromise=(async()=>{
+   const response=await fetch("assets/question-bank.json?v=20261215-100q-264",{cache:"no-store"});
+   if(!response.ok)throw new Error("Question bank returned HTTP "+response.status);
+   const data=await response.json();
+   if(data?.schemaVersion!==1||!Array.isArray(data.prompts)||data.prompts.length!==100||!data.pools)throw new Error("The 100-question bank is incomplete.");
+   const ids=new Set(),texts=new Set();
+   const loaded=data.prompts.map(prompt=>{
+    const id=String(prompt.id||"");
+    const text=String(prompt.text||"").trim();
+    if(!id||!text||ids.has(id)||texts.has(normalize(text)))throw new Error("Duplicate or invalid question: "+id);
+    ids.add(id);texts.add(normalize(text));
+    const pool=data.pools[prompt.pool];
+    if(!Array.isArray(pool)||pool.length<100)throw new Error("Answer pool below 100 for "+id);
+    return {...prompt,answers:buildQuestionAnswers(prompt,pool,data.baseRegistryVersion||data.sourceVersion||"26.1")};
+   });
+   if(loaded.some(prompt=>prompt.answers.length<100))throw new Error("Every question must have at least 100 distinct accepted answers.");
+   prompts.splice(0,prompts.length,...loaded);
+   validatePromptCatalog();
+   questionBank=data;
+   return data;
+  })().catch(error=>{questionBankPromise=null;throw error});
+ }
+ return questionBankPromise;
+}
 function loadWikiCatalog(){
  try{const saved=JSON.parse(localStorage.getItem(WIKI_STORE)||"null");return saved&&typeof saved==="object"&&saved.entries?saved:{syncedAt:null,entries:{}}}
  catch{return {syncedAt:null,entries:{}}}
@@ -272,6 +351,8 @@ function getPlayablePrompts(){
  });
 }
 function structuredCandidatesFor(promptId,catalog=referenceCatalog){
+ const prompt=prompts.find(item=>item.id===promptId);
+ if(questionBank&&prompt&&Array.isArray(questionBank.pools[prompt.pool]))return questionBank.pools[prompt.pool];
  if(!catalog)return [];
  const swordEnchantments=new Set(["sharpness","smite","bane_of_arthropods","knockback","fire_aspect","looting","sweeping_edge","unbreaking","mending","vanishing_curse"]);
  const lists={
@@ -324,6 +405,7 @@ function mergeCandidateList(promptId,candidates,sourceLabel,verifiedSources=[]){
  return added;
 }
 async function loadStructuredCatalog(){
+ try{await loadQuestionBank()}catch(error){console.warn("The new question bank could not be loaded. Using the built-in fallback questions.",error)}
  if(referenceCatalog)return referenceCatalog;
  if(!referenceCatalogPromise){
   referenceCatalogPromise=(async()=>{
@@ -335,9 +417,11 @@ async function loadStructuredCatalog(){
     referenceCatalog=data;
     if(wikiCatalog.structuredVersion!==data.source.version){
      let count=0;
-     for(const prompt of prompts){
-      const candidates=structuredCandidatesFor(prompt.id,data);
-      count+=mergeCandidateList(prompt.id,candidates,"PrismarineJS Minecraft data "+data.source.version);
+     if(!questionBank){
+      for(const prompt of prompts){
+       const candidates=structuredCandidatesFor(prompt.id,data);
+       count+=mergeCandidateList(prompt.id,candidates,"PrismarineJS Minecraft data "+data.source.version);
+      }
      }
      wikiCatalog.structuredVersion=data.source.version;
      wikiCatalog.structuredSyncedAt=new Date().toISOString();
@@ -371,11 +455,10 @@ function slugifyAnswer(value){
  return String(value||"").normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");
 }
 function classifyWikiAnswer(title){
- const stableId=slugifyAnswer(title);
- const seed=hash(stableId)%100;
- const tier=seed<45?"Uncommon":seed<75?"Rare":seed<92?"Legendary":"Mythic";
+ const score=candidateRarityScore({id:slugifyAnswer(title),name:title});
+ const tier=score<1.5?"Uncommon":score<3.5?"Rare":score<6.5?"Legendary":"Mythic";
  const ranges={"Uncommon":[8,11],"Rare":[12,15],"Legendary":[16,19],"Mythic":[20,25]};
- const [min,max]=ranges[tier],points=min+(hash(stableId+"-rarity")%(max-min+1));
+ const [min,max]=ranges[tier],points=min+(hash(slugifyAnswer(title)+"-rarity")%(max-min+1));
  return {tier,points};
 }
 const WIKI_ENDPOINTS=[
@@ -411,10 +494,11 @@ async function fetchWikiCategory(endpoint,category){
  return unique.slice(0,1200);
 }
 const STRUCTURED_REMOTE_FILE={
- light:"blocks",nether:"biomes",food:"foods",wood:"blocks",enchant:"enchantments",
- ocean:"entities",redstone:"blocks",cave:"blocks",blocks_general:"blocks",
- hostile_mobs:"entities",passive_mobs:"entities",biomes_general:"biomes",
- status_effects:"effects",items_general:"items"
+ base_outer_wall:"blocks",
+ natural_generation:"blocks",
+ base_utility:"blocks",
+ redstone_circuit:"blocks",
+ item_registry:"items"
 };
 async function syncWikiDatabase(){
  const button=document.querySelector('[data-action="wiki-sync"]'),status=$("#wiki-status");
@@ -447,7 +531,7 @@ async function syncWikiDatabase(){
     const overlap=[...oneSet].filter(id=>twoSet.has(id));
     const crossChecked=[...oneSet].filter(id=>twoSet.has(id)||localSet.has(id));
     const remoteMatches=localCandidates.filter(x=>remoteSet.has(slugifyAnswer(x.id||x.name))).length;
-    const wikiNames=overlap.map(id=>{
+    const wikiNames=overlap.filter(id=>localSet.has(id)).map(id=>{
      const fromOne=(wikiOne||[]).find(name=>titleKey(name)===id);
      return {id,name:fromOne||id.replace(/_/g," "),aliases:[],verifiedSources:[WIKI_ENDPOINTS[0].name,WIKI_ENDPOINTS[1].name]};
     });
