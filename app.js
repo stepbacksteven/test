@@ -623,17 +623,11 @@ function next(){
 }
 function drawHotbarPreview(targetCtx,base,ore=null){
  if(!targetCtx)return;
- const size=targetCtx.canvas?.width||16;
+ const size=targetCtx.canvas?.width||8;
  targetCtx.imageSmoothingEnabled=false;targetCtx.clearRect(0,0,size,size);
- const atlasMap={dirt:0,snow_grass:1,stone:2,cobble:3};
- if(atlasMap[base]!==undefined&&atlasReady){
-  const index=atlasMap[base];
-  targetCtx.drawImage(blockAtlas,(index%3)*ATLAS_TILE,Math.floor(index/3)*ATLAS_TILE,ATLAS_TILE,ATLAS_TILE,0,0,size,size);
- }else{
-  const source=pixelTexture(base,0);
-  if(source)targetCtx.drawImage(source,0,0,8,8,0,0,size,size);
-  else{targetCtx.fillStyle="#4b5158";targetCtx.fillRect(0,0,size,size)}
- }
+ const source=pixelTexture(base,0);
+ if(source)targetCtx.drawImage(source,0,0,8,8,0,0,size,size);
+ else{targetCtx.fillStyle="#4b5158";targetCtx.fillRect(0,0,size,size)}
  if(ore)drawOreOverlayTo(targetCtx,ore,0);
 }
 function collectMinedBlocks(startDepth,endDepth){
@@ -655,7 +649,7 @@ function renderHotbar(){
  const slots=Array.from({length:9},(_,index)=>{
   const id=visible[index],item=id?minedInventory[id]:null;
   return '<div class="slot '+(index===0?"selected":"")+'">'+
-   (item?'<canvas class="hotbar-sprite" width="16" height="16" data-base="'+escapeAttr(item.base)+'" data-ore="'+escapeAttr(item.ore||"")+'"></canvas><small>'+item.count+'</small>':"")+
+   (item?'<canvas class="hotbar-sprite" width="8" height="8" data-base="'+escapeAttr(item.base)+'" data-ore="'+escapeAttr(item.ore||"")+'"></canvas><small>'+item.count+'</small>':"")+
    '</div>';
  });
  $("#hotbar").innerHTML=slots.join("");
@@ -746,7 +740,7 @@ $("#challenge").addEventListener("click",()=>$("#share").click());$("#remind").a
 $("#return-home").addEventListener("click",returnHome);$("#idea-form").addEventListener("submit",e=>{e.preventDefault();const v=$("#idea").value.trim();if(!v)return;toast("THANKS FOR THE PROMPT IDEA");$("#idea").value=""});
 $("#past").addEventListener("click",()=>toast("PAST DIG ARCHIVE IS NOT CONNECTED"));$("#party").addEventListener("click",()=>toast("MULTIPLAYER IS NOT CONNECTED"));
 const canvas=$("#world"),ctx=canvas.getContext("2d",{alpha:false});
-const TILE_SIZE=48,ATLAS_TILE=16,PIXEL_UNIT=TILE_SIZE/ATLAS_TILE;
+const TILE_SIZE=48,PIXEL_UNIT=TILE_SIZE/8;
 const PLAYER_HEAD=[
  "HHHhhHHH",
  "HhHHHhHh",
@@ -761,11 +755,7 @@ const HEAD_COLORS={
  H:"#382414",h:"#26170c",S:"#d49a74",s:"#b57a56",
  W:"#ffffff",B:"#3b39b8",N:"#7a492b",n:"#4a2c18"
 };
-let cw=0,ch=0,dpr=1,lastFrame=0,snow=[],atlasReady=false;
-const blockAtlas=new Image();
-blockAtlas.src="assets/block-atlas.png";
-blockAtlas.addEventListener("load",()=>{atlasReady=true;TERRAIN_TILE_CACHE.clear();renderHotbar();});
-blockAtlas.addEventListener("error",()=>console.error("Could not load assets/block-atlas.png"));
+let cw=0,ch=0,dpr=1,lastFrame=0,snow=[];
 function resize(){
  dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1));
  cw=window.innerWidth;ch=window.innerHeight;
@@ -959,33 +949,7 @@ function drawSteveHead(targetCtx,x,y,size=TILE_SIZE){
  }
  targetCtx.restore();
 }
-function drawAtlasSprite(targetCtx,index){
- if(!targetCtx)return;targetCtx.imageSmoothingEnabled=false;targetCtx.clearRect(0,0,16,16);
- if(atlasReady)targetCtx.drawImage(blockAtlas,(index%3)*16,Math.floor(index/3)*16,16,16,0,0,16,16);
- else{targetCtx.fillStyle="#73777a";targetCtx.fillRect(0,0,16,16)}
-}
-function drawAtlasTile(index,x,y,tint=null){
- const dx=Math.round(x),dy=Math.round(y);
- if(atlasReady){
-  const sx=(index%3)*ATLAS_TILE,sy=Math.floor(index/3)*ATLAS_TILE;
-  ctx.drawImage(blockAtlas,sx,sy,ATLAS_TILE,ATLAS_TILE,dx,dy,TILE_SIZE,TILE_SIZE);
- }else{
-  ctx.fillStyle=index===0?"#806047":index===8?"#292c33":"#777b7d";
-  ctx.fillRect(dx,dy,TILE_SIZE,TILE_SIZE);
-  ctx.fillStyle="#ffffff18";ctx.fillRect(dx+3,dy+4,8,5);ctx.fillRect(dx+21,dy+17,6,7);
- }
- if(tint){ctx.fillStyle=tint;ctx.fillRect(dx,dy,TILE_SIZE,TILE_SIZE)}
-}
-function drawOreSpecks(x,y,color,seed){
- const u=PIXEL_UNIT,spots=4+Math.floor(rand(seed,11)*4);
- const anchors=[[3,3],[7,4],[10,7],[5,10],[12,11],[2,7],[8,13]];
- for(let i=0;i<spots;i++){
-  const [gx,gy]=anchors[(Math.floor(rand(seed+i,5)*anchors.length)+i)%anchors.length];
-  const sx=x+gx*u,sy=y+gy*u;
-  ctx.fillStyle=color;ctx.fillRect(sx,sy,u*2,u*2);
-  if(i%2===0)ctx.fillRect(sx+u*2,sy+u,u,u);
- }
-}
+
 function terrainHeight(col){
  if(SURFACE_HEIGHT_CACHE.has(col))return SURFACE_HEIGHT_CACHE.get(col);
  const segment=Math.floor(col/3),part=((col%3)+3)%3/3;
@@ -1111,16 +1075,13 @@ function textureForDepth(depth,col){
 }
 function drawBaseToContext(targetCtx,key,variant=0){
  targetCtx.imageSmoothingEnabled=false;
- const atlas={dirt:0,snow_grass:1,stone:2,cobble:3};
- if(atlas[key]!==undefined&&atlasReady){
-  const index=atlas[key],sx=(index%3)*ATLAS_TILE,sy=Math.floor(index/3)*ATLAS_TILE;
-  targetCtx.drawImage(blockAtlas,sx,sy,ATLAS_TILE,ATLAS_TILE,0,0,TILE_SIZE,TILE_SIZE);
-  return;
- }
  const fallback=({snow_grass:"snow_grass",dirt:"dirt",stone:"stone",cobble:"cobble"})[key]||key;
  const source=pixelTexture(fallback,variant);
  if(source)targetCtx.drawImage(source,0,0,8,8,0,0,TILE_SIZE,TILE_SIZE);
- else{targetCtx.fillStyle="#777";targetCtx.fillRect(0,0,TILE_SIZE,TILE_SIZE)}
+ else{
+  targetCtx.fillStyle=key==="deepslate"?"#2b2b30":key==="netherrack"?"#692020":"#777";
+  targetCtx.fillRect(0,0,TILE_SIZE,TILE_SIZE);
+ }
 }
 function makeTerrainTileCanvas(tex,variant,caveEdges){
  const canvas=document.createElement("canvas");canvas.width=TILE_SIZE;canvas.height=TILE_SIZE;
@@ -1232,7 +1193,7 @@ function drawSurface(originX,firstCol,lastCol,dt=16){
   drawAnimal(mob.kind,originX+mob.xCol*TILE_SIZE,(mob.groundRow-1)*TILE_SIZE);
  }
  ctx.fillStyle="#101722d9";ctx.fillRect(originX+TILE_SIZE+6,-29,126,22);
- ctx.strokeStyle="#d9e3f5";ctx.lineWidth=PIXEL_UNIT;ctx.strokeRect(originX+TILE_SIZE+6,-29,126,22);
+ ctx.strokeStyle="#d9e3f5";ctx.lineWidth=2;ctx.strokeRect(originX+TILE_SIZE+6,-29,126,22);
  ctx.fillStyle="#f4f7ff";ctx.font='7px "Press Start 2P", monospace';ctx.textBaseline="middle";
  ctx.fillText("Y 63 SEA LEVEL",originX+TILE_SIZE+12,-18);
 }
@@ -1276,7 +1237,7 @@ function drawDepthMarkers(firstWorldRow,lastWorldRow){
  for(const marker of DEPTH_MARKERS){
   const worldY=marker.depth*TILE_SIZE;
   if(marker.depth<firstWorldRow||marker.depth>lastWorldRow)continue;
-  ctx.strokeStyle="#dce8ff26";ctx.lineWidth=PIXEL_UNIT;
+  ctx.strokeStyle="#dce8ff26";ctx.lineWidth=1;
   ctx.beginPath();ctx.moveTo(-cw,worldY);ctx.lineTo(cw*2,worldY);ctx.stroke();
   const width=Math.min(cw-20,marker.label.length*5.3+16);
   ctx.fillStyle="#111722c9";ctx.fillRect(8,worldY-10,width,20);
