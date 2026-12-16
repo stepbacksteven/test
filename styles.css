@@ -167,3 +167,12 @@ canvas,img,.mc-sprite,.sprite-fallback{image-rendering:pixelated;-ms-interpolati
  .answer-option{grid-template-columns:28px minmax(0,1fr) auto;gap:6px;padding:6px}
  .mc-sprite-frame.answer-grid-sprite{width:26px;height:26px;min-width:26px;max-width:26px;flex-basis:26px}
 }
+
+
+/* One 8x8 source grid for blocks, ore, mob heads and Steve */
+canvas{image-rendering:pixelated}
+.hotbar .slot .hotbar-sprite{
+ display:block;width:32px!important;height:32px!important;
+ aspect-ratio:1/1;object-fit:contain;image-rendering:pixelated;
+ flex:none;
+}
