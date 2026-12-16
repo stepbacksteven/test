@@ -589,6 +589,13 @@ const PIXEL_TEX={
  cobble:{rows:["ssSSssSS","sSSSsSSS","SSssSSss","hSSssSSh","ssSSssSS","SSssSSss","sSSSsSSS","ssSSssSS"],colors:{S:"#737373",s:"#474747",h:"#969696"}}
 };
 const PIXEL_TEX_CACHE=new Map();
+const TERRAIN_TILE_CACHE=new Map();
+const CAVE_TILE_CACHE=new Map();
+const SURFACE_HEIGHT_CACHE=new Map();
+const WORM_PATHS=new Map();
+const MOB_ENTITIES=[];
+const MOB_SPAWNED=new Set();
+let mobMoveAccumulator=0,mobStep=0;
 function pixelTexture(key,variant=0){
  const cacheKey=key+":"+variant;
  if(PIXEL_TEX_CACHE.has(cacheKey))return PIXEL_TEX_CACHE.get(cacheKey);
@@ -631,24 +638,47 @@ const ORE_CLUSTERS=[
  [[4,4],[5,4],[4,5],[5,5],[6,5]],
  [[5,1],[6,1],[6,2],[7,2]]
 ];
-function drawOreOverlay(ore,x,y,variant=0){
+function drawOreOverlayTo(targetCtx,ore,variant=0){
  const mineral=ore.startsWith("deepslate_")?ore.slice(10):ore;
- const p=ORE_PALETTES[mineral];if(!p)return;
- const u=PIXEL_UNIT,groups=ORE_CLUSTERS;
- const choice=variant%groups.length,cluster=groups[choice];
- for(let i=0;i<cluster.length;i++){
-  const [gx,gy]=cluster[i],color=i%4===0?p.edge:i%3===0?p.light:p.main;
-  ctx.fillStyle=color;ctx.fillRect(x+gx*u,y+gy*u,u,u);
+ const palette=ORE_PALETTES[mineral];if(!palette)return;
+ const sets=[
+  [[1,1,"edge"],[2,1,"main"],[3,1,"light"],[1,2,"main"],[2,2,"light"],[3,2,"main"],[4,2,"edge"],[2,3,"main"],[3,3,"light"],[5,4,"edge"],[6,4,"main"],[5,5,"light"]],
+  [[4,1,"edge"],[5,1,"main"],[6,1,"light"],[3,2,"main"],[4,2,"light"],[5,2,"main"],[6,2,"edge"],[4,3,"main"],[5,3,"light"],[1,5,"edge"],[2,5,"main"],[1,6,"light"]],
+  [[1,3,"edge"],[2,3,"main"],[3,3,"light"],[4,3,"main"],[5,3,"edge"],[2,4,"main"],[3,4,"light"],[4,4,"main"],[5,4,"light"],[3,5,"edge"],[4,5,"main"],[5,5,"light"]]
+ ];
+ const cells=sets[variant%sets.length],unit=TILE_SIZE/8;
+ for(const [x,y,tone] of cells){
+  let color=palette[tone]||palette.main;
+  if(mineral==="copper"&&tone==="light"&&(x+y+variant)%3===0)color=palette.patina||color;
+  targetCtx.fillStyle=color;targetCtx.fillRect(x*unit,y*unit,unit,unit);
  }
- const accent=groups[(choice+1)%groups.length].slice(0,2);
- for(const [gx,gy] of accent){ctx.fillStyle=p.light;ctx.fillRect(x+gx*u,y+gy*u,u,u)}
- if(p.patina){
-  const [gx,gy]=groups[(choice+2)%groups.length][0];
-  ctx.fillStyle=p.patina;ctx.fillRect(x+gx*u,y+gy*u,u,u);
-  ctx.fillStyle=p.shine;ctx.fillRect(x+(gx+1)*u,y+gy*u,u,u);
+ if(mineral==="copper"){
+  targetCtx.fillStyle=palette.patina;targetCtx.fillRect((6+variant%2)*unit,5*unit,unit,unit);
+  targetCtx.fillStyle=palette.shine;targetCtx.fillRect((7+variant%1)*unit,5*unit,unit,unit);
  }
 }
-
+function drawOreOverlayTo(targetCtx,ore,variant=0){
+ const mineral=ore.startsWith("deepslate_")?ore.slice(10):ore;
+ const palette=ORE_PALETTES[mineral];if(!palette)return;
+ const sets=[
+  [[1,1,"edge"],[2,1,"main"],[3,1,"light"],[1,2,"main"],[2,2,"light"],[3,2,"main"],[4,2,"edge"],[2,3,"main"],[3,3,"light"],[5,4,"edge"],[6,4,"main"],[5,5,"light"]],
+  [[4,1,"edge"],[5,1,"main"],[6,1,"light"],[3,2,"main"],[4,2,"light"],[5,2,"main"],[6,2,"edge"],[4,3,"main"],[5,3,"light"],[1,5,"edge"],[2,5,"main"],[1,6,"light"]],
+  [[1,3,"edge"],[2,3,"main"],[3,3,"light"],[4,3,"main"],[5,3,"edge"],[2,4,"main"],[3,4,"light"],[4,4,"main"],[5,4,"light"],[3,5,"edge"],[4,5,"main"],[5,5,"light"]]
+ ];
+ const cells=sets[variant%sets.length],unit=TILE_SIZE/8;
+ for(const [x,y,tone] of cells){
+  let color=palette[tone]||palette.main;
+  if(mineral==="copper"&&tone==="light"&&(x+y+variant)%3===0)color=palette.patina||color;
+  targetCtx.fillStyle=color;targetCtx.fillRect(x*unit,y*unit,unit,unit);
+ }
+ if(mineral==="copper"){
+  targetCtx.fillStyle=palette.patina;targetCtx.fillRect((6+variant%2)*unit,5*unit,unit,unit);
+  targetCtx.fillStyle=palette.shine;targetCtx.fillRect((7+variant%1)*unit,5*unit,unit,unit);
+ }
+}
+function drawOreOverlay(ore,x,y,variant=0){
+ drawOreOverlayTo(ctx,ore,variant);
+}
 const GRID_SPRITES={
  pig:{rows:["PPPPPPPP","PPPPPPPP","PEPPPP EP".replace(/ /g,""),"PPSSSSPP","PPSSNNPP","Pppppppp","pPppppPp","pPppppPp"],colors:{P:"#f09c9c",p:"#d47979",E:"#1c1414",N:"#8a4545",S:"#e08787"}},
  sheep:{rows:["WWWWWWWW","WwWWWWwW","TTTTTTTT","tETTTT Et".replace(/ /g,""),"tTtTTtTt","tTTttTTt","wTTTTTtw","wwttttww"],colors:{W:"#f2f2f2",w:"#cfcfcf",T:"#e0b493",t:"#ba8c6c",E:"#1f1c1c"}},
@@ -707,139 +737,169 @@ function drawOreSpecks(x,y,color,seed){
   if(i%2===0)ctx.fillRect(sx+u*2,sy+u,u,u);
  }
 }
+function terrainHeight(col){
+ if(SURFACE_HEIGHT_CACHE.has(col))return SURFACE_HEIGHT_CACHE.get(col);
+ const segment=Math.floor(col/3),part=((col%3)+3)%3/3;
+ const coarse=n=>Math.round(Math.sin(n*.55)*1.35+Math.sin(n*.17)*2.2+(rand(n,43)-.5)*1.25);
+ const offset=coarse(0);
+ const value=Math.round((coarse(segment)+(coarse(segment+1)-coarse(segment))*part)-offset);
+ const height=Math.max(-3,Math.min(3,value));
+ SURFACE_HEIGHT_CACHE.set(col,height);
+ return height;
+}
+function getWormCenter(worm,segment){
+ let path=WORM_PATHS.get(worm);
+ if(!path){path={values:[worm*20+10]};WORM_PATHS.set(worm,path)}
+ while(path.values.length<=segment){
+  const step=path.values.length;
+  const roll=rand(worm*71+17,step*19+83);
+  const delta=roll>.73?1:roll<.25?-1:0;
+  const previous=path.values[path.values.length-1];
+  path.values.push(Math.max(worm*20+7,Math.min(worm*20+13,previous+delta)));
+ }
+ return path.values[segment];
+}
+function isCaveTile(col,depth){
+ if(depth<12||layerAt(depth).name==="Bedrock")return false;
+ const segment=Math.floor(depth/3);
+ for(let worm=Math.floor(col/20)-1;worm<=Math.floor(col/20)+1;worm++){
+  const center=getWormCenter(worm,segment);
+  const width=rand(worm+col,segment+17)>.86?2:1;
+  if(Math.abs(col-center)<=width)return true;
+ }
+ const chamberBand=Math.floor((depth-12)/17);
+ for(let worm=Math.floor(col/20)-1;worm<=Math.floor(col/20)+1;worm++){
+  const centerX=worm*20+10+Math.floor((rand(worm+29,chamberBand+41)-.5)*4);
+  const centerY=18+chamberBand*17+Math.floor((rand(worm+11,chamberBand+91)-.5)*5);
+  const dx=Math.abs(col-centerX),dy=Math.abs(depth-centerY);
+  const radiusX=3+(rand(worm,chamberBand+200)>.5?1:0);
+  const radiusY=3+(rand(worm+5,chamberBand+210)>.5?1:0);
+  const edge=dx/radiusX+dy/radiusY;
+  if(edge<1.18&&rand(col+11,depth+37)>.08)return true;
+ }
+ return false;
+}
+function caveNeighbors(col,depth){
+ return {
+  left:isCaveTile(col-1,depth),
+  right:isCaveTile(col+1,depth),
+  up:isCaveTile(col,depth-1),
+  down:isCaveTile(col,depth+1)
+ };
+}
+function canMobOccupy(col,depth){
+ if(depth<12||layerAt(depth).name==="Bedrock"||!isCaveTile(col,depth))return false;
+ const n=caveNeighbors(col,depth);
+ return Number(n.left)+Number(n.right)+Number(n.up)+Number(n.down)>=2;
+}
+const ORE_ROLLS=[
+ {limit:.012,ore:"coal"},{limit:.026,ore:"copper"},{limit:.040,ore:"iron"},{limit:.047,ore:"gold"}
+];
 function textureForDepth(depth,col){
  const r=rand(col+103,depth*19+71),layer=layerAt(depth);
  if(depth===0)return {base:"snow_grass"};
  if(depth<=5)return {base:"dirt"};
- if(layer.name==="Stone"){
-  if(r>.975)return {base:"stone",ore:"coal"};
-  if(r>.95)return {base:"stone",ore:"copper"};
-  if(r>.925)return {base:"stone",ore:"iron"};
-  if(r>.91)return {base:"stone",ore:"gold"};
-  if(r>.83)return {base:"cobble"};
+ if(layer.name==="Stone"||layer.name==="Cave"){
+  if(r>.982)return {base:"stone",ore:"coal"};
+  if(r>.965)return {base:"stone",ore:"copper"};
+  if(r>.945)return {base:"stone",ore:"iron"};
+  if(r>.934)return {base:"stone",ore:"gold"};
   return {base:"stone"};
- }
- if(layer.name==="Cave"){
-  if(r>.972)return {base:"stone",ore:"coal"};
-  if(r>.95)return {base:"stone",ore:"copper"};
-  if(r>.92)return {base:"stone",ore:"iron"};
-  return {base:r>.76?"cobble":"stone"};
  }
  if(layer.name==="Iron"){
   if(r>.984)return {base:"stone",ore:"gold"};
   if(r>.96)return {base:"stone",ore:"copper"};
-  if(r>.68)return {base:"stone",ore:"iron"};
+  if(r>.72)return {base:"stone",ore:"iron"};
   return {base:"stone"};
  }
  if(["Deepslate","Redstone","Ancient City","Diamond"].includes(layer.name)){
-  if(r>.986)return {base:"deepslate",ore:"deepslate_diamond"};
-  if(r>.972)return {base:"deepslate",ore:"deepslate_emerald"};
-  if(r>.956)return {base:"deepslate",ore:"deepslate_gold"};
-  if(r>.936)return {base:"deepslate",ore:"deepslate_redstone"};
-  if(r>.916)return {base:"deepslate",ore:"deepslate_lapis"};
-  if(r>.896)return {base:"deepslate",ore:"deepslate_iron"};
-  if(r>.872)return {base:"deepslate",ore:"deepslate_copper"};
-  if(r>.85)return {base:"deepslate",ore:"deepslate_coal"};
-  if(layer.name==="Redstone"&&r>.47)return {base:"deepslate",ore:"deepslate_redstone"};
-  if(layer.name==="Diamond"&&r>.7)return {base:"deepslate",ore:"deepslate_diamond"};
-  if(layer.name==="Ancient City"&&r>.66)return {base:"deepslate",sculk:true};
+  if(r>.991)return {base:"deepslate",ore:"deepslate_diamond"};
+  if(r>.982)return {base:"deepslate",ore:"deepslate_emerald"};
+  if(r>.97)return {base:"deepslate",ore:"deepslate_gold"};
+  if(r>.952)return {base:"deepslate",ore:"deepslate_redstone"};
+  if(r>.934)return {base:"deepslate",ore:"deepslate_lapis"};
+  if(r>.914)return {base:"deepslate",ore:"deepslate_iron"};
+  if(r>.89)return {base:"deepslate",ore:"deepslate_copper"};
+  if(r>.866)return {base:"deepslate",ore:"deepslate_coal"};
+  if(layer.name==="Redstone"&&r>.52)return {base:"deepslate",ore:"deepslate_redstone"};
+  if(layer.name==="Diamond"&&r>.68)return {base:"deepslate",ore:"deepslate_diamond"};
+  if(layer.name==="Ancient City"&&r>.68)return {base:"deepslate",sculk:true};
   return {base:"deepslate"};
  }
  if(layer.name==="Bedrock")return {base:"bedrock"};
  if(layer.name==="The Nether"){
-  if(r>.982)return {base:"basalt"};
-  if(r>.94)return {base:"netherrack",ore:"nether_gold"};
-  if(r>.90)return {base:"netherrack",ore:"quartz"};
-  if(r>.86)return {base:"netherrack",ore:"glowstone"};
+  if(r>.987)return {base:"basalt"};
+  if(r>.95)return {base:"netherrack",ore:"nether_gold"};
+  if(r>.925)return {base:"netherrack",ore:"quartz"};
+  if(r>.90)return {base:"netherrack",ore:"glowstone"};
   return {base:"netherrack"};
  }
- if(r>.975)return {base:"basalt"};
- return {base:"nether_brick",ore:r>.94?"quartz":null};
+ if(r>.972)return {base:"basalt"};
+ return {base:"nether_brick",ore:r>.93?"quartz":null};
 }
-function caveNoise(wx,wy){
- const a=rand(Math.floor(wx/13),Math.floor(wy/17));
- const b=rand(Math.floor(wx/5),Math.floor(wy/7));
- return (a*.65+b*.35);
-}
-const CAVE_MASK_CACHE=new Map();
-function isCavePixel(wx,wy){
- if(wy<112||Math.floor(wy/8)===128)return false;
- const wormIndex=Math.floor(wx/176);
- for(let worm=wormIndex-1;worm<=wormIndex+1;worm++){
-  const anchor=worm*176+88;
-  const center=anchor+Math.sin(wy*.014+worm*1.73)*36+Math.sin(wy*.037+worm*2.17)*13;
-  const radius=8+Math.sin(wy*.019+worm*.77)*2.4+(caveNoise(wx,wy)-.5)*2.6;
-  if(Math.abs(wx-center)<radius)return true;
- }
- const chamberBand=Math.floor((wy-112)/320);
- for(let worm=wormIndex-1;worm<=wormIndex+1;worm++){
-  const cx=worm*176+88+Math.sin(worm*2.1+chamberBand)*19;
-  const cy=150+chamberBand*320+Math.sin(worm*1.9+chamberBand*.7)*38;
-  const nx=(wx-cx)/(27+(caveNoise(wx,wy)-.5)*5);
-  const ny=(wy-cy)/36;
-  if(nx*nx+ny*ny<1)return true;
- }
- return false;
-}
-function drawCaveMask(col,depth,x,y){
- const key=col+":"+depth;
- let mask=CAVE_MASK_CACHE.get(key);
- if(!mask){
-  mask=Array.from({length:10},()=>Array(10).fill(false));
-  for(let gy=-1;gy<=8;gy++)for(let gx=-1;gx<=8;gx++){
-   mask[gy+1][gx+1]=isCavePixel(col*8+gx,depth*8+gy);
-  }
-  if(CAVE_MASK_CACHE.size>6000)CAVE_MASK_CACHE.clear();
-  CAVE_MASK_CACHE.set(key,mask);
- }
- let coverage=0,centerOpen=false;
- for(let gy=0;gy<8;gy++)for(let gx=0;gx<8;gx++){
-  if(!mask[gy+1][gx+1])continue;
-  coverage++;if(gx>=3&&gx<=4&&gy>=3&&gy<=4)centerOpen=true;
-  const edge=!mask[gy+1][gx]||!mask[gy+1][gx+2]||!mask[gy][gx+1]||!mask[gy+2][gx+1];
-  ctx.fillStyle=edge?"#18191f":(rand(col*8+gx,depth*8+gy)>.68?"#09090d":"#0d0e13");
-  ctx.fillRect(x+gx*PIXEL_UNIT,y+gy*PIXEL_UNIT,PIXEL_UNIT,PIXEL_UNIT);
- }
- return {coverage:coverage/64,centerOpen};
-}
-function drawCaveMob(x,y,seed){
- const kinds=["zombie","skeleton","creeper","spider","bat"];
- const kind=kinds[Math.floor(rand(seed,19)*kinds.length)];
- drawGridSprite(kind,x,y,TILE_SIZE);
-}
-
-function drawCaveBones(x,y){
- const u=PIXEL_UNIT;ctx.fillStyle="#c3c6bd";
- ctx.fillRect(x+5*u,y+2*u,2*u,2*u);ctx.fillRect(x+4*u,y+5*u,8*u,u);
- ctx.fillRect(x+6*u,y+6*u,2*u,4*u);ctx.fillRect(x+2*u,y+4*u,3*u,u);ctx.fillRect(x+11*u,y+4*u,3*u,u);
- ctx.fillStyle="#222831";ctx.fillRect(x+4*u,y+3*u,u,u);ctx.fillRect(x+9*u,y+3*u,u,u);
-}
-function drawTile(col,depth,x,y,centerCol){
- if(depth<0)return;
- const shaftDepth=phase==="results"?Math.max(blocksDug,80):blocksDug;
- if(col===centerCol&&depth<shaftDepth){
-  ctx.fillStyle="#09090d";ctx.fillRect(x,y,TILE_SIZE,TILE_SIZE);
-  ctx.fillStyle="#171820";ctx.fillRect(x,y,PIXEL_UNIT,TILE_SIZE);
-  ctx.fillStyle="#30313b";ctx.fillRect(x+PIXEL_UNIT,y,PIXEL_UNIT,TILE_SIZE);
-  ctx.fillStyle="#14151b";ctx.fillRect(x+TILE_SIZE-PIXEL_UNIT,y,PIXEL_UNIT,TILE_SIZE);
+function drawBaseToContext(targetCtx,key,variant=0){
+ targetCtx.imageSmoothingEnabled=false;
+ const atlas={dirt:0,snow_grass:1,stone:2,cobble:3};
+ if(atlas[key]!==undefined&&atlasReady){
+  const index=atlas[key],sx=(index%3)*ATLAS_TILE,sy=Math.floor(index/3)*ATLAS_TILE;
+  targetCtx.drawImage(blockAtlas,sx,sy,ATLAS_TILE,ATLAS_TILE,0,0,TILE_SIZE,TILE_SIZE);
   return;
  }
- const tex=textureForDepth(depth,col);
- const variant=Math.floor(rand(col+9,depth+31)*4);
- if(tex.base==="snow_grass"||tex.base==="dirt"||tex.base==="stone"||tex.base==="cobble"){
-  const atlasIndex={dirt:0,snow_grass:1,stone:2,cobble:3}[tex.base];
-  drawAtlasTile(atlasIndex,x,y);
- }else{
-  drawPixelTile(tex.base,x,y,variant);
- }
- if(tex.ore)drawOreOverlay(tex.ore,x,y,variant);
+ const fallback=({snow_grass:"snow_grass",dirt:"dirt",stone:"stone",cobble:"cobble"})[key]||key;
+ const source=pixelTexture(fallback,variant);
+ if(source)targetCtx.drawImage(source,0,0,8,8,0,0,TILE_SIZE,TILE_SIZE);
+ else{targetCtx.fillStyle="#777";targetCtx.fillRect(0,0,TILE_SIZE,TILE_SIZE)}
+}
+function makeTerrainTileCanvas(tex,variant,caveEdges){
+ const canvas=document.createElement("canvas");canvas.width=TILE_SIZE;canvas.height=TILE_SIZE;
+ const target=canvas.getContext("2d");target.imageSmoothingEnabled=false;
+ drawBaseToContext(target,tex.base,variant);
+ if(tex.ore)drawOreOverlayTo(target,tex.ore,variant);
  if(tex.sculk){
-  ctx.fillStyle="#10171d";ctx.fillRect(x+2*PIXEL_UNIT,y+2*PIXEL_UNIT,4*PIXEL_UNIT,4*PIXEL_UNIT);
-  ctx.fillStyle="#327d83";ctx.fillRect(x+3*PIXEL_UNIT,y+3*PIXEL_UNIT,2*PIXEL_UNIT,2*PIXEL_UNIT);
+  target.fillStyle="#10171d";target.fillRect(2*PIXEL_UNIT,2*PIXEL_UNIT,4*PIXEL_UNIT,4*PIXEL_UNIT);
+  target.fillStyle="#327d83";target.fillRect(3*PIXEL_UNIT,3*PIXEL_UNIT,2*PIXEL_UNIT,2*PIXEL_UNIT);
  }
- const cave=drawCaveMask(col,depth,x,y);
- if(cave.coverage>.62&&cave.centerOpen&&col!==centerCol&&rand(col+57,depth+91)>.984){
-  drawCaveMob(x,y,depth*41+col*13);
+ if(caveEdges){
+  target.fillStyle="#09090d";target.fillRect(0,0,TILE_SIZE,TILE_SIZE);
+  target.fillStyle="#17191f";
+  if(caveEdges.top)for(let i=0;i<8;i++)if(rand(i,variant+3)>.2)target.fillRect(i*PIXEL_UNIT,0,PIXEL_UNIT,PIXEL_UNIT*(1+(i%3===0?1:0)));
+  if(caveEdges.bottom)for(let i=0;i<8;i++)if(rand(i+17,variant+3)>.2)target.fillRect(i*PIXEL_UNIT,TILE_SIZE-PIXEL_UNIT*(1+(i%3===1?1:0)),PIXEL_UNIT,PIXEL_UNIT*(1+(i%3===1?1:0)));
+  if(caveEdges.left)for(let i=0;i<8;i++)if(rand(i+31,variant+3)>.2)target.fillRect(0,i*PIXEL_UNIT,PIXEL_UNIT*(1+(i%3===2?1:0)),PIXEL_UNIT);
+  if(caveEdges.right)for(let i=0;i<8;i++)if(rand(i+47,variant+3)>.2)target.fillRect(TILE_SIZE-PIXEL_UNIT*(1+(i%3===0?1:0)),i*PIXEL_UNIT,PIXEL_UNIT*(1+(i%3===0?1:0)),PIXEL_UNIT);
+ }
+ return canvas;
+}
+function getTerrainTile(tex,variant,caveEdges){
+ const edgeKey=caveEdges?Object.entries(caveEdges).filter(([,v])=>v).map(([k])=>k).join("")||"open":"solid";
+ const key=[tex.base,tex.ore||"",variant,tex.sculk?"sculk":"",edgeKey].join("|");
+ if(TERRAIN_TILE_CACHE.has(key))return TERRAIN_TILE_CACHE.get(key);
+ const tile=makeTerrainTileCanvas(tex,variant,caveEdges);
+ TERRAIN_TILE_CACHE.set(key,tile);
+ if(TERRAIN_TILE_CACHE.size>1800)TERRAIN_TILE_CACHE.delete(TERRAIN_TILE_CACHE.keys().next().value);
+ return tile;
+}
+function ensureCaveMob(col,depth){
+ const id=col+":"+depth;
+ if(MOB_SPAWNED.has(id)||!canMobOccupy(col,depth)||rand(col+501,depth+911)<.9975)return;
+ if(MOB_ENTITIES.some(m=>m.col===col&&m.depth===depth))return;
+ MOB_SPAWNED.add(id);
+ const kinds=["zombie","skeleton","spider","bat","creeper"];
+ const kind=kinds[Math.floor(rand(col+17,depth+31)*kinds.length)];
+ MOB_ENTITIES.push({col,depth,kind,step:0});
+}
+function updateMobs(dt){
+ mobMoveAccumulator+=dt;
+ if(mobMoveAccumulator<720)return;
+ mobMoveAccumulator=0;mobStep++;
+ const occupied=new Set(MOB_ENTITIES.map(m=>m.col+":"+m.depth));
+ for(const mob of MOB_ENTITIES){
+  if(rand(mob.col+mob.step,mob.depth+mobStep)<.4)continue;
+  const directions=shuffle([[1,0],[-1,0],[0,1],[0,-1]],rng(hash(mob.col+":"+mob.depth+":"+mobStep)));
+  for(const [dx,dy] of directions){
+   const col=mob.col+dx,depth=mob.depth+dy,key=col+":"+depth;
+   if(occupied.has(key)||!canMobOccupy(col,depth))continue;
+   occupied.delete(mob.col+":"+mob.depth);mob.col=col;mob.depth=depth;mob.step++;occupied.add(key);break;
+  }
  }
 }
 function drawTree(x,surfaceY,scale=1){
