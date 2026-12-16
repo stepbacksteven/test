@@ -37,8 +37,8 @@ Open the in-game menu and choose `Refresh / Sync from Wiki`.
 - Wiki page titles are candidates, not proof of live player acceptance. Review the flavor note/source metadata in the local database before treating an imported title as definitive.
 
 ## Pixel rendering and terrain
-- The world uses 48px tiles. The supplied 3x3 block sheet is stored in `assets/block-atlas.png` and sliced as nine 16x16 source textures, scaled by an integer factor of three.
-- Custom 8x8 textures are generated for dark deepslate, bedrock, netherrack, nether brick, basalt, oak bark, oak planks, and leaves.
+- The world uses 48px tiles with one 8x8 source grid for terrain, ore overlays, Steve, and all six mob heads. Each logical world pixel is exactly 6x6 display pixels. The old 16x16 atlas draw path is removed to prevent mixed pixel scales.
+- Every terrain material uses an 8x8 texture, including snow/grass, dirt, stone, deepslate, bedrock, netherrack, nether brick, basalt, oak bark, oak planks, and leaves. The hotbar previews use 8x8 canvases too.
 - Stone ores use complete mid-gray stone bases. Deepslate ores use a complete dark deepslate base with grouped mineral clusters for coal, copper, iron, gold, lapis, redstone, diamond, and emerald. Netherrack uses a full crimson/maroon base, with quartz, nether gold, and glowstone accents.
 - Canvas image smoothing is disabled. Terrain, Steve's head, mob sprites, camera motion, particles, and surface scenery snap to the pixel grid.
 - Steve's 8x8 head is drawn from the supplied colour grid and rendered exactly one tile wide.
