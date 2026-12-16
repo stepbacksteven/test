@@ -891,9 +891,6 @@ function drawOreOverlayTo(targetCtx,ore,variant=0){
   }
  }
 }
-function drawOreOverlay(ore,x,y,variant=0){
- drawOreOverlayTo(ctx,ore,variant);
-}
 function makeGrid8(rows,colors){
  if(!Array.isArray(rows)||rows.length!==8||rows.some(row=>typeof row!=="string"||row.length!==8)){
   throw new Error("Every mob head must be an exact 8x8 grid");
@@ -1020,9 +1017,6 @@ function canMobOccupy(col,worldRow){
  const n=caveNeighbors(col,worldRow);
  return n.left||n.right;
 }
-const ORE_ROLLS=[
- {limit:.012,ore:"coal"},{limit:.026,ore:"copper"},{limit:.040,ore:"iron"},{limit:.047,ore:"gold"}
-];
 function deepslateBlendChance(depth){
  if(depth<=58)return 0;
  if(depth>=68)return 1;
