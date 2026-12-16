@@ -970,6 +970,10 @@ function drawSurface(originX,firstCol,lastCol){
  for(const [kind,col] of [["pig",-6],["sheep",4],["cow",7]]){
   drawAnimal(kind,originX+col*TILE_SIZE,(terrainHeight(col)-1)*TILE_SIZE);
  }
+ ctx.fillStyle="#101722d9";ctx.fillRect(originX+TILE_SIZE+6,-29,126,22);
+ ctx.strokeStyle="#d9e3f5";ctx.lineWidth=PIXEL_UNIT;ctx.strokeRect(originX+TILE_SIZE+6,-29,126,22);
+ ctx.fillStyle="#f4f7ff";ctx.font='7px "Press Start 2P", monospace';ctx.textBaseline="middle";
+ ctx.fillText("Y 63 SEA LEVEL",originX+TILE_SIZE+12,-18);
 }
 const layerQueue=[];
 let layerToastActive=false;
