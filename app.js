@@ -763,13 +763,13 @@ function terrainHeight(col){
 }
 function getWormCenter(worm,segment){
  let path=WORM_PATHS.get(worm);
- if(!path){path={values:[worm*20+10]};WORM_PATHS.set(worm,path)}
+ if(!path){path={values:[worm*10+5]};WORM_PATHS.set(worm,path)}
  while(path.values.length<=segment){
   const step=path.values.length;
   const roll=rand(worm*71+17,step*19+83);
   const delta=roll>.73?1:roll<.25?-1:0;
   const previous=path.values[path.values.length-1];
-  path.values.push(Math.max(worm*20+7,Math.min(worm*20+13,previous+delta)));
+  path.values.push(Math.max(worm*10+3,Math.min(worm*10+7,previous+delta)));
  }
  return path.values[segment];
 }
@@ -1060,7 +1060,7 @@ function drawWorld(timestamp,dt=16){
   }
  }
  drawSurface(originX,firstCol,lastCol);
- updateMobs(16);
+ updateMobs(dt);
  const drawDepth=phase==="results"?80:cameraSource/TILE_SIZE;
  drawShaftLighting(originX,drawDepth,firstWorldRow,lastWorldRow);
  drawDepthMarkers(firstWorldRow,lastWorldRow);
