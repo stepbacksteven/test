@@ -42,9 +42,12 @@ Open the in-game menu and choose `Refresh / Sync from Wiki`.
 - Stone ores use complete mid-gray stone bases. Deepslate ores use a complete dark deepslate base with grouped mineral clusters for coal, copper, iron, gold, lapis, redstone, diamond, and emerald. Netherrack uses a full crimson/maroon base, with quartz, nether gold, and glowstone accents.
 - Canvas image smoothing is disabled. Terrain, Steve's head, mob sprites, camera motion, particles, and surface scenery snap to the pixel grid.
 - Steve's 8x8 head is drawn from the supplied colour grid and rendered exactly one tile wide.
-- Pig, sheep, cow, zombie, skeleton, bat, and spider are drawn as full 16x16 pixel sprites scaled to one 48px tile.
-- Surface animals walk across stepped ground and are drawn in front of trees. Zombies, skeletons, and spiders use cave-floor collision and gravity. Bats are the only cave mobs allowed to fly.
+- Steve and the six in-game mob heads (pig, cow, sheep, zombie, skeleton, spider) each use exact 8x8 pixel maps rendered at the same 48px tile scale. Every logical pixel is exactly TILE_SIZE / 8, with canvas smoothing disabled. No bat sprite, spawn, or movement code remains.
+- Surface animals move smoothly left and right using frame delta time. They stay on their starting ground row and turn around at trees and ledges. Surface mobs render after trees.
+- Zombies, skeletons, and spiders spawn only in cave air cells with a solid floor. They move smoothly left and right along that same floor row and turn around at cave walls. They do not float, climb, fall, or change depth.
 - The cave field uses deterministic horizontal tile-grid tunnels and chambers. Cave interior tiles retain a darkened rock texture instead of a flat black background. Bedrock remains solid.
+- Stone gradually mixes into deepslate from depths 59 through 67 using a smooth depth curve and per-tile variation. Deepslate becomes fully solid at depth 68, while the Deepslate layer marker still begins at depth 64.
+- Ore generation uses lower overall rates and depth-based distributions. Coal, copper, and iron concentrate in upper/mid stone. Gold increases in lower stone/deepslate. Lapis, redstone, and diamond become more common at greater depths, while emerald remains very rare. Every ore overlay uses compact connected 2-3 pixel clusters on its complete stone/deepslate base texture.
 - Terrain, cave-edge, and ore combinations are baked to offscreen 48x48 canvases and cached. Surface heights and cave-cell tests are cached as well.
 - The compact nine-slot hotbar uses square slots, with item icons and counts only for blocks mined during the current dig.
 
