@@ -346,7 +346,7 @@ async function loadStructuredCatalog(){
     return referenceCatalog;
    }catch(error){
     console.warn("Bundled Minecraft reference catalog unavailable",error);
-    referenceCatalog=null;return null;
+    referenceCatalog=null;referenceCatalogPromise=null;return null;
    }
   })();
  }
