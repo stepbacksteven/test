@@ -255,8 +255,13 @@ function saveWikiCatalog(){
  catch(error){console.warn("Wiki cache could not be saved",error)}
 }
 function getPlayablePrompts(){
+ const ranges={"Uncommon":[8,11],"Rare":[12,15],"Legendary":[16,19],"Mythic":[20,25]};
  return prompts.map(prompt=>{
-  const imported=wikiCatalog.entries?.[prompt.id]||[];
+  const saved=wikiCatalog.entries?.[prompt.id];
+  const imported=Array.isArray(saved)?saved.filter(a=>{
+   const range=ranges[a?.tier];
+   return a&&typeof a.id==="string"&&typeof a.name==="string"&&range&&Number.isInteger(a.points)&&a.points>=range[0]&&a.points<=range[1];
+  }):[];
   const seen=new Set(prompt.answers.map(a=>a.id));
   return {...prompt,answers:prompt.answers.concat(imported.filter(a=>!seen.has(a.id)))};
  });
