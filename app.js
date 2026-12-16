@@ -936,39 +936,46 @@ function textureForDepth(depth,col){
  const r=rand(col+103,depth*19+71),layer=layerAt(depth);
  if(depth===0)return {base:"snow_grass"};
  if(depth<=5)return {base:"dirt"};
- if(layer.name==="Stone"||layer.name==="Cave"){
-  if(r>.982)return {base:"stone",ore:"coal"};
-  if(r>.965)return {base:"stone",ore:"copper"};
-  if(r>.945)return {base:"stone",ore:"iron"};
-  if(r>.934)return {base:"stone",ore:"gold"};
+ if(layer.name==="Stone"){
+  if(r>.981)return {base:"stone",ore:"gold"};
+  if(r>.962)return {base:"stone",ore:"iron"};
+  if(r>.938)return {base:"stone",ore:"copper"};
+  if(r>.895)return {base:"stone",ore:"coal"};
+  return {base:"stone"};
+ }
+ if(layer.name==="Cave"){
+  if(r>.982)return {base:"stone",ore:"gold"};
+  if(r>.955)return {base:"stone",ore:"iron"};
+  if(r>.93)return {base:"stone",ore:"copper"};
+  if(r>.875)return {base:"stone",ore:"coal"};
   return {base:"stone"};
  }
  if(layer.name==="Iron"){
-  if(r>.984)return {base:"stone",ore:"gold"};
-  if(r>.96)return {base:"stone",ore:"copper"};
+  if(r>.976)return {base:"stone",ore:"gold"};
+  if(r>.94)return {base:"stone",ore:"copper"};
   if(r>.72)return {base:"stone",ore:"iron"};
   return {base:"stone"};
  }
  if(["Deepslate","Redstone","Ancient City","Diamond"].includes(layer.name)){
-  if(r>.991)return {base:"deepslate",ore:"deepslate_diamond"};
-  if(r>.982)return {base:"deepslate",ore:"deepslate_emerald"};
-  if(r>.97)return {base:"deepslate",ore:"deepslate_gold"};
-  if(r>.952)return {base:"deepslate",ore:"deepslate_redstone"};
-  if(r>.934)return {base:"deepslate",ore:"deepslate_lapis"};
-  if(r>.914)return {base:"deepslate",ore:"deepslate_iron"};
-  if(r>.89)return {base:"deepslate",ore:"deepslate_copper"};
-  if(r>.866)return {base:"deepslate",ore:"deepslate_coal"};
-  if(layer.name==="Redstone"&&r>.52)return {base:"deepslate",ore:"deepslate_redstone"};
-  if(layer.name==="Diamond"&&r>.68)return {base:"deepslate",ore:"deepslate_diamond"};
-  if(layer.name==="Ancient City"&&r>.68)return {base:"deepslate",sculk:true};
+  if(r>.985)return {base:"deepslate",ore:"deepslate_diamond"};
+  if(r>.97)return {base:"deepslate",ore:"deepslate_emerald"};
+  if(r>.945)return {base:"deepslate",ore:"deepslate_gold"};
+  if(r>.92)return {base:"deepslate",ore:"deepslate_redstone"};
+  if(r>.895)return {base:"deepslate",ore:"deepslate_lapis"};
+  if(r>.87)return {base:"deepslate",ore:"deepslate_iron"};
+  if(r>.84)return {base:"deepslate",ore:"deepslate_copper"};
+  if(r>.80)return {base:"deepslate",ore:"deepslate_coal"};
+  if(layer.name==="Redstone"&&r>.50)return {base:"deepslate",ore:"deepslate_redstone"};
+  if(layer.name==="Diamond"&&r>.66)return {base:"deepslate",ore:"deepslate_diamond"};
+  if(layer.name==="Ancient City"&&r>.64)return {base:"deepslate",sculk:true};
   return {base:"deepslate"};
  }
  if(layer.name==="Bedrock")return {base:"bedrock"};
  if(layer.name==="The Nether"){
-  if(r>.987)return {base:"basalt"};
-  if(r>.95)return {base:"netherrack",ore:"nether_gold"};
-  if(r>.925)return {base:"netherrack",ore:"quartz"};
-  if(r>.90)return {base:"netherrack",ore:"glowstone"};
+  if(r>.984)return {base:"basalt"};
+  if(r>.94)return {base:"netherrack",ore:"nether_gold"};
+  if(r>.91)return {base:"netherrack",ore:"quartz"};
+  if(r>.875)return {base:"netherrack",ore:"glowstone"};
   return {base:"netherrack"};
  }
  if(r>.972)return {base:"basalt"};
@@ -997,7 +1004,7 @@ function makeTerrainTileCanvas(tex,variant,caveEdges){
   target.fillStyle="#327d83";target.fillRect(3*PIXEL_UNIT,3*PIXEL_UNIT,2*PIXEL_UNIT,2*PIXEL_UNIT);
  }
  if(caveEdges){
-  target.fillStyle="#09090d";target.fillRect(0,0,TILE_SIZE,TILE_SIZE);
+  target.fillStyle="rgba(5,7,12,.78)";target.fillRect(0,0,TILE_SIZE,TILE_SIZE);
   target.fillStyle="#17191f";
   if(caveEdges.top)for(let i=0;i<8;i++)if(rand(i,variant+3)>.2)target.fillRect(i*PIXEL_UNIT,0,PIXEL_UNIT,PIXEL_UNIT*(1+(i%3===0?1:0)));
   if(caveEdges.bottom)for(let i=0;i<8;i++)if(rand(i+17,variant+3)>.2)target.fillRect(i*PIXEL_UNIT,TILE_SIZE-PIXEL_UNIT*(1+(i%3===1?1:0)),PIXEL_UNIT,PIXEL_UNIT*(1+(i%3===1?1:0)));
