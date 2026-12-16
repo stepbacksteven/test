@@ -51,7 +51,7 @@
   "verification": {
     "targetVersion": "Minecraft Java Edition 26.4, released December 8, 2026.",
     "crossReferenceMethod": "The five named community references were used as independent category/mechanics checks where their Java pages were available. MyGamesWiki and Wikily currently label their versioned catalogues Java 26.3, and DigMinecraft pages may lag at 1.21.x. Official Mojang release notes therefore take priority for newer 26.3 and 26.4 features. The 1.21.9 Copper Age notes verify Copper Golems, Copper Chests, and Copper Golem Statues.",
-    "rarityCheck": "The answer order and point scores were manually assigned per prompt using expected recognition and specificity. A deepslate or ancient block is not automatically rare to answer. A niche variant can still be a common answer if it is the obvious fit for the question. No live player sample is available, so pick-rate percentages remain estimates.",
+    "rarityCheck": "The answer order and point scores were manually assigned per prompt using expected recognition and specificity. A deepslate or ancient block is not automatically rare to answer. A niche variant can still be a common answer if it is the obvious fit for the question. No live player sample is available, so pick-rate percentages remain estimates. The 26.4 Ice Ball is treated as a low-recall brewing answer because it is newly added, not because of its in-game acquisition odds.",
     "limitations": "No wiki provides Minellion player response frequencies. Pools are carefully curated rather than exhaustive. Some prompts have only two to five valid answers because the underlying mechanic genuinely has a small list. Answers outside the curated pools are not accepted until added."
   },
   "poolMeta": {
@@ -60,7 +60,7 @@
     "uniquePromptTexts": 100,
     "minimumCandidates": 2,
     "maximumCandidates": 23,
-    "candidateTotal": 817,
+    "candidateTotal": 818,
     "handPickedSpecials": 100,
     "manualPromptSpecificScores": true
   },
@@ -1368,11 +1368,20 @@
       {
         "id": "turtle_shell",
         "name": "Turtle Shell",
+        "tier": "Mythic",
+        "points": 22,
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "A less obvious potion ingredient than sugar, golden carrots, or rabbit's feet."
+      },
+      {
+        "id": "ice_ball",
+        "name": "Ice Ball",
         "tier": "One in a Minellion",
         "points": 30,
         "aliases": [],
         "icon": "▧",
-        "rarityReason": "Hand-picked deep cut for this exact prompt, selected for expected player recall rather than Survival acquisition odds."
+        "rarityReason": "A brand-new 26.4 ingredient for brewing the Freezing effect, likely to be missed by players who remember the older potion recipes."
       }
     ],
     "mob_unique_drop": [
@@ -1866,11 +1875,11 @@
       {
         "id": "piglin_brute",
         "name": "Piglin Brute",
-        "tier": "Legendary",
-        "points": 16,
+        "tier": "One in a Minellion",
+        "points": 30,
         "aliases": [],
         "icon": "▧",
-        "rarityReason": "Specific answer that requires more detailed Minecraft recall."
+        "rarityReason": "A less immediate equipment-carrying mob than the familiar zombie and skeleton variants, selected as this prompt's category-specific deep cut."
       },
       {
         "id": "pillager",
@@ -7851,7 +7860,7 @@
       "id": "potion_effect_ingredient",
       "category": "POTIONS",
       "text": "Name an ingredient used to brew an effect potion from an Awkward Potion.",
-      "special": "turtle_shell",
+      "special": "ice_ball",
       "pool": "potion_effect_ingredient",
       "sourceGroups": [
         "minecraft-wiki",
@@ -8001,7 +8010,7 @@
       "id": "level_one_enchantment",
       "category": "ENCHANTMENTS",
       "text": "Name an enchantment whose maximum level is I.",
-      "special": "curse_of_vanishing",
+      "special": "curse_of_binding",
       "pool": "level_one_enchantment",
       "sourceGroups": [
         "minecraft-wiki",
