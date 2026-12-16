@@ -49,3 +49,15 @@ Curated rarity values and pick-rate percentages are estimates. The histogram is 
 Potato Party, friends, sign-in, cloud sync, shared leaderboards, reminders, and past-dig archives are not connected to an online backend. The prompt suggestion form currently provides local confirmation only.
 
 This is an independent fan-made project. It is not an official Minecraft product and is not approved by or associated with Mojang or Microsoft.
+
+
+## Latest renderer and responsiveness fixes
+- Surface elevation now varies per column using deterministic stepped height data. Snow/grass caps, dirt layers, tree trunks, leaf canopies, surface animals, torches, cave mobs, depth markers, and Steve all render under the same world camera transform.
+- Trees and leaf canopies are built from whole 48px tiles. No fractional tree scaling is used.
+- Generic stone and cave layers no longer randomly substitute cobblestone. Stone and ore tiles retain their full atlas-backed stone texture.
+- Cave carving now uses connected, seeded tile-grid worm paths and chamber pockets with stepped walls. Cave openings are intentional dark tiles with rock-edge rims, not transparent holes or background gaps.
+- Deepslate and Nether ores are rendered over full 8x8 dark deepslate or crimson netherrack textures. Nether Fortress uses nether brick with basalt accents.
+- Cave mobs spawn only on walkable cave cells with open neighboring cells. Their grid movement checks destination occupancy and cave collision before moving.
+- Terrain, cave-edge, and ore combinations are baked to offscreen 48x48 canvases and cached. Surface heights and cave-cell tests are cached as well.
+- Countdown and 20-second answer timer are driven by elapsed `performance.now()` time in the animation loop. The submit handler also checks the exact deadline, so a late click cannot beat a delayed animation frame.
+- The world camera, terrain, trees, surface mobs, torches, cave mobs, depth markers, and Steve share the same translated world coordinate system. Steve follows the animated camera depth while the shaft is carved to the accepted target depth.
