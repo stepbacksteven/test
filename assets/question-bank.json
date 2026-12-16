@@ -118,7 +118,7 @@
         "enchantments": 43
       }
     },
-    "note": "Wiki category counts differ because sources vary in version, subcategory expansion, redirects, variant pages, and page types. Those counts are independent cross-checks, not totals to add. Structured candidates come from PrismarineJS 26.1 and are supplemented with only the features named in Mojang's official Java 26.3 and 26.4 release notes. Cross-reference is at the category/taxonomy level; it is not a claim that every individual candidate appears as a page in every wiki."
+    "note": "Wiki category counts differ because sources vary in version, subcategory expansion, redirects, variant pages, and page types. Those counts are independent cross-checks, not totals to add. Structured candidates come from PrismarineJS 26.1 and are supplemented with only the features named in Mojang's official Java 26.3 and 26.4 release notes. Cross-reference is at the category/taxonomy level; it is not a claim that every individual candidate appears as a page in every wiki. Candidate pools are deduplicated by normalized display name, so one typed answer maps to one candidate in each question."
   },
   "poolMeta": {
     "building_blocks": {
@@ -3580,13 +3580,6 @@
         "source": "Mojang Java 26.3"
       },
       {
-        "id": "dragon_wall_head",
-        "name": "Dragon Head",
-        "aliases": [
-          "dragon wall head"
-        ]
-      },
-      {
         "id": "dried_kelp_block",
         "name": "Dried Kelp Block",
         "aliases": [
@@ -3667,13 +3660,6 @@
         "source": "Mojang Java 26.3"
       },
       {
-        "id": "player_wall_head",
-        "name": "Player Head",
-        "aliases": [
-          "player wall head"
-        ]
-      },
-      {
         "id": "purple_wool_slab",
         "name": "Purple Wool Slab",
         "aliases": [],
@@ -3712,13 +3698,6 @@
         "name": "Yellow Wool Slab",
         "aliases": [],
         "source": "Mojang Java 26.3"
-      },
-      {
-        "id": "zombie_wall_head",
-        "name": "Zombie Head",
-        "aliases": [
-          "zombie wall head"
-        ]
       },
       {
         "id": "black_shulker_box",
@@ -3779,13 +3758,6 @@
         "name": "Cake with White Candle",
         "aliases": [
           "white candle cake"
-        ]
-      },
-      {
-        "id": "creeper_wall_head",
-        "name": "Creeper Head",
-        "aliases": [
-          "creeper wall head"
         ]
       },
       {
@@ -4354,13 +4326,6 @@
         "name": "Red Concrete Stairs",
         "aliases": [],
         "source": "Mojang Java 26.3"
-      },
-      {
-        "id": "skeleton_wall_skull",
-        "name": "Skeleton Skull",
-        "aliases": [
-          "skeleton wall skull"
-        ]
       },
       {
         "id": "stripped_acacia_log",
@@ -5746,13 +5711,6 @@
         ]
       },
       {
-        "id": "wither_skeleton_wall_skull",
-        "name": "Wither Skeleton Skull",
-        "aliases": [
-          "wither skeleton wall skull"
-        ]
-      },
-      {
         "id": "chiseled_copper",
         "name": "Chiseled Copper",
         "aliases": [
@@ -5889,13 +5847,6 @@
         "name": "Pale Moss Carpet",
         "aliases": [
           "pale moss carpet"
-        ]
-      },
-      {
-        "id": "piglin_wall_head",
-        "name": "Piglin Head",
-        "aliases": [
-          "piglin wall head"
         ]
       },
       {
@@ -10832,13 +10783,6 @@
         "source": "Mojang Java 26.3"
       },
       {
-        "id": "dragon_wall_head",
-        "name": "Dragon Head",
-        "aliases": [
-          "dragon wall head"
-        ]
-      },
-      {
         "id": "gray_shulker_box",
         "name": "Gray Shulker Box",
         "aliases": [
@@ -10891,13 +10835,6 @@
         "source": "Mojang Java 26.3"
       },
       {
-        "id": "player_wall_head",
-        "name": "Player Head",
-        "aliases": [
-          "player wall head"
-        ]
-      },
-      {
         "id": "purple_wool_slab",
         "name": "Purple Wool Slab",
         "aliases": [],
@@ -10929,13 +10866,6 @@
         "name": "Yellow Wool Slab",
         "aliases": [],
         "source": "Mojang Java 26.3"
-      },
-      {
-        "id": "zombie_wall_head",
-        "name": "Zombie Head",
-        "aliases": [
-          "zombie wall head"
-        ]
       },
       {
         "id": "black_shulker_box",
@@ -10989,13 +10919,6 @@
         "name": "Cake with White Candle",
         "aliases": [
           "white candle cake"
-        ]
-      },
-      {
-        "id": "creeper_wall_head",
-        "name": "Creeper Head",
-        "aliases": [
-          "creeper wall head"
         ]
       },
       {
@@ -11480,13 +11403,6 @@
         "name": "Red Concrete Stairs",
         "aliases": [],
         "source": "Mojang Java 26.3"
-      },
-      {
-        "id": "skeleton_wall_skull",
-        "name": "Skeleton Skull",
-        "aliases": [
-          "skeleton wall skull"
-        ]
       },
       {
         "id": "stripped_acacia_log",
@@ -12682,13 +12598,6 @@
         ]
       },
       {
-        "id": "wither_skeleton_wall_skull",
-        "name": "Wither Skeleton Skull",
-        "aliases": [
-          "wither skeleton wall skull"
-        ]
-      },
-      {
         "id": "chiseled_copper",
         "name": "Chiseled Copper",
         "aliases": [
@@ -12790,13 +12699,6 @@
         "name": "Pale Moss Carpet",
         "aliases": [
           "pale moss carpet"
-        ]
-      },
-      {
-        "id": "piglin_wall_head",
-        "name": "Piglin Head",
-        "aliases": [
-          "piglin wall head"
         ]
       },
       {
@@ -20361,10 +20263,6 @@
         "name": "Crimson Fence Gate"
       },
       {
-        "id": "redstone_wall_torch",
-        "name": "Redstone Torch"
-      },
-      {
         "id": "stone_pressure_plate",
         "name": "Stone Pressure Plate"
       },
@@ -26242,20 +26140,6 @@
         ]
       },
       {
-        "id": "music_disc_13",
-        "name": "Music Disc",
-        "aliases": [
-          "music disc 13"
-        ]
-      },
-      {
-        "id": "music_disc_11",
-        "name": "Music Disc",
-        "aliases": [
-          "music disc 11"
-        ]
-      },
-      {
         "id": "pig_spawn_egg",
         "name": "Pig Spawn Egg",
         "aliases": [
@@ -26372,20 +26256,6 @@
         "name": "Mule Spawn Egg",
         "aliases": [
           "mule spawn egg"
-        ]
-      },
-      {
-        "id": "music_disc_cat",
-        "name": "Music Disc",
-        "aliases": [
-          "music disc cat"
-        ]
-      },
-      {
-        "id": "music_disc_far",
-        "name": "Music Disc",
-        "aliases": [
-          "music disc far"
         ]
       },
       {
@@ -26519,34 +26389,6 @@
         "name": "Llama Spawn Egg",
         "aliases": [
           "llama spawn egg"
-        ]
-      },
-      {
-        "id": "music_disc_mall",
-        "name": "Music Disc",
-        "aliases": [
-          "music disc mall"
-        ]
-      },
-      {
-        "id": "music_disc_stal",
-        "name": "Music Disc",
-        "aliases": [
-          "music disc stal"
-        ]
-      },
-      {
-        "id": "music_disc_ward",
-        "name": "Music Disc",
-        "aliases": [
-          "music disc ward"
-        ]
-      },
-      {
-        "id": "music_disc_wait",
-        "name": "Music Disc",
-        "aliases": [
-          "music disc wait"
         ]
       },
       {
@@ -26757,34 +26599,6 @@
         "name": "Mud Brick Stairs",
         "aliases": [
           "mud brick stairs"
-        ]
-      },
-      {
-        "id": "music_disc_chirp",
-        "name": "Music Disc",
-        "aliases": [
-          "music disc chirp"
-        ]
-      },
-      {
-        "id": "music_disc_strad",
-        "name": "Music Disc",
-        "aliases": [
-          "music disc strad"
-        ]
-      },
-      {
-        "id": "music_disc_relic",
-        "name": "Music Disc",
-        "aliases": [
-          "music disc relic"
-        ]
-      },
-      {
-        "id": "music_disc_tears",
-        "name": "Music Disc",
-        "aliases": [
-          "music disc tears"
         ]
       },
       {
@@ -27043,13 +26857,6 @@
         "name": "Light Gray Carpet",
         "aliases": [
           "light gray carpet"
-        ]
-      },
-      {
-        "id": "music_disc_blocks",
-        "name": "Music Disc",
-        "aliases": [
-          "music disc blocks"
         ]
       },
       {
@@ -27342,27 +27149,6 @@
         "name": "Mossy Stone Bricks",
         "aliases": [
           "mossy stone bricks"
-        ]
-      },
-      {
-        "id": "music_disc_creator",
-        "name": "Music Disc",
-        "aliases": [
-          "music disc creator"
-        ]
-      },
-      {
-        "id": "music_disc_mellohi",
-        "name": "Music Disc",
-        "aliases": [
-          "music disc mellohi"
-        ]
-      },
-      {
-        "id": "music_disc_pigstep",
-        "name": "Music Disc",
-        "aliases": [
-          "music disc pigstep"
         ]
       },
       {
@@ -27902,20 +27688,6 @@
         "name": "Muddy Mangrove Roots",
         "aliases": [
           "muddy mangrove roots"
-        ]
-      },
-      {
-        "id": "music_disc_otherside",
-        "name": "Music Disc",
-        "aliases": [
-          "music disc otherside"
-        ]
-      },
-      {
-        "id": "music_disc_precipice",
-        "name": "Music Disc",
-        "aliases": [
-          "music disc precipice"
         ]
       },
       {
@@ -29097,13 +28869,6 @@
         ]
       },
       {
-        "id": "music_disc_lava_chicken",
-        "name": "Music Disc",
-        "aliases": [
-          "music disc lava chicken"
-        ]
-      },
-      {
         "id": "pink_stained_glass_pane",
         "name": "Pink Stained Glass Pane",
         "aliases": [
@@ -29540,13 +29305,6 @@
         "name": "Resin Brick Wall",
         "aliases": [
           "resin brick wall"
-        ]
-      },
-      {
-        "id": "music_disc_creator_music_box",
-        "name": "Music Disc",
-        "aliases": [
-          "music disc creator music box"
         ]
       },
       {
