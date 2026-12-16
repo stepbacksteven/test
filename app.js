@@ -28,16 +28,16 @@ const prompts=[
  {id:"wood",category:"BLOCKS",text:"Name a type of wood or stem used for building.",special:"pale_oak",answers:[
  A("Oak","Uncommon",9,[],"▦"),A("Spruce","Rare",13,[],"▦"),A("Mangrove","Legendary",18,[],"▦"),A("Pale Oak","One in a Minellion",30,[],"▦"),A("Crimson Stem","Mythic",23,[],"▦"),A("Warped Stem","Mythic",22,[],"▦"),A("Cherry","Rare",14,[],"▦"),A("Bamboo","Uncommon",10,[],"▥"),A("Dark Oak","Rare",12,[],"▦"),A("Acacia","Uncommon",8,[],"▦")
  ]},
- {id:"enchant",category:"ENCHANTMENTS",text:"Name an enchantment that can go on a sword.",special:"sweeping_edge",answers:[
+ {id:"enchant",category:"ENCHANTMENTS",wikiCategory:"Enchantments",text:"Name an enchantment that can go on a sword.",special:"sweeping_edge",answers:[
  A("Sharpness","Uncommon",9,[],"⚔"),A("Fire Aspect","Rare",13,[],"♨"),A("Looting","Legendary",18,[],"✦"),A("Sweeping Edge","One in a Minellion",30,[],"➶"),A("Knockback","Mythic",23,[],"↗"),A("Smite","Rare",14,[],"✧"),A("Bane of Arthropods","Mythic",22,[],"✹"),A("Unbreaking","Uncommon",10,[],"◇")
  ]},
  {id:"ocean",category:"MOBS",text:"Name a mob that lives in or around the ocean.",special:"elder_guardian",answers:[
  A("Dolphin","Uncommon",9,[],"≈"),A("Drowned","Rare",13,[],"♟"),A("Turtle","Legendary",18,[],"▣"),A("Elder Guardian","One in a Minellion",30,[],"◉"),A("Glow Squid","Mythic",23,[],"✦"),A("Pufferfish","Rare",14,[],"●"),A("Axolotl","Mythic",22,[],"◉"),A("Guardian","Uncommon",10,[],"◉")
  ]},
- {id:"redstone",category:"REDSTONE",text:"Name a component used in a redstone circuit.",special:"calibrated_sculk_sensor",answers:[
+ {id:"redstone",category:"REDSTONE",wikiCategory:"Redstone components",text:"Name a component used in a redstone circuit.",special:"calibrated_sculk_sensor",answers:[
  A("Redstone Dust","Uncommon",9,[],"◆"),A("Repeater","Rare",13,[],"▤"),A("Comparator","Legendary",18,[],"▥"),A("Calibrated Sculk Sensor","One in a Minellion",30,[],"▧"),A("Observer","Mythic",23,[],"◉"),A("Target Block","Rare",14,[],"◎"),A("Daylight Detector","Mythic",22,[],"☼"),A("Tripwire Hook","Uncommon",10,[],"⌁")
  ]},
- {id:"cave",category:"BLOCKS",text:"Name a block or ore found underground.",special:"ancient_debris",answers:[
+ {id:"cave",category:"BLOCKS",wikiCategory:"Ores",text:"Name a block or ore found underground.",special:"ancient_debris",answers:[
  A("Coal Ore","Uncommon",9,[],"●"),A("Iron Ore","Rare",13,[],"◆"),A("Lapis Lazuli Ore","Legendary",18,[],"◆"),A("Ancient Debris","One in a Minellion",30,[],"▧"),A("Deepslate Emerald Ore","Mythic",23,[],"◆"),A("Redstone Ore","Rare",14,[],"◆"),A("Amethyst Cluster","Mythic",22,[],"✦"),A("Copper Ore","Uncommon",10,[],"◆")
  ]}
 ];
