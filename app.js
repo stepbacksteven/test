@@ -298,6 +298,22 @@ function buildQuestionAnswers(prompt,candidates,sourceVersion){
   note:"A hand-selected high-specificity answer. Rarity is estimated, not based on live player submissions.",
   source:"Mojang update notes and versioned Java registry references"
  });
+ const canonicalNames=new Set(answers.map(answer=>normalize(answer.name)));
+ const aliasOwners=new Map();
+ for(const answer of answers){
+  for(const alias of answer.aliases){
+   const key=normalize(alias);
+   if(!key||canonicalNames.has(key))continue;
+   if(!aliasOwners.has(key))aliasOwners.set(key,new Set());
+   aliasOwners.get(key).add(answer.id);
+  }
+ }
+ for(const answer of answers){
+  answer.aliases=[...new Set(answer.aliases)].filter(alias=>{
+   const key=normalize(alias),owners=aliasOwners.get(key);
+   return !!key&&!canonicalNames.has(key)&&owners?.size===1&&owners.has(answer.id);
+  });
+ }
  return answers;
 }
 async function loadQuestionBank(){
@@ -1531,5 +1547,6 @@ window.addEventListener("resize",()=>{
  if(phase==="home")resetSurfaceMobs();
  else for(const mob of SURFACE_MOBS)snapMobToGround(mob);
 });
+loadQuestionBank().catch(error=>console.warn("Question bank preload failed. The fallback questions remain available.",error));
 requestAnimationFrame(loop);
 renderHotbar();
