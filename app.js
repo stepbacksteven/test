@@ -243,7 +243,7 @@ function validatePromptCatalog(){
 validatePromptCatalog();
 
 const tierColors={"Uncommon":"#4ade80","Rare":"#38bdf8","Legendary":"#f59e0b","Mythic":"#e879f9","One in a Minellion":"#facc15"};
-let state=load(),wikiCatalog=loadWikiCatalog(),mode="daily",questions=[],answers=[],index=0,blocksDug=0,seconds=20,timer=null,startedAt=0,countdownStartedAt=0,countdownValue=3,timerStartedAt=0,lastTimerDisplay=20,cameraOffsetY=0,targetCameraOffsetY=0,currentY=64,cameraShake=0,previousAnimatedDepth=0,particles=[],audio=null,expanded=-1,filter="All",search="",soundOn=state.sound!==false,dayKey="",phase="home",countdownTimer=null,descentTimer=null,cameraAnimation=null,pendingReveal=null;
+let state=load(),wikiCatalog=loadWikiCatalog(),mode="daily",questions=[],answers=[],index=0,blocksDug=0,seconds=20,timer=null,startedAt=0,countdownStartedAt=0,countdownValue=3,timerStartedAt=0,lastTimerDisplay=20,cameraOffsetY=0,targetCameraOffsetY=0,currentY=64,cameraShake=0,previousAnimatedDepth=0,particles=[],audio=null,expanded=-1,filter="All",search="",minedInventory={},minedOrder=[],soundOn=state.sound!==false,dayKey="",phase="home",countdownTimer=null,descentTimer=null,cameraAnimation=null,pendingReveal=null;
 const today=()=>new Date().toISOString().slice(0,10);
 function load(){try{return {...{best:0,bestStreak:0,streak:0,lastDay:"",days:0,history:{},knowledge:{},sound:true},...JSON.parse(localStorage.getItem(STORE)||"{}")}}catch{return {best:0,streak:0,lastDay:"",days:0,history:{},knowledge:{},sound:true}}}
 function save(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch{}}
@@ -361,7 +361,7 @@ function start(which="daily"){
  clearInterval(timer);clearInterval(countdownTimer);clearTimeout(descentTimer);timer=null;countdownTimer=null;descentTimer=null;cameraAnimation=null;pendingReveal=null;
  mode=which;dayKey=today();const seed=which==="daily"?hash(dayKey):Math.floor(Math.random()*1e9);
  questions=shuffle(getPlayablePrompts(),rng(seed)).slice(0,7);answers=[];index=0;blocksDug=0;currentY=64;
- cameraOffsetY=0;targetCameraOffsetY=0;previousAnimatedDepth=0;cameraShake=0;cameraAnimation=null;descentTimer=null;particles=[];MOB_ENTITIES.length=0;MOB_SPAWNED.clear();mobMoveAccumulator=0;mobStep=0;
+ cameraOffsetY=0;targetCameraOffsetY=0;previousAnimatedDepth=0;cameraShake=0;cameraAnimation=null;descentTimer=null;particles=[];minedInventory={};minedOrder=[];MOB_ENTITIES.length=0;MOB_SPAWNED.clear();mobMoveAccumulator=0;mobStep=0;resetSurfaceMobs();
  layerQueue.length=0;layerToastActive=false;$("#layer-toast").classList.remove("show");
  $("#descent-callout").classList.add("hidden");$("#descent-callout").classList.remove("active");$("#countdown-overlay").classList.add("hidden");
  phase="countdown";show("game");$("#reveal").classList.add("hidden");$("#reveal").dataset.open="0";
@@ -421,7 +421,7 @@ function finishAnswer(entry,raw="",timeout=false){
  const q=questions[index],record={prompt:q.text,category:q.category,entry,raw,answer:entry?entry.name:(timeout?"No answer":raw),
  score:entry?entry.points:0,tier:entry?entry.tier:"No answer",timedOut:timeout};
  answers.push(record);pendingReveal=record;
- const before=blocksDug;blocksDug+=record.score;targetCameraOffsetY=blocksDug*TILE_SIZE;
+ const before=blocksDug;collectMinedBlocks(before,before+record.score);blocksDug+=record.score;targetCameraOffsetY=blocksDug*TILE_SIZE;
  if(entry){
   state.knowledge[entry.name]??={name:entry.name,tier:entry.tier};
   save();
@@ -466,29 +466,45 @@ function next(){
  if(index>=7){finish();return}
  $("#game-bottom").classList.remove("hidden");$("#prompt-wrap").classList.remove("hidden");renderQuestion();startQuestionCountdown();
 }
-function drawHotbarPreview(targetCtx,key){
+function drawHotbarPreview(targetCtx,base,ore=null){
  if(!targetCtx)return;
- targetCtx.imageSmoothingEnabled=false;targetCtx.clearRect(0,0,16,16);
+ const size=targetCtx.canvas?.width||16;
+ targetCtx.imageSmoothingEnabled=false;targetCtx.clearRect(0,0,size,size);
  const atlasMap={dirt:0,snow_grass:1,stone:2,cobble:3};
- if(atlasMap[key]!==undefined&&atlasReady){
-  targetCtx.drawImage(blockAtlas,(atlasMap[key]%3)*16,Math.floor(atlasMap[key]/3)*16,16,16,0,0,16,16);
-  return;
+ if(atlasMap[base]!==undefined&&atlasReady){
+  const index=atlasMap[base];
+  targetCtx.drawImage(blockAtlas,(index%3)*ATLAS_TILE,Math.floor(index/3)*ATLAS_TILE,ATLAS_TILE,ATLAS_TILE,0,0,size,size);
+ }else{
+  const source=pixelTexture(base,0);
+  if(source)targetCtx.drawImage(source,0,0,8,8,0,0,size,size);
+  else{targetCtx.fillStyle="#4b5158";targetCtx.fillRect(0,0,size,size)}
  }
- const source=pixelTexture(key,0);
- if(source)targetCtx.drawImage(source,0,0,8,8,0,0,16,16);
- else{targetCtx.fillStyle="#4b5158";targetCtx.fillRect(0,0,16,16)}
+ if(ore)drawOreOverlayTo(targetCtx,ore,0);
+}
+function collectMinedBlocks(startDepth,endDepth){
+ for(let depth=startDepth;depth<endDepth;depth++){
+  const worldRow=terrainHeight(0)+depth;
+  if(isCaveTile(0,worldRow))continue;
+  const tile=textureForDepth(depth,0);
+  if(!tile||tile.base==="bedrock")continue;
+  const id=tile.ore||tile.base;
+  if(!minedInventory[id]){
+   minedInventory[id]={base:tile.base,ore:tile.ore||null,count:0};
+   minedOrder.push(id);
+  }
+  minedInventory[id].count++;
+ }
 }
 function renderHotbar(){
- const slotKeys=["snow_grass","dirt","stone","cobble","deepslate","bedrock","netherrack","nether_brick","oak_log"];
- const counts=Array(slotKeys.length).fill(0);
- for(let depth=0;depth<blocksDug;depth++){
-  const base=textureForDepth(depth,0).base;
-  let slot=slotKeys.indexOf(base);
-  if(slot<0)slot=2;
-  counts[slot]++;
- }
- $("#hotbar").innerHTML=counts.map((count,index)=>'<div class="slot '+(index===0?"selected":"")+'"><canvas class="hotbar-sprite" width="16" height="16" data-texture="'+slotKeys[index]+'"></canvas>'+(count?'<small>'+count+'</small>':"")+'</div>').join("");
- document.querySelectorAll(".hotbar-sprite").forEach(sprite=>drawHotbarPreview(sprite.getContext("2d"),sprite.dataset.texture));
+ const visible=minedOrder.filter(id=>minedInventory[id]?.count>0).slice(0,9);
+ const slots=Array.from({length:9},(_,index)=>{
+  const id=visible[index],item=id?minedInventory[id]:null;
+  return '<div class="slot '+(index===0&&item?"selected":"")+'">'+
+   (item?'<canvas class="hotbar-sprite" width="16" height="16" data-base="'+escapeAttr(item.base)+'" data-ore="'+escapeAttr(item.ore||"")+'"></canvas><small>'+item.count+'</small>':"")+
+   '</div>';
+ });
+ $("#hotbar").innerHTML=slots.join("");
+ document.querySelectorAll(".hotbar-sprite").forEach(sprite=>drawHotbarPreview(sprite.getContext("2d"),sprite.dataset.base,sprite.dataset.ore||null));
 }
 function spawnParticles(n){const base=Math.floor(ch*.62/TILE_SIZE)*TILE_SIZE;const lag=Math.min(TILE_SIZE*3,Math.max(0,targetCameraOffsetY-cameraOffsetY)*.12);const cx=Math.floor(cw/(2*TILE_SIZE))*TILE_SIZE+TILE_SIZE/2;const cy=base-TILE_SIZE+lag+TILE_SIZE/2;for(let i=0;i<n;i++)particles.push({x:cx+(Math.random()-.5)*TILE_SIZE,y:cy+(Math.random()-.5)*TILE_SIZE,vx:(Math.random()-.5)*5,vy:-Math.random()*4-1,life:30+Math.random()*25,color:["#a3a3a3","#facc15","#38bdf8","#f8fafc"][i%4]})}
 function finish(){
@@ -674,7 +690,7 @@ function drawOreOverlayTo(targetCtx,ore,variant=0){
   [[4,1,"edge"],[5,1,"main"],[6,1,"light"],[3,2,"main"],[4,2,"light"],[5,2,"main"],[6,2,"edge"],[4,3,"main"],[5,3,"light"],[1,5,"edge"],[2,5,"main"],[1,6,"light"]],
   [[1,3,"edge"],[2,3,"main"],[3,3,"light"],[4,3,"main"],[5,3,"edge"],[2,4,"main"],[3,4,"light"],[4,4,"main"],[5,4,"light"],[3,5,"edge"],[4,5,"main"],[5,5,"light"]]
  ];
- const cells=sets[variant%sets.length],unit=TILE_SIZE/8;
+ const cells=sets[variant%sets.length],size=targetCtx.canvas?.width||TILE_SIZE,unit=size/8;
  for(const [x,y,tone] of cells){
   let color=palette[tone]||palette.main;
   if(mineral==="copper"&&tone==="light"&&(x+y+variant)%3===0)color=palette.patina||color;
