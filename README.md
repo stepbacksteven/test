@@ -8,33 +8,36 @@ Open `index.html` in a modern browser, or serve the repository root with a local
 GitHub Pages: https://stepbacksteven.github.io/test/
 
 ## Gameplay and answer catalog
-- Seventeen reusable prompt types. Each daily or unlimited run selects seven in shuffled order.
-- The daily selection is deterministic for the UTC date. Unlimited creates a new shuffle.
-- The curated seed catalog contains 362 answer entries with aliases and fixed block rewards. Every prompt has exactly one manually assigned `One in a Minellion` answer.
-- Bundled structured data adds broad reusable candidate pools. The current local pools include about 220 candidates for natural blocks, 1,507 items, 117 redstone components, 95 wood-related blocks, 55 Overworld biomes, 50 effects, 47 foods, 45 passive mobs, and 43 hostile mobs. Narrower categories remain smaller when the game data contains fewer relevant entries. The Nether biome question has five actual biome choices.
-- Rarity points are stable per imported answer and stay in fixed bands: Uncommon (8-11), Rare (12-15), Legendary (16-19), Mythic (20-25), and One in a Minellion (30). Imported candidates never receive the special tier.
+- The game now contains 100 unique question prompts. Each daily or unlimited run selects seven in shuffled order.
+- Every question is linked to a curated pool of at least 113 distinct answer names. The largest pool contains 1,471 answers. The game loads the full pool for each selected prompt, not a 100-answer sample.
+- The 10 broad answer families are solid building blocks, natural-generation blocks, manufactured blocks, wood-family blocks, stone and earth blocks, colour-variant blocks, functional blocks, redstone components, Java inventory items, and materials/resources.
+- Narrow categories such as mobs, biomes, enchantments, status effects, and structures were not used as standalone questions because the verified vanilla lists do not reach 100 distinct answers.
+- Each question contains Uncommon, Rare, Legendary, and Mythic answers. The final specialised answer is selected individually for the One in a Minellion tier. Rarity is estimated from answer specificity and familiarity, not live player submissions or official Minecraft drop rates.
 - A three-second countdown and 20-second answer timer run from `performance.now()` in the animation frame loop.
 - Accepted answers trigger a paced camera descent. The rarity reveal appears after the camera reaches the new depth. Timeouts reveal immediately with zero blocks.
 - The hotbar starts with nine empty slots. It records the actual terrain materials mined during that run, including ore types.
-- Browser-local streaks, best score, daily history, Knowledge Book, and imported answer cache.
+- Browser-local streaks, best score, daily history, Knowledge Book, and imported Wiki check results.
+
+## Research and reference sources
+The reusable bank lives in `assets/question-bank.json`. It uses the bundled PrismarineJS Java registry, category-level checks against Minecraft Wiki and Minecraft Fandom, independent block-family counts from Wikily and MyGamesWiki, and official Mojang Java 26.3 and 26.4 release notes.
+
+The upstream PrismarineJS version list currently includes Java 26.1. The bank supplements that base registry with named content confirmed in the official 26.3 and 26.4 release notes, including Poplar content, coloured Wool and Concrete stairs/slabs, Cushions, Straw Beds, Ice Crystals, Icicles, Brittle Ice, Packed Ice Bricks, Snow Bricks, Chiseled Soulshale, and the Flurry Music Disc.
+
+The cross-wiki page counts are used as category-level cross-checks. Counts differ between sites because they use different versions, subcategory expansion, redirects, and page types. They are not combined into a single total. Candidate pools are deduplicated by normalized answer name so one typed answer cannot represent two different entries in the same question.
 
 ## Reusable Minecraft reference database
-The bundled file `assets/minecraft-catalog.json` provides an offline reference dataset for blocks, items, mobs, biomes, enchantments, effects, foods, wood blocks, light sources, redstone components, and ores.
+The bundled file `assets/minecraft-catalog.json` remains the offline structured reference for blocks, items, mobs, biomes, enchantments, effects, foods, wood blocks, redstone components, and ores.
 
-- Source: [PrismarineJS minecraft-data](https://github.com/PrismarineJS/minecraft-data), Java Edition dataset version 26.1.
-- The bundled dataset is stored with its source/version metadata. It is loaded locally on the first dig and merged into the per-prompt database in `localStorage`.
-- New candidate rarity is calculated deterministically from the normalized answer name, then stored. The same imported name therefore retains its assigned tier and points across later digs.
-- Structured data supplies category-specific candidate pools. It does not claim that every item is a valid answer to every prompt. For example, the sword-enchantment prompt uses a sword-compatible allow-list rather than every enchantment in the game.
+- Base source: [PrismarineJS minecraft-data](https://github.com/PrismarineJS/minecraft-data), Java Edition 26.1, MIT-licensed.
+- Official update cross-checks: [Java 26.3](https://www.minecraft.net/en-us/article/minecraft-java-edition-26-3) and [Java 26.4](https://www.minecraft.net/en-us/article/minecraft-java-edition-26-4).
+- Candidate answer rarity stays fixed for the same question and candidate. The rarity bands are design estimates, not observed player pick rates.
 
 ## Optional multi-source sync
 Open the in-game menu and choose `Refresh / Sync from Wiki`.
 
-- The sync queries the Minecraft Wiki and Minecraft Fandom MediaWiki APIs for the 16 prompt categories that have useful Wiki categories.
-- It compares page titles from both wikis. Wiki-only candidates are added when both sources list the same title. A single-wiki result can also be added when it matches the structured Minecraft reference list.
-- It checks the matching PrismarineJS structured JSON endpoint when available. The bundled JSON remains the offline fallback when remote APIs or CORS are unavailable.
-- Requests use MediaWiki's anonymous CORS parameter `origin=*`.
-- Imported entries are normalized, deduplicated per prompt, assigned stable non-special rarity, and saved in `localStorage`. Existing curated prompt data and manually selected special answers are preserved.
-- Wiki page titles are candidates, not proof of live player acceptance. Review the flavor note/source metadata in the local database before treating an imported title as definitive.
+- The sync checks five broad categories against the Minecraft Wiki and Minecraft Fandom: Blocks, Natural blocks, Utility blocks, Redstone components, and Items.
+- It compares category page titles with the structured candidate pool before retaining a Wiki cross-check. Unmatched page titles are not automatically treated as correct answers.
+- The bundled question bank remains the offline answer source when remote APIs or CORS are unavailable.
 
 ## Pixel rendering and terrain
 - The world uses 48px tiles with one 8x8 source grid for terrain, ore overlays, Steve, and all six mob heads. Each logical world pixel is exactly 6x6 display pixels. The old 16x16 atlas draw path is removed to prevent mixed pixel scales.
