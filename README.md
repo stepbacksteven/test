@@ -54,7 +54,7 @@ Answer sprites load from the community-maintained Minecraft Auto-Updated Texture
 - https://github.com/Project-crafting/minecraft-auto-updated-textures-api
 
 ## Accuracy and limitations
-Curated rarity values and pick-rate percentages are estimates. The histogram is simulated. They do not represent live Minellion player submissions. The answer explorer sorts by fixed points from highest to lowest, supports rarity filters and search, and displays square pixel-art icon frames. It lists curated answers plus bundled/locally imported candidates, not a claim that every possible valid answer is present.
+Curated rarity values and pick-rate percentages are estimates. The histogram is simulated. They do not represent live Minellion player submissions. The answer explorer sorts by fixed points from highest to lowest, supports rarity filters and search, and displays square pixel-art icon frames. Search and filters cover the full saved candidate pool. To avoid creating thousands of image elements at once, it renders up to 240 matching rows at a time. It lists curated answers plus bundled/locally imported candidates, not a claim that every possible valid answer is present.
 
 Potato Party, friends, sign-in, cloud sync, shared leaderboards, reminders, and past-dig archives are not connected to an online backend. The prompt suggestion form currently provides local confirmation only.
 
