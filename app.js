@@ -748,16 +748,19 @@ $("#past").addEventListener("click",()=>toast("PAST DIG ARCHIVE IS NOT CONNECTED
 const canvas=$("#world"),ctx=canvas.getContext("2d",{alpha:false});
 const TILE_SIZE=48,ATLAS_TILE=16,PIXEL_UNIT=TILE_SIZE/ATLAS_TILE;
 const PLAYER_HEAD=[
- ["H","H","H","H","H","H","H","H"],
- ["H","H","S","S","S","S","H","H"],
- ["S","S","S","S","S","S","S","S"],
- ["S","W","B","S","S","B","W","S"],
- ["D","S","S","N","N","S","S","D"],
- ["D","S","R","M","M","R","S","D"],
- ["D","R","R","R","R","R","R","D"],
- ["D","R","R","R","R","R","R","D"]
+ "HHHhhHHH",
+ "HhHHHhHh",
+ "HSSSSSSH",
+ "SSsSSsSS",
+ "WBSSSSBW",
+ "SsSNNsSS",
+ "sSnnnnSs",
+ "snnnnnns"
 ];
-const HEAD_COLORS={H:"#2b1b0c",S:"#c6926e",W:"#ffffff",B:"#3b358c",N:"#87583c",M:"#9d5544",R:"#492812",D:"#8c5b3e"};
+const HEAD_COLORS={
+ H:"#382414",h:"#26170c",S:"#d49a74",s:"#b57a56",
+ W:"#ffffff",B:"#3b39b8",N:"#7a492b",n:"#4a2c18"
+};
 let cw=0,ch=0,dpr=1,lastFrame=0,snow=[],atlasReady=false;
 const blockAtlas=new Image();
 blockAtlas.src="assets/block-atlas.png";
@@ -910,79 +913,58 @@ function drawOreOverlayTo(targetCtx,ore,variant=0){
 function drawOreOverlay(ore,x,y,variant=0){
  drawOreOverlayTo(ctx,ore,variant);
 }
-function makeGrid16(rawRows,colors){
- if(rawRows.length!==16)throw new Error("Each mob sprite needs 16 rows");
- const rows=rawRows.map(row=>{
-  if(row.length>16)throw new Error("Mob sprite row exceeds 16 pixels");
-  const left=Math.floor((16-row.length)/2);
-  return ".".repeat(left)+row+".".repeat(16-left-row.length);
- });
+function makeGrid8(rows,colors){
+ if(!Array.isArray(rows)||rows.length!==8||rows.some(row=>typeof row!=="string"||row.length!==8)){
+  throw new Error("Every mob head must be an exact 8x8 grid");
+ }
  return {rows,colors};
 }
 const GRID_SPRITES={
- pig:makeGrid16([
-  "................","................","......PPPP......",".....PPPPPP.....",
-  "....PPPPPPPP....","...PPPPPPPPPP...","...PPPPPPPPPPP..","..PPPPPPPPPPPPP.",
-  "..PPPPPPPPPPPPPN","...PPPPPPPPPPPN.","....PPPPPPPP....","...pp..pp..pp...",
-  "...pp..pp..pp...","................","................","................"
- ],{P:"#ef9999",p:"#cc6f70",E:"#1a1313",N:"#8a3d40",S:"#f4b0a6"}),
- sheep:makeGrid16([
-  "................",".....WWWWWW.....","...WWWWWWWWWW...","..WWWWWWWWWWWW..",
-  ".WWWWWWWWWWWWWW.","WWWWWWWWWWWWWWWW","WWWWWWWWWWWWWWWW","WWWWWWWWWWWWTT..",
-  ".WWWWWWWWWWTTT..","...WWWWWWWTTT...","...ww..ww..ww...","...ww..ww..ww...",
-  "................","................","................","................"
- ],{W:"#f2f2f2",w:"#cfcfcf",T:"#e0b493",t:"#ba8c6c",E:"#1f1c1c"}),
- cow:makeGrid16([
-  ".......HH.......","......CCCC......","....CCCCCCCC....","...CWWCCCCWWC...",
-  "..CCWWCCEECCWWCC","..CCWWCCCCCCWWCC","...CCCCMMMMCCCC.","....CCCMMMMCCC..",
-  "....CCCCCCCCCC..","...cc..cc..cc...","...cc..cc..cc...","................",
-  "................","................","................","................"
- ],{C:"#593821",c:"#3d2413",W:"#f5f5f5",M:"#e3b4a8",E:"#1a1414",H:"#eee1c2"}),
- zombie:makeGrid16([
-  ".....gggggg.....",".....gGGGGg.....",".....GGGGGG.....",".....GGEEGG.....",
-  ".....GGGGGG.....","......GGGG......","BB...BBBBBB...BB","BB...BBBBBB...BB",
-  "BB...BBBBBB...BB",".....BBBBBB.....",".....bbbbbb.....",".....bbbbbb.....",
-  ".....bb..bb.....",".....bb..bb.....",".....bb..bb.....",".....bb..bb....."
- ],{G:"#5b8c42",g:"#3e632b",E:"#181c16",B:"#3a84a8",b:"#2b3a67"}),
- skeleton:makeGrid16([
-  ".....ssssss.....","....ssssssss....","....ssE..Ess....","....ssssssss....",
-  ".....ssssss.....","......ss........","..ss..ssss..ss..","..ss..ssss..ss..",
-  "...ss.ssss.ss...","......ssss......",".....ssssss.....",".....ss..ss.....",
-  "....ss....ss....","....ss....ss....","....ss....ss....","....ss....ss...."
- ],{s:"#d7d9d1",E:"#22272b"}),
- bat:makeGrid16([
-  "................","................","B..BB......BB..B","BB.BBB....BBB.BB",
-  ".BBBBBB..BBBBBB.","..BBBBBBBBBBBB..","...BBBBBBBBBB...",".....bbbbbb.....",
-  "......bEEb......","......bbbb......",".......bb.......",".......bb.......",
-  "................","................","................","................"
- ],{B:"#3b2920",b:"#211712",E:"#e08989"}),
- spider:makeGrid16([
-  "................",".....AAAAAA.....","...SSSSSSSSSS...","s.SSSSSSSSSSS.s.",
-  "ssSSSSSSSSSSss..","..SSSSRRSSSS....","...SSSSSSSS.....","....SSssSS......",
-  "...ss....ss.....","..ss......ss....","................","................",
-  "................","................","................","................"
- ],{S:"#2e241f",s:"#1a1412",A:"#592c24",R:"#ff3b30"})
+ pig:makeGrid8([
+  "PPPPPPPP","PPPPPPPP","PPPPPPPP","PPPPPPPP",
+  "WEPPPPEW","PPNNNNPP","ppNnnNpp","pppppppp"
+ ],{P:"#f29e9e",p:"#d67c7c",W:"#ffffff",E:"#1f1414",N:"#db8282",n:"#8c4343"}),
+ cow:makeGrid8([
+  "CC....CC","WCCccCCW","CCCCCCCC","CCCCCCCC",
+  "WECCCCEW","cCMMMMCc","ccMMmmcc","ccMMmmcc"
+ ],{C:"#4a2f1d",c:"#2e1c10",W:"#f2f2f2",E:"#141010",M:"#d9b3a9",m:"#b38d84"}),
+ sheep:makeGrid8([
+  "FfFFFFfF","FfFFFFfF","fTTTTTTf","tTTTTTTt",
+  "tETTTTEt","ttTttTtt","ttTttTtt","ttTttTtt"
+ ],{F:"#f0f0f0",f:"#cccccc",T:"#e3b596",t:"#ba8b6c",E:"#1c1818"}),
+ zombie:makeGrid8([
+  "ggGGGGgg","GLGggGLG","GGGGGGGG","GGGGGGGG",
+  "GEEGGEEG","GGGggGGG","gGggggGg","gGggggGg"
+ ],{G:"#588c3e",g:"#3b6128",L:"#72a854",E:"#181c14"}),
+ skeleton:makeGrid8([
+  "BBBBBBBB","BBBBBBBB","BbBBBBbB","BbBBBBbB",
+  "BEEBBEEB","BBBddBBB","bbdbbdbb","bdbdbdbb"
+ ],{B:"#dcdcdc",b:"#b3b3b3",d:"#8a8a8a",E:"#1c1c1c"}),
+ spider:makeGrid8([
+  "sSSssSSs","sSSssSSs","sSSssSSs","SsSSSSsS",
+  "sRrSSrRs","ssSssSss","ssSssSss","ssSssSss"
+ ],{S:"#3d2e26",s:"#241a15",R:"#e6281e",r:"#8f140e"})
 };
 function drawGridSprite(kind,x,y,size=TILE_SIZE){
  const def=GRID_SPRITES[kind];if(!def)return;
- const height=def.rows.length,width=def.rows[0].length;
- const cellX=size/width,cellY=size/height;
+ const pixelSize=size/8;
  ctx.imageSmoothingEnabled=false;
- for(let row=0;row<height;row++)for(let col=0;col<width;col++){
-  const symbol=def.rows[row][col];if(symbol==="."||!def.colors[symbol])continue;
+ const drawX=Math.round(x/pixelSize)*pixelSize,drawY=Math.round(y/pixelSize)*pixelSize;
+ for(let row=0;row<8;row++)for(let col=0;col<8;col++){
+  const symbol=def.rows[row][col];
+  if(symbol==="."||!def.colors[symbol])continue;
   ctx.fillStyle=def.colors[symbol];
-  const px=Math.round((x+col*cellX)/PIXEL_UNIT)*PIXEL_UNIT;
-  const py=Math.round((y+row*cellY)/PIXEL_UNIT)*PIXEL_UNIT;
-  ctx.fillRect(px,py,cellX,cellY);
+  ctx.fillRect(drawX+col*pixelSize,drawY+row*pixelSize,pixelSize,pixelSize);
  }
 }
 function drawSteveHead(targetCtx,x,y,size=TILE_SIZE){
  if(!targetCtx)return;
- const cell=size/8,px=Math.round(x/cell)*cell,py=Math.round(y/cell)*cell;
+ const pixelSize=size/8;
+ const drawX=Math.round(x/pixelSize)*pixelSize,drawY=Math.round(y/pixelSize)*pixelSize;
  targetCtx.save();targetCtx.imageSmoothingEnabled=false;
  for(let row=0;row<8;row++)for(let col=0;col<8;col++){
   targetCtx.fillStyle=HEAD_COLORS[PLAYER_HEAD[row][col]];
-  targetCtx.fillRect(px+col*cell,py+row*cell,cell,cell);
+  targetCtx.fillRect(drawX+col*pixelSize,drawY+row*pixelSize,pixelSize,pixelSize);
  }
  targetCtx.restore();
 }
