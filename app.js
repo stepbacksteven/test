@@ -245,7 +245,10 @@ validatePromptCatalog();
 const tierColors={"Uncommon":"#4ade80","Rare":"#38bdf8","Legendary":"#f59e0b","Mythic":"#e879f9","One in a Minellion":"#facc15"};
 let state=load(),wikiCatalog=loadWikiCatalog(),mode="daily",questions=[],answers=[],index=0,blocksDug=0,seconds=20,timer=null,startedAt=0,countdownStartedAt=0,countdownValue=3,timerStartedAt=0,lastTimerDisplay=20,cameraOffsetY=0,targetCameraOffsetY=0,currentY=64,cameraShake=0,previousAnimatedDepth=0,particles=[],audio=null,expanded=-1,filter="All",search="",minedInventory={},minedOrder=[],soundOn=state.sound!==false,dayKey="",phase="home",referenceCatalog=null,referenceCatalogPromise=null,structuredRemotePromises=new Map(),countdownTimer=null,descentTimer=null,cameraAnimation=null,pendingReveal=null,pendingAutocorrect=null,dailyButtonDate="";
 const today=()=>new Date().toISOString().slice(0,10);
-function load(){try{return {...{best:0,bestStreak:0,streak:0,lastDay:"",days:0,history:{},dailyAttempts:{},knowledge:{},sound:true},...JSON.parse(localStorage.getItem(STORE)||"{}")}}catch{return {best:0,streak:0,lastDay:"",days:0,history:{},dailyAttempts:{},knowledge:{},sound:true}}}
+function load(){
+ const defaults={best:0,bestStreak:0,streak:0,lastDay:"",days:0,history:{},dailyAttempts:{},questionHistory:[],knowledge:{},sound:true};
+ try{return {...defaults,...JSON.parse(localStorage.getItem(STORE)||"{}")}}catch{return defaults}
+}
 function save(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch{}}
 function hasUsedDaily(date=today()){
  const latest=load();
@@ -275,66 +278,34 @@ function candidateRarityScore(candidate){
  return score;
 }
 function buildQuestionAnswers(prompt,candidates,sourceVersion){
- const uniqueByName=new Map();
- for(const candidate of candidates||[]){
-  const name=String(candidate?.name||"").trim(),id=String(candidate?.id||"").trim();
-  const key=normalize(name);
-  if(!id||!name||!key||uniqueByName.has(key))continue;
-  uniqueByName.set(key,candidate);
+ const byName=new Map(),byId=new Set();
+ for(const c of candidates||[]){
+  const name=String(c?.name||"").trim(),id=String(c?.id||"").trim(),key=normalize(name);
+  if(!id||!name||!key||byName.has(key)||byId.has(id))throw Error("Duplicate or invalid answer in "+prompt.id+": "+name);
+  byName.set(key,c);byId.add(id);
  }
- const unique=[...uniqueByName.values()];
- if(unique.length<100)throw new Error("Question "+prompt.id+" has fewer than 100 distinct answer names.");
- const special=unique.find(candidate=>candidate.id===prompt.special);
- if(!special)throw new Error("Question "+prompt.id+" is missing its selected special answer.");
- const ordinary=unique.filter(candidate=>candidate.id!==prompt.special)
-  .sort((left,right)=>candidateRarityScore(left)-candidateRarityScore(right)||left.name.localeCompare(right.name));
- const ranges={"Uncommon":[8,11],"Rare":[12,15],"Legendary":[16,19],"Mythic":[20,25]};
- const answers=ordinary.map((candidate,index)=>{
-  const rank=index/Math.max(1,ordinary.length);
-  const tier=rank<.40?"Uncommon":rank<.70?"Rare":rank<.90?"Legendary":"Mythic";
-  const [min,max]=ranges[tier];
-  const aliases=Array.isArray(candidate.aliases)?candidate.aliases.slice(0,12):[];
-  const spaced=String(candidate.id).replace(/_/g," ");
-  if(normalize(spaced)!==normalize(candidate.name))aliases.push(spaced);
-  return {
-   id:candidate.id,name:candidate.name,tier,
-   points:min+(hash(prompt.id+":"+candidate.id)%(max-min+1)),
-   aliases:[...new Set(aliases.map(String))],icon:candidate.icon||"▧",note:"",
-   source:"PrismarineJS Java "+sourceVersion+" with Mojang 26.3/26.4 additions"
-  };
+ const unique=[...byName.values()];
+ const specials=unique.filter(c=>Number(c.points)===30);
+ if(unique.length<2||specials.length!==1||specials[0].id!==prompt.special)throw Error("Invalid curated answers for "+prompt.id);
+ const answers=unique.map(c=>{
+  const points=Number(c.points);
+  const tier=points===30?"One in a Minellion":points<=11&&points>=8?"Uncommon":points<=15&&points>=12?"Rare":points<=19&&points>=16?"Legendary":points<=25&&points>=20?"Mythic":null;
+  if(!tier)throw Error("Invalid rarity score for "+c.name+" in "+prompt.id);
+  const aliases=Array.isArray(c.aliases)?c.aliases.slice(0,12).map(String):[];
+  const spaced=String(c.id).replace(/_/g," ");
+  if(normalize(spaced)!==normalize(c.name))aliases.push(spaced);
+  return {id:c.id,name:c.name,tier,points,aliases:[...new Set(aliases)],icon:c.icon||"▧",note:String(c.rarityReason||"Prompt-specific rarity estimate."),source:"Curated Java Edition 26.4 bank. See question-bank.json for references."};
  });
- const specialAliases=Array.isArray(special.aliases)?special.aliases.slice(0,12):[];
- const specialSpaced=String(special.id).replace(/_/g," ");
- if(normalize(specialSpaced)!==normalize(special.name))specialAliases.push(specialSpaced);
- answers.push({
-  id:special.id,name:special.name,tier:"One in a Minellion",points:30,
-  aliases:[...new Set(specialAliases.map(String))],icon:"✦",
-  note:"A hand-selected high-specificity answer. Rarity is estimated, not based on live player submissions.",
-  source:"Mojang update notes and versioned Java registry references"
- });
- const canonicalNames=new Set(answers.map(answer=>normalize(answer.name)));
- const aliasOwners=new Map();
- for(const answer of answers){
-  for(const alias of answer.aliases){
-   const key=normalize(alias);
-   if(!key||canonicalNames.has(key))continue;
-   if(!aliasOwners.has(key))aliasOwners.set(key,new Set());
-   aliasOwners.get(key).add(answer.id);
-  }
- }
- for(const answer of answers){
-  answer.aliases=[...new Set(answer.aliases)].filter(alias=>{
-   const key=normalize(alias),owners=aliasOwners.get(key);
-   return !!key&&!canonicalNames.has(key)&&owners?.size===1&&owners.has(answer.id);
-  });
- }
+ const names=new Set(answers.map(a=>normalize(a.name))),owners=new Map();
+ for(const a of answers)for(const alias of a.aliases){const k=normalize(alias);if(!k||names.has(k))continue;if(!owners.has(k))owners.set(k,new Set());owners.get(k).add(a.id)}
+ for(const a of answers)a.aliases=[...new Set(a.aliases)].filter(alias=>{const k=normalize(alias),set=owners.get(k);return !!k&&!names.has(k)&&set?.size===1&&set.has(a.id)});
  return answers;
 }
 async function loadQuestionBank(){
  if(questionBank)return questionBank;
  if(!questionBankPromise){
   questionBankPromise=(async()=>{
-   const response=await fetch("assets/question-bank.json?v=20261215-100q-264",{cache:"no-store"});
+   const response=await fetch("assets/question-bank.json?v=20261215-100-hand-curated-v4",{cache:"no-store"});
    if(!response.ok)throw new Error("Question bank returned HTTP "+response.status);
    const data=await response.json();
    if(data?.schemaVersion!==1||!Array.isArray(data.prompts)||data.prompts.length!==100||!data.pools)throw new Error("The 100-question bank is incomplete.");
@@ -345,10 +316,10 @@ async function loadQuestionBank(){
     if(!id||!text||ids.has(id)||texts.has(normalize(text)))throw new Error("Duplicate or invalid question: "+id);
     ids.add(id);texts.add(normalize(text));
     const pool=data.pools[prompt.pool];
-    if(!Array.isArray(pool)||pool.length<100)throw new Error("Answer pool below 100 for "+id);
+    if(!Array.isArray(pool)||pool.length<2)throw new Error("Curated answer pool missing or too small for "+id);
     return {...prompt,answers:buildQuestionAnswers(prompt,pool,data.baseRegistryVersion||data.sourceVersion||"26.1")};
    });
-   if(loaded.some(prompt=>prompt.answers.length<100))throw new Error("Every question must have at least 100 distinct accepted answers.");
+   if(loaded.some(prompt=>prompt.answers.length<2))throw new Error("Every question must have at least two curated accepted answers.");
    prompts.splice(0,prompts.length,...loaded);
    validatePromptCatalog();
    questionBank=data;
@@ -366,19 +337,17 @@ function saveWikiCatalog(){
  catch(error){console.warn("Wiki cache could not be saved",error)}
 }
 function getPlayablePrompts(){
- const ranges={"Uncommon":[8,11],"Rare":[12,15],"Legendary":[16,19],"Mythic":[20,25]};
- return prompts.map(prompt=>{
-  const saved=wikiCatalog.entries?.[prompt.id];
-  const seen=new Set(prompt.answers.map(a=>a.id));
-  const imported=[];
-  if(Array.isArray(saved))for(const answer of saved){
-   const range=ranges[answer?.tier];
-   if(!answer||typeof answer.id!=="string"||typeof answer.name!=="string"||!range||
-      !Number.isInteger(answer.points)||answer.points<range[0]||answer.points>range[1]||seen.has(answer.id))continue;
-   seen.add(answer.id);imported.push(answer);
-  }
-  return {...prompt,answers:prompt.answers.concat(imported)};
- });
+ return prompts.map(p=>({...p,answers:p.answers.map(a=>({...a,aliases:[...a.aliases]}))}));
+}
+function chooseUnseenQuestions(seed){
+ state=load();
+ const all=getPlayablePrompts(),valid=new Set(all.map(p=>p.id));
+ let seen=new Set((Array.isArray(state.questionHistory)?state.questionHistory:[]).filter(id=>valid.has(id)));
+ let available=all.filter(p=>!seen.has(p.id)),didReset=false;
+ if(!available.length){seen.clear();available=all;didReset=true}
+ const selected=shuffle(available,rng(seed)).slice(0,Math.min(7,available.length));
+ state.questionHistory=[...seen,...selected.map(p=>p.id)];save();
+ return {selected,didReset,remaining:Math.max(0,all.length-state.questionHistory.length)};
 }
 function structuredCandidatesFor(promptId,catalog=referenceCatalog){
  const prompt=prompts.find(item=>item.id===promptId);
@@ -646,7 +615,7 @@ async function start(which="daily"){
  timer=null;countdownTimer=null;descentTimer=null;cameraAnimation=null;pendingReveal=null;
  await loadStructuredCatalog();
  const seed=which==="daily"?hash(dayKey):Math.floor(Math.random()*1e9);
- questions=shuffle(getPlayablePrompts(),rng(seed)).slice(0,7);
+ const selection=chooseUnseenQuestions(seed);questions=selection.selected;if(selection.didReset)toast("YOU HAVE PLAYED ALL 100 QUESTIONS. A NEW QUESTION CYCLE HAS STARTED.");
  answers=[];index=0;blocksDug=0;currentY=64;
  cameraOffsetY=0;targetCameraOffsetY=0;previousAnimatedDepth=0;cameraShake=0;
  cameraAnimation=null;descentTimer=null;particles=[];minedInventory={};minedOrder=[];
@@ -660,17 +629,17 @@ async function start(which="daily"){
 }
 function renderQuestion(){
  clearPendingAutocorrect();
- const q=questions[index];$("#prompt-count").textContent="PROMPT "+(index+1)+" OF 7";
+ const q=questions[index];$("#prompt-count").textContent="PROMPT "+(index+1)+" OF "+questions.length;
  $("#prompt-category").textContent=q.category;$("#prompt").textContent=q.text;
  $("#answer").value="";$("#answer").disabled=true;$("#answer-form button").disabled=true;
  $("#answer-form button").textContent="MINE";$("#timer-fill").style.width="100%";$("#timer-text").textContent="20";
  $("#depth").textContent="Y: "+currentY;$("#dug").textContent=blocksDug;
- $("#countdown-label").textContent="PROMPT "+(index+1)+" OF 7";
+ $("#countdown-label").textContent="PROMPT "+(index+1)+" OF "+questions.length;
 }
 function startQuestionCountdown(){
  clearInterval(countdownTimer);phase="countdown";countdownTimer=true;
  countdownStartedAt=performance.now();countdownValue=3;
- $("#countdown-label").textContent="PROMPT "+(index+1)+" OF 7";
+ $("#countdown-label").textContent="PROMPT "+(index+1)+" OF "+questions.length;
  $("#countdown-number").textContent="3";$("#countdown-overlay").classList.remove("hidden");
  $("#answer").disabled=true;$("#answer-form button").disabled=true;
  $("#prompt-wrap").classList.add("hidden");$("#game-bottom").classList.add("hidden");
@@ -814,13 +783,13 @@ function showReveal(r){
  $("#reveal-note").textContent=r.entry?(alias?'"'+r.raw+'" counted as '+r.entry.name+'. ': "Accepted as "+r.entry.name+". ")+(r.entry.note||"Good dig."):(r.timedOut?"Time ran out. No answer, no blocks gained.":"No answer was recorded.");
  $("#reveal-reward").textContent="+"+r.score+" BLOCKS";
  $("#reveal-rate").textContent=r.entry?"Estimated pick rate: about "+pickRate(r.entry)+"%":"No pick-rate available";
- $("#next").textContent=index===6?"SEE RESULTS":"NEXT PROMPT";
+ $("#next").textContent=index===questions.length-1?"SEE RESULTS":"NEXT PROMPT";
 }
 function pickRate(a){return Math.max(.01,Math.round((31-a.points)*10)/10)}
 function next(){
  if(phase!=="reveal"||$("#reveal").dataset.open!=="1")return;
  $("#reveal").dataset.open="0";$("#reveal").classList.add("hidden");index++;
- if(index>=7){finish();return}
+ if(index>=questions.length){finish();return}
  $("#game-bottom").classList.remove("hidden");$("#prompt-wrap").classList.remove("hidden");renderQuestion();startQuestionCountdown();
 }
 function drawHotbarPreview(targetCtx,base,ore=null){
@@ -961,7 +930,7 @@ $("#answer-form").addEventListener("submit",event=>{event.preventDefault();handl
 $("#sound").addEventListener("click",()=>{soundOn=!soundOn;state.sound=soundOn;save();$("#sound").textContent=soundOn?"♫":"♪";audioUnlock();toast(soundOn?"SOUND ON":"SOUND OFF")});
 $("#menu").addEventListener("click",()=>modal("MINELLION MENU",'<p>Seven prompts. Twenty seconds each. Every accepted answer has a fixed score.</p><button class="pixel-button" data-modal-action="how">HOW TO PLAY</button> <button class="pixel-button" data-modal-action="home">HOME</button><hr><p>Refresh the reusable answer candidate cache from Minecraft Wiki categories.</p><button class="pixel-button" data-action="wiki-sync">REFRESH / SYNC FROM WIKI</button><p id="wiki-status" class="wiki-status">'+(wikiCatalog.syncedAt?"Last sync: "+new Date(wikiCatalog.syncedAt).toLocaleString():"No wiki sync saved yet.")+'</p>'));
 document.addEventListener("click",event=>{const button=event.target.closest('[data-action="wiki-sync"]');if(button)syncWikiDatabase()});
-document.addEventListener("click",e=>{const m=e.target.closest("[data-modal]");if(m){const t=m.dataset.modal;const bodies={how:"<p>Answer seven Minecraft prompts. You have 20 seconds per prompt. Each answer has a fixed rarity and block reward. Daily prompts shuffle from the full prompt pool using the date as a seed.</p><p>Uncommon: 8-11 blocks. Rare: 12-15. Legendary: 16-19. Mythic: 20-25. One in a Minellion: 30.</p><p>Pick rates and distribution visuals are estimates, not real player statistics.</p>",modes:"<p>Today's Dig gives you seven shuffled prompts. Unlimited creates a new shuffled set. Potato Party, friends, and account sync need an online backend and are not active.</p>",friends:"<p>Friends and shared scores are not connected in this local build.</p>",account:"<p>Your progress saves in this browser. Cross-device accounts are not connected.</p>"};modal(t.toUpperCase(),bodies[t]||"")}});$("#modal-close").addEventListener("click",()=>$("#modal").classList.add("hidden"));$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")$("#modal").classList.add("hidden")});document.addEventListener("click",e=>{if(e.target.dataset.modalAction==="home"){returnHome();$("#modal").classList.add("hidden")}if(e.target.dataset.modalAction==="how")modal("HOW TO PLAY","<p>Answer seven prompts. You have 20 seconds per prompt. Every answer has a fixed rarity.</p>")});
+document.addEventListener("click",e=>{const m=e.target.closest("[data-modal]");if(m){const t=m.dataset.modal;const bodies={how:"<p>Answer up to seven Minecraft prompts. You have 20 seconds per prompt. Each answer has a fixed rarity and block reward. Daily prompts shuffle from the full prompt pool using the date as a seed.</p><p>Uncommon: 8-11 blocks. Rare: 12-15. Legendary: 16-19. Mythic: 20-25. One in a Minellion: 30.</p><p>Pick rates and distribution visuals are estimates, not real player statistics.</p>",modes:"<p>Daily and Unlimited draw up to seven shuffled prompts without repeating a question until all 100 have been played. Potato Party, friends, and account sync need an online backend and are not active.</p>",friends:"<p>Friends and shared scores are not connected in this local build.</p>",account:"<p>Your progress saves in this browser. Cross-device accounts are not connected.</p>"};modal(t.toUpperCase(),bodies[t]||"")}});$("#modal-close").addEventListener("click",()=>$("#modal").classList.add("hidden"));$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")$("#modal").classList.add("hidden")});document.addEventListener("click",e=>{if(e.target.dataset.modalAction==="home"){returnHome();$("#modal").classList.add("hidden")}if(e.target.dataset.modalAction==="how")modal("HOW TO PLAY","<p>Answer seven prompts. You have 20 seconds per prompt. Every answer has a fixed rarity.</p>")});
 $("#answer-breakdown").addEventListener("click",e=>{const b=e.target.closest("[data-expand]");if(b){const i=Number(b.dataset.expand);expanded=expanded===i?-1:i;filter="All";search="";renderBreakdown();return}const f=e.target.closest("[data-filter]");if(f){filter=f.dataset.filter;renderBreakdown();return}});
 $("#answer-breakdown").addEventListener("input",e=>{if(e.target.matches("[data-search]")){search=e.target.value;const i=Number(e.target.dataset.search),pos=e.target.selectionStart,drawer=$("#drawer-"+i);const y=drawer.scrollTop;drawer.innerHTML=drawerHtml(i);drawer.scrollTop=y;const input=drawer.querySelector("[data-search]");input.focus();input.setSelectionRange(pos,pos)}});
 $("#copy").addEventListener("click",async()=>{const text="My Minellion dig: "+blocksDug+" blocks, Y "+yAt(blocksDug)+"\n"+answers.map((a,i)=>(i+1)+". "+a.answer+" (+"+a.score+")").join("\n");try{await navigator.clipboard.writeText(text);toast("RESULT COPIED")}catch{toast("COPY NOT AVAILABLE")}});
