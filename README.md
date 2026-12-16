@@ -8,23 +8,20 @@ Open `index.html` in a modern browser, or serve the repository root with a local
 GitHub Pages: https://stepbacksteven.github.io/test/
 
 ## Gameplay and question bank
-- The game contains 100 unique, hand-curated Minecraft Java Edition prompts for version 26.4, bank version v6.
-- The bank contains 859 curated answer candidates. Each question has its own narrow answer pool, ranging from 2 to 23 answers. Small genuine categories are not padded to 100 with unrelated items.
-- Every candidate has a manually assigned score for how likely a player is to name it for that exact prompt. Scores do not use Minecraft spawn rates, loot odds, or Survival acquisition difficulty.
-- Each prompt has exactly one hand-picked One in a Minellion answer. Rarity is an informed estimate, not live player response data.
-- Daily and Unlimited share a saved question history. A prompt cannot appear again until the current 100-question cycle is exhausted. The final run in a cycle can contain fewer than seven prompts. After all 100 are used, a new cycle starts.
-- Question history is stored in this browser. Clearing site data or switching browsers/devices resets it.
-- A three-second countdown and 20-second answer timer run from performance.now() in the animation frame loop.
-- Accepted answers trigger a paced camera descent. The rarity reveal appears after the camera reaches the new depth. Timeouts reveal immediately with zero blocks.
-- The hotbar starts with nine empty slots. It records the actual terrain materials mined during that run, including ore types.
-- Browser-local streaks, best score, daily history, Knowledge Book, and question history are saved locally.
+- The new bank contains 11 distinct prompts and 1531 accepted answer candidates.
+- Every prompt has 50 to 500 unique answers. The app refuses to load any pool below 50.
+- The catalog validator rejects duplicate answers and question pairs with more than 40% Jaccard overlap.
+- Edition tags distinguish Java Edition 26.4, Bedrock Edition 26.71, and Minecraft Education 26.34 where applicable.
+- The Education chemistry prompt includes all 118 Element Constructor elements and their symbols.
+- The redstone prompt includes Lectern and accepts the typo "lecturn".
+- Points estimate likely player recall for the exact question, not item drops or measured pick rates.
+- Daily and Unlimited share question history. Prompts do not repeat until all prompts have been used. The final round can contain fewer than seven prompts.
+- History stays in this browser. Clearing site data or switching browsers/devices resets it.
 
-## Research and reference sources
-The reusable bank lives in `assets/question-bank.json`. Its five community reference cross-checks are Minecraft Wiki, Minecraft Fandom, DigMinecraft, Wikily, and MyGamesWiki. Official Mojang Java Edition 26.3 and 26.4 release notes, plus the 1.21.9 Copper Age notes, take priority for newer content. Some community catalogues lag behind Java 26.4, so older lists are used only for established mechanics and category cross-checks.
+## Research and version scope
+Each prompt stores its reference URLs in `assets/question-bank.json`. The pools cross-check Minecraft Wiki, Minecraft Fandom, and DigMinecraft where relevant pages are available. Mojang release notes take priority for new Java 26.x content. Minecraft Education's official chemistry material supports Education-specific answers. Older wiki pages may lag current updates.
 
-Java 26.3 adds Dappled Forest, Poplar trees and wood, Shelf Mushrooms, Red Shrubs, and Abandoned Camps. Java 26.4 adds Ice Caves, Frostbite, the Freezing effect, Ice Crystals, Icicles, Brittle Ice, Ice Balls, and the Flurry music disc. The bank includes these where they fit a precise prompt.
-
-Rarity is assigned within each prompt. A block can be rare to obtain but obvious to name for a question, or easy to obtain but an obscure answer to a specific prompt. “One in a Minellion” reflects expected recall for that question, not the item's in-game drop chance. No public source provides actual Minellion answer-frequency data, so values are estimates.
+Every prompt defines a vanilla category and edition/version scope. The bank excludes mods, data packs, plugins, custom names, and arbitrary player wording. A valid vanilla answer missing from a mechanic-based pool can be added after its mechanic and edition have been verified.
 
 ## Pixel rendering and terrain
 - The world uses 48px tiles with one 8x8 source grid for terrain, ore overlays, Steve, and all six mob heads. Each logical world pixel is exactly 6x6 display pixels. The old 16x16 atlas draw path is removed to prevent mixed pixel scales.
@@ -52,3 +49,20 @@ Curated rarity values and pick-rate percentages are estimates. The histogram is 
 Potato Party, friends, sign-in, cloud sync, shared leaderboards, reminders, and past-dig archives are not connected to an online backend. The prompt suggestion form currently provides local confirmation only.
 
 This is an independent fan-made project. It is not an official Minecraft product and is not approved by or associated with Mojang or Microsoft.
+
+
+## Current answer pool audit
+
+redstone_circuit: 164
+colour_families: 288
+wood_set: 241
+waterloggable_java: 157
+light_source: 99
+copper_oxidation_family: 120
+java_overworld_biome: 57
+java_mobs: 89
+education_elements: 118
+java_slabs: 101
+java_stairs: 97
+
+Total candidates: 1531. Minimum pool: 57. Maximum pool: 288. Maximum pairwise Jaccard overlap: 19.5%.
