@@ -19,11 +19,11 @@ GitHub Pages: https://stepbacksteven.github.io/test/
 
 ## Optional Minecraft Wiki sync
 Open the in-game menu and choose `Refresh / Sync from Wiki`.
-- The importer queries MediaWiki category members for Blocks, Hostile mobs, Passive mobs, Biomes, Generated structures, Status effects, and Items.
-- It tries the Minecraft Wiki first and uses Minecraft Fandom as a fallback if a category request fails or returns no pages.
+- The importer queries MediaWiki category members for Blocks, Hostile mobs, Passive mobs, Biomes, Generated structures, Status effects, Items, Enchantments, Redstone components, and Ores.
+- It tries the Minecraft Wiki first and uses Minecraft Fandom as a fallback if a category request fails or returns no pages. Categories are fetched in parallel, capped, and deduplicated.
 - Requests use MediaWiki's anonymous CORS parameter `origin=*`.
 - Imported pages are stored in localStorage and merged into future prompt draws. The original curated prompt and answer data remains unchanged.
-- New candidate rarity is assigned deterministically and stored locally, so a later sync does not change the candidate's score. Imported candidates do not receive the special One in a Minellion tier.
+- New candidate rarity is assigned deterministically and stored locally, so a later sync does not change the candidate's score. Imported candidates do not receive the special One in a Minellion tier. Invalid cached entries are ignored.
 - Wiki categories may include pages that are not suitable answers. Imported entries are labelled as candidates in their flavor note. The curated seed list remains available if both sources are offline.
 
 ## Pixel rendering and terrain
