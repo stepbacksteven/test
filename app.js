@@ -441,14 +441,29 @@ function next(){
  if(index>=7){finish();return}
  $("#game-bottom").classList.remove("hidden");$("#prompt-wrap").classList.remove("hidden");renderQuestion();startQuestionCountdown();
 }
-function renderHotbar(){
- const tileIndexes=[1,0,2,3,4,5,6,7,8],counts=Array(9).fill(0);
- for(let d=0;d<blocksDug;d++){
-  const tex=textureForDepth(d,0),tile=tex.index===undefined?(tex.cave?8:2):tex.index,slot=tileIndexes.indexOf(tile);
-  if(slot>=0)counts[slot]++;
+function drawHotbarPreview(targetCtx,key){
+ if(!targetCtx)return;
+ targetCtx.imageSmoothingEnabled=false;targetCtx.clearRect(0,0,16,16);
+ const atlasMap={dirt:0,snow_grass:1,stone:2,cobble:3};
+ if(atlasMap[key]!==undefined&&atlasReady){
+  targetCtx.drawImage(blockAtlas,(atlasMap[key]%3)*16,Math.floor(atlasMap[key]/3)*16,16,16,0,0,16,16);
+  return;
  }
- $("#hotbar").innerHTML=counts.map((n,i)=>'<div class="slot '+(i===0?"selected":"")+'"><canvas class="hotbar-sprite" width="16" height="16" data-tile="'+tileIndexes[i]+'"></canvas>'+(n?'<small>'+n+'</small>':"")+'</div>').join("");
- document.querySelectorAll(".hotbar-sprite").forEach(c=>drawAtlasSprite(c.getContext("2d"),Number(c.dataset.tile)));
+ const source=pixelTexture(key,0);
+ if(source)targetCtx.drawImage(source,0,0,8,8,0,0,16,16);
+ else{targetCtx.fillStyle="#4b5158";targetCtx.fillRect(0,0,16,16)}
+}
+function renderHotbar(){
+ const slotKeys=["snow_grass","dirt","stone","cobble","deepslate","bedrock","netherrack","nether_brick","oak_log"];
+ const counts=Array(slotKeys.length).fill(0);
+ for(let depth=0;depth<blocksDug;depth++){
+  const base=textureForDepth(depth,0).base;
+  let slot=slotKeys.indexOf(base);
+  if(slot<0)slot=2;
+  counts[slot]++;
+ }
+ $("#hotbar").innerHTML=counts.map((count,index)=>'<div class="slot '+(index===0?"selected":"")+'"><canvas class="hotbar-sprite" width="16" height="16" data-texture="'+slotKeys[index]+'"></canvas>'+(count?'<small>'+count+'</small>':"")+'</div>').join("");
+ document.querySelectorAll(".hotbar-sprite").forEach(sprite=>drawHotbarPreview(sprite.getContext("2d"),sprite.dataset.texture));
 }
 function spawnParticles(n){const base=Math.floor(ch*.62/TILE_SIZE)*TILE_SIZE;const lag=Math.min(TILE_SIZE*3,Math.max(0,targetCameraOffsetY-cameraOffsetY)*.12);const cx=Math.floor(cw/(2*TILE_SIZE))*TILE_SIZE+TILE_SIZE/2;const cy=base-TILE_SIZE+lag+TILE_SIZE/2;for(let i=0;i<n;i++)particles.push({x:cx+(Math.random()-.5)*TILE_SIZE,y:cy+(Math.random()-.5)*TILE_SIZE,vx:(Math.random()-.5)*5,vy:-Math.random()*4-1,life:30+Math.random()*25,color:["#a3a3a3","#facc15","#38bdf8","#f8fafc"][i%4]})}
 function finish(){
