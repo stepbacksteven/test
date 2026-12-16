@@ -774,25 +774,28 @@ function getWormCenter(worm,segment){
  return path.values[segment];
 }
 function isCaveTile(col,worldRow){
+ const cacheKey=col+":"+worldRow;
+ if(CAVE_TILE_CACHE.has(cacheKey))return CAVE_TILE_CACHE.get(cacheKey);
  const depth=worldRow-terrainHeight(col);
- if(depth<12||layerAt(depth).name==="Bedrock")return false;
+ if(depth<12||layerAt(depth).name==="Bedrock"){CAVE_TILE_CACHE.set(cacheKey,false);return false}
  const segment=Math.floor(depth/3);
- for(let worm=Math.floor(col/20)-1;worm<=Math.floor(col/20)+1;worm++){
+ for(let worm=Math.floor(col/10)-1;worm<=Math.floor(col/10)+1;worm++){
   const center=getWormCenter(worm,segment);
-  const width=rand(worm+col,segment+17)>.86?2:1;
-  if(Math.abs(col-center)<=width)return true;
+  const width=rand(worm+col,segment+17)>.84?2:1;
+  if(Math.abs(col-center)<=width){if(CAVE_TILE_CACHE.size>9000)CAVE_TILE_CACHE.clear();CAVE_TILE_CACHE.set(cacheKey,true);return true}
  }
- const chamberBand=Math.floor((depth-12)/17);
- for(let worm=Math.floor(col/20)-1;worm<=Math.floor(col/20)+1;worm++){
-  const centerX=worm*20+10+Math.floor((rand(worm+29,chamberBand+41)-.5)*4);
-  const centerY=18+chamberBand*17+Math.floor((rand(worm+11,chamberBand+91)-.5)*5);
+ const chamberBand=Math.floor((depth-12)/15);
+ for(let worm=Math.floor(col/10)-1;worm<=Math.floor(col/10)+1;worm++){
+  const centerX=worm*10+5+Math.floor((rand(worm+29,chamberBand+41)-.5)*3);
+  const centerY=18+chamberBand*15+Math.floor((rand(worm+11,chamberBand+91)-.5)*5);
   const dx=Math.abs(col-centerX),dy=Math.abs(depth-centerY);
-  const radiusX=3+(rand(worm,chamberBand+200)>.5?1:0);
+  const radiusX=4+(rand(worm,chamberBand+200)>.5?1:0);
   const radiusY=3+(rand(worm+5,chamberBand+210)>.5?1:0);
   const edge=dx/radiusX+dy/radiusY;
-  if(edge<1.18&&rand(col+11,depth+37)>.08)return true;
+  if(edge<1.12&&rand(col+11,depth+37)>.04){if(CAVE_TILE_CACHE.size>9000)CAVE_TILE_CACHE.clear();CAVE_TILE_CACHE.set(cacheKey,true);return true}
  }
- return false;
+ if(CAVE_TILE_CACHE.size>9000)CAVE_TILE_CACHE.clear();
+ CAVE_TILE_CACHE.set(cacheKey,false);return false;
 }
 function caveNeighbors(col,depth){
  return {
@@ -1058,7 +1061,7 @@ function drawWorld(timestamp,dt=16){
  }
  drawSurface(originX,firstCol,lastCol);
  updateMobs(16);
- const drawDepth=phase==="results"?80:blocksDug;
+ const drawDepth=phase==="results"?80:cameraSource/TILE_SIZE;
  drawShaftLighting(originX,drawDepth,firstWorldRow,lastWorldRow);
  drawDepthMarkers(firstWorldRow,lastWorldRow);
  const mobMin=firstWorldRow-2,mobMax=lastWorldRow+2;
@@ -1067,7 +1070,7 @@ function drawWorld(timestamp,dt=16){
   const x=originX+mob.col*TILE_SIZE,y=mob.depth*TILE_SIZE;
   drawGridSprite(mob.kind,x,y,TILE_SIZE);
  }
- const playerY=(drawDepth-1)*TILE_SIZE;
+ const playerY=cameraSource-TILE_SIZE;
  drawSteveHead(ctx,originX,playerY,TILE_SIZE);
  ctx.restore();
  if(cameraOffsetY<TILE_SIZE*8){
