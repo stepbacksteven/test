@@ -230,17 +230,18 @@ document.addEventListener("error",event=>{
 function validatePromptCatalog(){
  const ranges={"Uncommon":[8,11],"Rare":[12,15],"Legendary":[16,19],"Mythic":[20,25],"One in a Minellion":[30,30]};
  for(const prompt of prompts){
-  const rares=prompt.answers.filter(a=>a.tier==="One in a Minellion");
-  if(rares.length!==1||rares[0].id!==prompt.special)throw new Error("Each prompt must contain exactly its manually assigned One in a Minellion answer: "+prompt.id);
-  const ids=prompt.answers.map(a=>a.id);
-  if(new Set(ids).size!==ids.length)throw new Error("Duplicate answer id in prompt: "+prompt.id);
-  for(const answer of prompt.answers){
-   const range=ranges[answer.tier];
-   if(!range||answer.points<range[0]||answer.points>range[1])throw new Error("Invalid rarity score for "+answer.name+" in "+prompt.id);
-  }
+  if(prompt.answers.length<50||prompt.answers.length>500)throw new Error("Every question must have 50-500 answers: "+prompt.id);
+  const specials=prompt.answers.filter(a=>a.tier==="One in a Minellion");
+  if(specials.length!==1||specials[0].id!==prompt.special)throw new Error("Each question needs one matching special answer: "+prompt.id);
+  const ids=prompt.answers.map(a=>a.id),names=prompt.answers.map(a=>normalize(a.name));
+  if(new Set(ids).size!==ids.length||new Set(names).size!==names.length)throw new Error("Duplicate answer name or ID: "+prompt.id);
+  for(const answer of prompt.answers){const range=ranges[answer.tier];if(!range||answer.points<range[0]||answer.points>range[1])throw new Error("Invalid rarity score for "+answer.name+" in "+prompt.id);}
+ }
+ for(let i=0;i<prompts.length;i++)for(let j=i+1;j<prompts.length;j++){
+  const a=new Set(prompts[i].answers.map(x=>normalize(x.name))),b=new Set(prompts[j].answers.map(x=>normalize(x.name)));let shared=0;for(const x of a)if(b.has(x))shared++;
+  if(shared/(a.size+b.size-shared)>0.4)throw new Error("Question pools overlap by over 40%: "+prompts[i].id+" / "+prompts[j].id);
  }
 }
-validatePromptCatalog();
 
 const tierColors={"Uncommon":"#4ade80","Rare":"#38bdf8","Legendary":"#f59e0b","Mythic":"#e879f9","One in a Minellion":"#facc15"};
 let state=load(),wikiCatalog=loadWikiCatalog(),mode="daily",questions=[],answers=[],index=0,blocksDug=0,seconds=20,timer=null,startedAt=0,countdownStartedAt=0,countdownValue=3,timerStartedAt=0,lastTimerDisplay=20,cameraOffsetY=0,targetCameraOffsetY=0,currentY=64,cameraShake=0,previousAnimatedDepth=0,particles=[],audio=null,expanded=-1,filter="All",search="",minedInventory={},minedOrder=[],soundOn=state.sound!==false,dayKey="",phase="home",referenceCatalog=null,referenceCatalogPromise=null,structuredRemotePromises=new Map(),countdownTimer=null,descentTimer=null,cameraAnimation=null,pendingReveal=null,pendingAutocorrect=null,dailyButtonDate="";
@@ -279,51 +280,39 @@ function candidateRarityScore(candidate){
 }
 function buildQuestionAnswers(prompt,candidates,sourceVersion){
  const byName=new Map(),byId=new Set();
- for(const c of candidates||[]){
-  const name=String(c?.name||"").trim(),id=String(c?.id||"").trim(),key=normalize(name);
-  if(!id||!name||!key||byName.has(key)||byId.has(id))throw Error("Duplicate or invalid answer in "+prompt.id+": "+name);
-  byName.set(key,c);byId.add(id);
- }
- const unique=[...byName.values()];
- const specials=unique.filter(c=>Number(c.points)===30);
- if(unique.length<2||specials.length!==1||specials[0].id!==prompt.special)throw Error("Invalid curated answers for "+prompt.id);
+ for(const c of candidates||[]){const name=String(c?.name||"").trim(),id=String(c?.id||"").trim(),key=normalize(name);if(!id||!name||!key||byName.has(key)||byId.has(id))throw Error("Duplicate or invalid answer in "+prompt.id+": "+name);byName.set(key,c);byId.add(id);}
+ const unique=[...byName.values()],specials=unique.filter(c=>Number(c.points)===30);
+ if(unique.length<50||unique.length>500||specials.length!==1||specials[0].id!==prompt.special)throw Error("Question must contain 50-500 unique answers and one matching special: "+prompt.id);
  const answers=unique.map(c=>{
-  const points=Number(c.points);
-  const tier=points===30?"One in a Minellion":points<=11&&points>=8?"Uncommon":points<=15&&points>=12?"Rare":points<=19&&points>=16?"Legendary":points<=25&&points>=20?"Mythic":null;
+  const points=Number(c.points),tier=points===30?"One in a Minellion":points>=8&&points<=11?"Uncommon":points>=12&&points<=15?"Rare":points>=16&&points<=19?"Legendary":points>=20&&points<=25?"Mythic":null;
   if(!tier)throw Error("Invalid rarity score for "+c.name+" in "+prompt.id);
-  const aliases=Array.isArray(c.aliases)?c.aliases.slice(0,12).map(String):[];
-  const spaced=String(c.id).replace(/_/g," ");
-  if(normalize(spaced)!==normalize(c.name))aliases.push(spaced);
-  return {id:c.id,name:c.name,tier,points,aliases:[...new Set(aliases)],icon:c.icon||"▧",note:String(c.rarityReason||"Prompt-specific rarity estimate."),source:"Curated Java Edition 26.4 bank. See question-bank.json for references."};
+  const aliases=Array.isArray(c.aliases)?c.aliases.slice(0,20).map(String):[],spaced=String(c.id).replace(/_/g," ");if(normalize(spaced)!==normalize(c.name))aliases.push(spaced);
+  const ed=Array.isArray(c.editions)?c.editions:[],edNote=ed.length?"Edition: "+ed.join(", ")+".":"",verNote=c.versionNote?"Version: "+c.versionNote+".":"";
+  return {id:c.id,name:c.name,tier,points,aliases:[...new Set(aliases)],icon:c.icon||"▧",note:[String(c.rarityReason||"Prompt-specific recall estimate."),edNote,verNote].filter(Boolean).join(" "),editions:ed,versionNote:String(c.versionNote||""),source:"Version-aware vanilla bank. See question-bank.json for references."};
  });
  const names=new Set(answers.map(a=>normalize(a.name))),owners=new Map();
- for(const a of answers)for(const alias of a.aliases){const k=normalize(alias);if(!k||names.has(k))continue;if(!owners.has(k))owners.set(k,new Set());owners.get(k).add(a.id)}
- for(const a of answers)a.aliases=[...new Set(a.aliases)].filter(alias=>{const k=normalize(alias),set=owners.get(k);return !!k&&!names.has(k)&&set?.size===1&&set.has(a.id)});
+ for(const a of answers)for(const alias of a.aliases){const key=normalize(alias);if(!key||names.has(key))continue;if(!owners.has(key))owners.set(key,new Set());owners.get(key).add(a.id);}
+ for(const a of answers)a.aliases=[...new Set(a.aliases)].filter(alias=>{const key=normalize(alias),set=owners.get(key);return !!key&&!names.has(key)&&set?.size===1&&set.has(a.id);});
  return answers;
 }
 async function loadQuestionBank(){
  if(questionBank)return questionBank;
  if(!questionBankPromise){
   questionBankPromise=(async()=>{
-   const response=await fetch("assets/question-bank.json?v=20261215-100-hand-curated-v6",{cache:"no-store"});
+   const response=await fetch("assets/question-bank.json?v=20261216-version-aware-v7",{cache:"no-store"});
    if(!response.ok)throw new Error("Question bank returned HTTP "+response.status);
    const data=await response.json();
-   if(data?.schemaVersion!==1||!Array.isArray(data.prompts)||data.prompts.length!==100||!data.pools)throw new Error("The 100-question bank is incomplete.");
+   if(data?.schemaVersion!==1||!Array.isArray(data.prompts)||data.prompts.length<7||!data.pools||data.minimumAnswersPerQuestion!==50||data.maximumAnswersPerQuestion!==500)throw new Error("Question bank incomplete or invalid answer limits.");
    const ids=new Set(),texts=new Set();
    const loaded=data.prompts.map(prompt=>{
-    const id=String(prompt.id||"");
-    const text=String(prompt.text||"").trim();
-    if(!id||!text||ids.has(id)||texts.has(normalize(text)))throw new Error("Duplicate or invalid question: "+id);
-    ids.add(id);texts.add(normalize(text));
+    const id=String(prompt.id||""),qText=String(prompt.text||"").trim();
+    if(!id||!qText||ids.has(id)||texts.has(normalize(qText)))throw new Error("Duplicate or invalid question: "+id);
+    ids.add(id);texts.add(normalize(qText));
     const pool=data.pools[prompt.pool];
-    if(!Array.isArray(pool)||pool.length<2)throw new Error("Curated answer pool missing or too small for "+id);
-    return {...prompt,answers:buildQuestionAnswers(prompt,pool,data.baseRegistryVersion||data.sourceVersion||"26.1")};
+    if(!Array.isArray(pool)||pool.length<50||pool.length>500||prompt.answerCount!==pool.length)throw new Error("Question must have 50-500 answers: "+id);
+    return {...prompt,answers:buildQuestionAnswers(prompt,pool,data.bankVersion)};
    });
-   if(loaded.some(prompt=>prompt.answers.length<2))throw new Error("Every question must have at least two curated accepted answers.");
-   prompts.splice(0,prompts.length,...loaded);
-   validatePromptCatalog();
-   questionBank=data;
-   return data;
+   prompts.splice(0,prompts.length,...loaded);validatePromptCatalog();questionBank=data;return data;
   })().catch(error=>{questionBankPromise=null;throw error});
  }
  return questionBankPromise;
@@ -613,9 +602,10 @@ async function start(which="daily"){
  mode=which;phase="loading";
  clearInterval(timer);clearInterval(countdownTimer);clearTimeout(descentTimer);
  timer=null;countdownTimer=null;descentTimer=null;cameraAnimation=null;pendingReveal=null;
+ try{await loadQuestionBank()}catch(error){console.error("Question bank validation failed",error);phase="home";toast("QUESTION BANK FAILED TO LOAD. PLEASE RELOAD.");return;}
  await loadStructuredCatalog();
  const seed=which==="daily"?hash(dayKey):Math.floor(Math.random()*1e9);
- const selection=chooseUnseenQuestions(seed);questions=selection.selected;if(selection.didReset)toast("YOU HAVE PLAYED ALL 100 QUESTIONS. A NEW QUESTION CYCLE HAS STARTED.");
+ const selection=chooseUnseenQuestions(seed);questions=selection.selected;if(selection.didReset)toast("YOU HAVE PLAYED ALL QUESTIONS. A NEW QUESTION CYCLE HAS STARTED.");
  answers=[];index=0;blocksDug=0;currentY=64;
  cameraOffsetY=0;targetCameraOffsetY=0;previousAnimatedDepth=0;cameraShake=0;
  cameraAnimation=null;descentTimer=null;particles=[];minedInventory={};minedOrder=[];
