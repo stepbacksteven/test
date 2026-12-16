@@ -243,10 +243,24 @@ function validatePromptCatalog(){
 validatePromptCatalog();
 
 const tierColors={"Uncommon":"#4ade80","Rare":"#38bdf8","Legendary":"#f59e0b","Mythic":"#e879f9","One in a Minellion":"#facc15"};
-let state=load(),wikiCatalog=loadWikiCatalog(),mode="daily",questions=[],answers=[],index=0,blocksDug=0,seconds=20,timer=null,startedAt=0,countdownStartedAt=0,countdownValue=3,timerStartedAt=0,lastTimerDisplay=20,cameraOffsetY=0,targetCameraOffsetY=0,currentY=64,cameraShake=0,previousAnimatedDepth=0,particles=[],audio=null,expanded=-1,filter="All",search="",minedInventory={},minedOrder=[],soundOn=state.sound!==false,dayKey="",phase="home",referenceCatalog=null,referenceCatalogPromise=null,structuredRemotePromises=new Map(),countdownTimer=null,descentTimer=null,cameraAnimation=null,pendingReveal=null;
+let state=load(),wikiCatalog=loadWikiCatalog(),mode="daily",questions=[],answers=[],index=0,blocksDug=0,seconds=20,timer=null,startedAt=0,countdownStartedAt=0,countdownValue=3,timerStartedAt=0,lastTimerDisplay=20,cameraOffsetY=0,targetCameraOffsetY=0,currentY=64,cameraShake=0,previousAnimatedDepth=0,particles=[],audio=null,expanded=-1,filter="All",search="",minedInventory={},minedOrder=[],soundOn=state.sound!==false,dayKey="",phase="home",referenceCatalog=null,referenceCatalogPromise=null,structuredRemotePromises=new Map(),countdownTimer=null,descentTimer=null,cameraAnimation=null,pendingReveal=null,pendingAutocorrect=null,dailyButtonDate="";
 const today=()=>new Date().toISOString().slice(0,10);
-function load(){try{return {...{best:0,bestStreak:0,streak:0,lastDay:"",days:0,history:{},knowledge:{},sound:true},...JSON.parse(localStorage.getItem(STORE)||"{}")}}catch{return {best:0,streak:0,lastDay:"",days:0,history:{},knowledge:{},sound:true}}}
+function load(){try{return {...{best:0,bestStreak:0,streak:0,lastDay:"",days:0,history:{},dailyAttempts:{},knowledge:{},sound:true},...JSON.parse(localStorage.getItem(STORE)||"{}")}}catch{return {best:0,streak:0,lastDay:"",days:0,history:{},dailyAttempts:{},knowledge:{},sound:true}}}
 function save(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch{}}
+function hasUsedDaily(date=today()){
+ const latest=load();
+ return state.history?.[date]!==undefined||latest.history?.[date]!==undefined||
+  !!state.dailyAttempts?.[date]||!!latest.dailyAttempts?.[date];
+}
+function refreshDailyButton(){
+ const button=$("#start");if(!button)return;
+ const date=today(),used=hasUsedDaily(date);
+ const complete=state.history?.[date]!==undefined||load().history?.[date]!==undefined;
+ dailyButtonDate=date;button.disabled=used;
+ button.textContent=used?(complete?"TODAY'S DIG COMPLETE":"DAILY ATTEMPT USED"):"START TODAY'S DIG";
+ button.title=used?"Your daily attempt has already been used. A new one is available at 00:00 UTC.":"One daily attempt per UTC date.";
+}
+window.addEventListener("storage",event=>{if(event.key===STORE){state=load();refreshDailyButton()}});
 
 let questionBank=null,questionBankPromise=null;
 function candidateRarityScore(candidate){
@@ -616,16 +630,36 @@ function layerAt(depth){return layers.find(l=>depth>=l.start&&depth<=l.end)||lay
 function yAt(b){return 64-b}
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.add("hidden"));$("#"+id).classList.remove("hidden");document.body.dataset.screen=id}
 async function start(which="daily"){
- clearInterval(timer);clearInterval(countdownTimer);clearTimeout(descentTimer);timer=null;countdownTimer=null;descentTimer=null;cameraAnimation=null;pendingReveal=null;
- mode=which;dayKey=today();await loadStructuredCatalog();const seed=which==="daily"?hash(dayKey):Math.floor(Math.random()*1e9);
- questions=shuffle(getPlayablePrompts(),rng(seed)).slice(0,7);answers=[];index=0;blocksDug=0;currentY=64;
- cameraOffsetY=0;targetCameraOffsetY=0;previousAnimatedDepth=0;cameraShake=0;cameraAnimation=null;descentTimer=null;particles=[];minedInventory={};minedOrder=[];MOB_ENTITIES.length=0;MOB_SPAWNED.clear();mobMoveAccumulator=0;mobStep=0;resetSurfaceMobs();
+ if(phase!=="home"&&phase!=="results")return;
+ clearPendingAutocorrect();
+ if(which==="daily"){
+  const requestedDay=today();state=load();
+  if(hasUsedDaily(requestedDay)){
+   refreshDailyButton();toast("TODAY'S DAILY ATTEMPT HAS ALREADY BEEN USED");return;
+  }
+  dayKey=requestedDay;state.dailyAttempts??={};
+  state.dailyAttempts[dayKey]={status:"started",startedAt:new Date().toISOString()};
+  save();refreshDailyButton();
+ }else dayKey=today();
+ mode=which;phase="loading";
+ clearInterval(timer);clearInterval(countdownTimer);clearTimeout(descentTimer);
+ timer=null;countdownTimer=null;descentTimer=null;cameraAnimation=null;pendingReveal=null;
+ await loadStructuredCatalog();
+ const seed=which==="daily"?hash(dayKey):Math.floor(Math.random()*1e9);
+ questions=shuffle(getPlayablePrompts(),rng(seed)).slice(0,7);
+ answers=[];index=0;blocksDug=0;currentY=64;
+ cameraOffsetY=0;targetCameraOffsetY=0;previousAnimatedDepth=0;cameraShake=0;
+ cameraAnimation=null;descentTimer=null;particles=[];minedInventory={};minedOrder=[];
+ MOB_ENTITIES.length=0;MOB_SPAWNED.clear();mobMoveAccumulator=0;mobStep=0;resetSurfaceMobs();
  layerQueue.length=0;layerToastActive=false;$("#layer-toast").classList.remove("show");
- $("#descent-callout").classList.add("hidden");$("#descent-callout").classList.remove("active");$("#countdown-overlay").classList.add("hidden");
+ $("#descent-callout").classList.add("hidden");$("#descent-callout").classList.remove("active");
+ $("#countdown-overlay").classList.add("hidden");
  phase="countdown";show("game");$("#reveal").classList.add("hidden");$("#reveal").dataset.open="0";
- $("#game-bottom").classList.remove("hidden");$("#prompt-wrap").classList.remove("hidden");renderHotbar();renderQuestion();startQuestionCountdown();audioUnlock();
+ $("#game-bottom").classList.remove("hidden");$("#prompt-wrap").classList.remove("hidden");
+ renderHotbar();renderQuestion();startQuestionCountdown();audioUnlock();
 }
 function renderQuestion(){
+ clearPendingAutocorrect();
  const q=questions[index];$("#prompt-count").textContent="PROMPT "+(index+1)+" OF 7";
  $("#prompt-category").textContent=q.category;$("#prompt").textContent=q.text;
  $("#answer").value="";$("#answer").disabled=true;$("#answer-form button").disabled=true;
@@ -673,8 +707,73 @@ function updateQuestionTimer(now){
 }
 function normalize(s){return String(s||"").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g,"")}
 function matchAnswer(raw,q){const n=normalize(raw);return q.answers.find(a=>[a.name,...a.aliases].some(v=>normalize(v)===n))||null}
+function editDistanceWithin(a,b,limit){
+ if(Math.abs(a.length-b.length)>limit)return limit+1;
+ let previous=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){
+  const current=new Array(b.length+1);current[0]=i;let rowMinimum=current[0];
+  for(let j=1;j<=b.length;j++){
+   current[j]=Math.min(current[j-1]+1,previous[j]+1,previous[j-1]+(a[i-1]===b[j-1]?0:1));
+   if(current[j]<rowMinimum)rowMinimum=current[j];
+  }
+  if(rowMinimum>limit)return limit+1;
+  previous=current;
+ }
+ return previous[b.length];
+}
+function fuzzyVariantScore(query,variant){
+ const target=normalize(variant);if(!target||query===target)return -1;
+ if(query.length>=4&&target.startsWith(query))return .82+.16*(query.length/target.length);
+ if(query.length>=5&&target.includes(query)&&target.length-query.length<=7)return .77+.11*(query.length/target.length);
+ const maxEdits=query.length<=5?1:query.length<=9?2:query.length<=14?3:Math.min(4,Math.ceil(query.length*.18));
+ const distance=editDistanceWithin(query,target,maxEdits);
+ if(distance<=maxEdits){
+  const similarity=1-distance/Math.max(query.length,target.length);
+  if(similarity>=.76)return similarity;
+ }
+ if(query.length>=4){
+  const tokens=String(variant).toLowerCase().normalize("NFKD").match(/[a-z0-9]+/g)||[];
+  let tokenScore=-1;
+  for(const token of tokens){
+   if(Math.abs(query.length-token.length)>1)continue;
+   const tokenDistance=editDistanceWithin(query,token,1);
+   if(tokenDistance<=1){
+    const similarity=1-tokenDistance/Math.max(query.length,token.length);
+    const extraWordsLength=Math.max(0,target.length-token.length);
+    tokenScore=Math.max(tokenScore,.76+.14*similarity-Math.min(.095,extraWordsLength*.015));
+   }
+  }
+  if(tokenScore>0)return tokenScore;
+ }
+ return -1;
+}
+function findClosestAnswer(raw,q){
+ const query=normalize(raw);if(query.length<4)return null;
+ const ranked=[];
+ for(const answer of q.answers){
+  let score=-1;
+  for(const variant of [answer.name,...(answer.aliases||[])])score=Math.max(score,fuzzyVariantScore(query,variant));
+  if(score>=.78)ranked.push({answer,score});
+ }
+ ranked.sort((a,b)=>b.score-a.score||(a.answer.points||30)-(b.answer.points||30));
+ const best=ranked[0],second=ranked[1];
+ if(!best||second&&best.score-second.score<.018)return null;
+ return best.answer;
+}
+function clearPendingAutocorrect(){
+ pendingAutocorrect=null;const tip=$("#autocorrect-tip");if(tip)tip.hidden=true;
+}
+function showPendingAutocorrect(original,answer){
+ pendingAutocorrect={originalInput:original,suggestedAnswer:answer.name,answerId:answer.id};
+ $("#autocorrect-original").textContent='"'+original+'"';
+ $("#autocorrect-suggested").textContent=answer.name;
+ $("#autocorrect-tip").hidden=false;
+ const input=$("#answer");input.value=answer.name;input.focus();
+ input.setSelectionRange(input.value.length,input.value.length);
+}
 function finishAnswer(entry,raw="",timeout=false){
  if(phase!=="answering")return;
+ clearPendingAutocorrect();
  clearInterval(timer);timer=null;
  const q=questions[index],record={prompt:q.text,category:q.category,entry,raw,answer:entry?entry.name:(timeout?"No answer":raw),
  score:entry?entry.points:0,tier:entry?entry.tier:"No answer",timedOut:timeout};
@@ -761,19 +860,27 @@ function renderHotbar(){
 function spawnParticles(n){const base=Math.floor(ch*.62/TILE_SIZE)*TILE_SIZE;const lag=Math.min(TILE_SIZE*3,Math.max(0,targetCameraOffsetY-cameraOffsetY)*.12);const cx=Math.floor(cw/(2*TILE_SIZE))*TILE_SIZE+TILE_SIZE/2;const cy=base-TILE_SIZE+lag+TILE_SIZE/2;for(let i=0;i<n;i++)particles.push({x:cx+(Math.random()-.5)*TILE_SIZE,y:cy+(Math.random()-.5)*TILE_SIZE,vx:(Math.random()-.5)*5,vy:-Math.random()*4-1,life:30+Math.random()*25,color:["#a3a3a3","#facc15","#38bdf8","#f8fafc"][i%4]})}
 function finish(){
  clearInterval(timer);clearInterval(countdownTimer);timer=null;countdownTimer=null;phase="results";
+ clearPendingAutocorrect();
  $("#countdown-overlay").classList.add("hidden");$("#descent-callout").classList.add("hidden");
- targetCameraOffsetY=blocksDug*TILE_SIZE;const total=blocksDug,depth=yAt(total),layer=layerAt(total);
- $("#day-label").textContent=mode==="daily"?"DAY "+Math.max(1,Math.floor((Date.now()-Date.UTC(2026,10,7))/DAY)+1)+" COMPLETE":"UNLIMITED DIG COMPLETE";
+ targetCameraOffsetY=blocksDug*TILE_SIZE;
+ const total=blocksDug,depth=yAt(total),layer=layerAt(total);
+ const date=mode==="daily"?(dayKey||today()):today();
+ const dayNumber=Math.max(1,Math.floor((Date.parse(date+"T00:00:00Z")-Date.UTC(2026,10,7))/DAY)+1);
+ $("#day-label").textContent=mode==="daily"?"DAY "+dayNumber+" COMPLETE":"UNLIMITED DIG COMPLETE";
  $("#total").textContent=total;$("#final-depth").textContent="Y "+depth+" · "+layer.name.toUpperCase();
- const date=today();
- if(mode==="daily"&&state.history[date]===undefined){
-  const yest=new Date(Date.now()-DAY).toISOString().slice(0,10);
-  state.streak=state.lastDay===yest?state.streak+1:1;state.lastDay=date;state.days++;
-  state.bestStreak=Math.max(state.bestStreak,state.streak);
+ if(mode==="daily"){
+  state.history??={};state.dailyAttempts??={};
+  if(state.history[date]===undefined){
+   const yesterday=new Date(Date.parse(date+"T00:00:00Z")-DAY).toISOString().slice(0,10);
+   state.streak=state.lastDay===yesterday?state.streak+1:1;
+   state.lastDay=date;state.days++;
+   state.bestStreak=Math.max(state.bestStreak,state.streak);
+   state.history[date]={total,answers:answers.map(a=>({answer:a.answer,score:a.score,tier:a.tier}))};
+  }
+  state.dailyAttempts[date]={...(state.dailyAttempts[date]||{}),status:"complete",completedAt:new Date().toISOString()};
  }
- state.best=Math.max(state.best,total);
- if(mode==="daily")state.history[date]={total,answers:answers.map(a=>({answer:a.answer,score:a.score,tier:a.tier}))};
- save();$("#streak").textContent=state.streak;$("#book-count").textContent=Object.keys(state.knowledge).length;
+ state.best=Math.max(state.best,total);save();refreshDailyButton();
+ $("#streak").textContent=state.streak;$("#book-count").textContent=Object.keys(state.knowledge).length;
  renderHistogram(total);renderShafts();renderLayers(total);renderBreakdown();renderStats(total,depth);show("results");
 }
 function renderHistogram(total){
@@ -823,7 +930,34 @@ function modal(title,body){$("#modal-content").innerHTML="<h2>"+title+"</h2>"+bo
 function audioUnlock(){if(!soundOn)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume()}catch{}}
 function tone(freq,dur,type="square",vol=.045,delay=0){if(!soundOn||!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(freq,audio.currentTime+delay);g.gain.setValueAtTime(vol,audio.currentTime+delay);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+delay+dur);o.connect(g);g.connect(audio.destination);o.start(audio.currentTime+delay);o.stop(audio.currentTime+delay+dur)}
 function playSound(k){if(k==="break"){tone(115,.07,"square",.07);tone(75,.08,"triangle",.04,.04);tone(180,.05,"square",.025,.1)}else if(k==="xp"){tone(660,.12,"sine",.04);tone(880,.18,"sine",.035,.1)}else if(k==="layer"){tone(440,.16,"square",.04);tone(554,.16,"square",.04,.12);tone(659,.25,"square",.04,.24)}else if(k==="xp"){tone(660,.12,"sine",.04);tone(880,.18,"sine",.035,.1)}else tone(100,.12,"triangle",.025)}
-$("#start").addEventListener("click",()=>start("daily"));$("#unlimited").addEventListener("click",()=>start("unlimited"));$("#mode-unlimited").addEventListener("click",()=>start("unlimited"));$("#play-again").addEventListener("click",()=>start("unlimited"));$("#next").addEventListener("click",next);$("#answer-form").addEventListener("submit",e=>{e.preventDefault();if(timer===null||phase!=="answering")return;if(performance.now()-timerStartedAt>=20000){timer=null;finishAnswer(null,"",true);return}const raw=$("#answer").value.trim();if(!raw){toast("TYPE AN ANSWER FIRST");return}const entry=matchAnswer(raw,questions[index]);if(!entry){toast("THAT ANSWER IS NOT IN THIS PROMPT'S CURATED LIST");return}clearInterval(timer);timer=null;finishAnswer(entry,raw,false);playSound("xp")});
+function handleAnswerSubmission(){
+ if(timer===null||phase!=="answering")return;
+ if(performance.now()-timerStartedAt>=20000){timer=null;finishAnswer(null,"",true);return}
+ const input=$("#answer"),raw=input.value.trim();
+ if(!raw){toast("TYPE AN ANSWER FIRST");return}
+ const question=questions[index],exact=matchAnswer(raw,question);
+ if(pendingAutocorrect&&normalize(raw)===normalize(pendingAutocorrect.suggestedAnswer)){
+  const confirmed=exact||question.answers.find(answer=>answer.id===pendingAutocorrect.answerId);
+  if(confirmed){
+   clearPendingAutocorrect();clearInterval(timer);timer=null;
+   finishAnswer(confirmed,confirmed.name,false);playSound("xp");return;
+  }
+ }
+ clearPendingAutocorrect();
+ if(exact){
+  clearInterval(timer);timer=null;finishAnswer(exact,raw,false);playSound("xp");return;
+ }
+ const suggestion=findClosestAnswer(raw,question);
+ if(suggestion){showPendingAutocorrect(raw,suggestion);return}
+ toast("THAT ANSWER IS NOT IN THIS PROMPT'S CURATED LIST");
+}
+$("#start").addEventListener("click",()=>start("daily"));
+$("#unlimited").addEventListener("click",()=>start("unlimited"));
+$("#mode-unlimited").addEventListener("click",()=>start("unlimited"));
+$("#play-again").addEventListener("click",()=>start("unlimited"));
+$("#next").addEventListener("click",next);
+$("#answer").addEventListener("input",()=>{if(pendingAutocorrect)clearPendingAutocorrect()});
+$("#answer-form").addEventListener("submit",event=>{event.preventDefault();handleAnswerSubmission()});
 $("#sound").addEventListener("click",()=>{soundOn=!soundOn;state.sound=soundOn;save();$("#sound").textContent=soundOn?"♫":"♪";audioUnlock();toast(soundOn?"SOUND ON":"SOUND OFF")});
 $("#menu").addEventListener("click",()=>modal("MINELLION MENU",'<p>Seven prompts. Twenty seconds each. Every accepted answer has a fixed score.</p><button class="pixel-button" data-modal-action="how">HOW TO PLAY</button> <button class="pixel-button" data-modal-action="home">HOME</button><hr><p>Refresh the reusable answer candidate cache from Minecraft Wiki categories.</p><button class="pixel-button" data-action="wiki-sync">REFRESH / SYNC FROM WIKI</button><p id="wiki-status" class="wiki-status">'+(wikiCatalog.syncedAt?"Last sync: "+new Date(wikiCatalog.syncedAt).toLocaleString():"No wiki sync saved yet.")+'</p>'));
 document.addEventListener("click",event=>{const button=event.target.closest('[data-action="wiki-sync"]');if(button)syncWikiDatabase()});
@@ -835,6 +969,7 @@ $("#share").addEventListener("click",async()=>{const data={title:"My Minellion d
 $("#challenge").addEventListener("click",()=>$("#share").click());$("#remind").addEventListener("click",()=>toast("DAILY RESET IS AT 00:00 UTC"));function returnHome(){
  clearInterval(timer);clearInterval(countdownTimer);clearTimeout(descentTimer);
  timer=null;countdownTimer=null;descentTimer=null;cameraAnimation=null;pendingReveal=null;phase="home";
+ clearPendingAutocorrect();refreshDailyButton();
  blocksDug=0;currentY=64;cameraOffsetY=0;targetCameraOffsetY=0;previousAnimatedDepth=0;
  resetSurfaceMobs();
  layerQueue.length=0;layerToastActive=false;$("#layer-toast").classList.remove("show");
@@ -1529,6 +1664,7 @@ function updateCamera(dt){
  if(cameraOffsetY===targetCameraOffsetY){currentY=64-blocksDug;const depthEl=$("#depth");if(depthEl)depthEl.textContent="Y: "+currentY}
 }
 function loop(timestamp){
+ if(dailyButtonDate!==today())refreshDailyButton();
  const now=performance.now();
  const dt=lastFrame?Math.min(100,Math.max(0,timestamp-lastFrame)):16;lastFrame=timestamp;
  updateCountdown(now);updateQuestionTimer(now);updateCamera(dt);drawWorld(timestamp,dt);
@@ -1545,6 +1681,7 @@ function loop(timestamp){
  requestAnimationFrame(loop);
 }
 window.getDigState=()=>({blocksDug,currentY,cameraOffsetY,targetCameraOffsetY,tileSize:TILE_SIZE,phase});
+refreshDailyButton();
 resetSurfaceMobs();
 window.addEventListener("resize",()=>{
  if(phase==="home")resetSurfaceMobs();
