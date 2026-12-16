@@ -19,7 +19,7 @@ const prompts=[
  {id:"nether",category:"BIOMES",wikiCategory:"Nether biomes",text:"Name a biome found in the Nether.",special:"soul_sand_valley",answers:[
  A("Nether Wastes","Uncommon",9,[],"▦"),A("Crimson Forest","Rare",13,[],"♣"),A("Warped Forest","Legendary",18,[],"♣"),A("Soul Sand Valley","One in a Minellion",30,[],"♧"),A("Basalt Deltas","Mythic",23,[],"▧")
  ]},
- {id:"villager",category:"MOBS",text:"Name a mob that can trade with you.",special:"wandering_trader",answers:[
+ {id:"villager",category:"MOBS",wikiCategory:"Villagers",text:"Name a mob that can trade with you.",special:"wandering_trader",answers:[
  A("Villager","Uncommon",9,[],"☺"),A("Wandering Trader","One in a Minellion",30,[],"♙"),A("Piglin","Rare",13,[],"♟"),A("Armorer Villager","Legendary",18,["armorer"],"♙"),A("Librarian","Mythic",23,[],"▤"),A("Toolsmith","Rare",14,[],"⚒"),A("Weaponsmith","Legendary",19,[],"⚔"),A("Cleric","Mythic",22,[],"✚")
  ]},
  {id:"food",category:"FOOD",wikiCategory:"Food",text:"Name a food item that gives a special effect or benefit.",special:"enchanted_golden_apple",answers:[
@@ -404,48 +404,103 @@ async function fetchWikiCategory(endpoint,category){
   continuation=data?.continue?.cmcontinue||null;rounds++;
  }while(continuation&&rounds<3);
  const unique=[...new Set(titles)];
- if(!unique.length)throw new Error("No pages returned for Category:"+category);
  return unique.slice(0,1200);
 }
+const STRUCTURED_REMOTE_FILE={
+ light:"blocks",nether:"biomes",food:"foods",wood:"blocks",enchant:"enchantments",
+ ocean:"entities",redstone:"blocks",cave:"blocks",blocks_general:"blocks",
+ hostile_mobs:"entities",passive_mobs:"entities",biomes_general:"biomes",
+ status_effects:"effects",items_general:"items"
+};
 async function syncWikiDatabase(){
  const button=document.querySelector('[data-action="wiki-sync"]'),status=$("#wiki-status");
  if(button)button.disabled=true;
- if(status)status.textContent="FETCHING WIKI CATEGORIES...";
- let added=0,success=0;const errors=[];
- const targets=prompts.filter(p=>p.wikiCategory);
- const results=await Promise.all(targets.map(async prompt=>{
-  for(const endpoint of WIKI_ENDPOINTS){
-   try{
-    const titles=await fetchWikiCategory(endpoint,prompt.wikiCategory);
-    return {prompt,titles,sourceName:endpoint.name};
-   }catch(error){errors.push(endpoint.name+" / "+prompt.wikiCategory+": "+error.message)}
+ if(status)status.textContent="LOADING BUNDLED MINECRAFT DATA...";
+ let added=0,verifiedWiki=0,structuredChecks=0,success=0;
+ const errors=[];
+ try{
+  const catalog=await loadStructuredCatalog();
+  if(!catalog)throw new Error("Bundled Minecraft reference data could not be loaded.");
+  const targets=prompts.filter(p=>p.wikiCategory);
+  if(status)status.textContent="CHECKING "+targets.length+" CATEGORIES AGAINST TWO WIKIS AND STRUCTURED DATA...";
+  const results=[];
+  let cursor=0;
+  const worker=async()=>{
+   while(cursor<targets.length){
+    const prompt=targets[cursor++];
+    const fileName=STRUCTURED_REMOTE_FILE[prompt.id]||null;
+    const localCandidates=structuredCandidatesFor(prompt.id,catalog);
+    const [wikiOne,wikiTwo,remoteData]=await Promise.all([
+     fetchWikiCategory(WIKI_ENDPOINTS[0],prompt.wikiCategory).catch(error=>{errors.push(WIKI_ENDPOINTS[0].name+" / "+prompt.id+": "+error.message);return null}),
+     fetchWikiCategory(WIKI_ENDPOINTS[1],prompt.wikiCategory).catch(error=>{errors.push(WIKI_ENDPOINTS[1].name+" / "+prompt.id+": "+error.message);return null}),
+     fileName?fetchStructuredRemoteFile(fileName):Promise.resolve(null)
+    ]);
+    const titleKey=title=>slugifyAnswer(title);
+    const oneSet=new Set((wikiOne||[]).map(titleKey));
+    const twoSet=new Set((wikiTwo||[]).map(titleKey));
+    const localSet=new Set(localCandidates.map(x=>slugifyAnswer(x.id||x.name)));
+    const remoteSet=new Set((remoteData||[]).map(x=>slugifyAnswer(x.name||x.displayName||"")));
+    const overlap=[...oneSet].filter(id=>twoSet.has(id));
+    const crossChecked=[...oneSet].filter(id=>twoSet.has(id)||localSet.has(id));
+    const remoteMatches=localCandidates.filter(x=>remoteSet.has(slugifyAnswer(x.id||x.name))).length;
+    const wikiNames=overlap.map(id=>{
+     const fromOne=(wikiOne||[]).find(name=>titleKey(name)===id);
+     return {id,name:fromOne||id.replace(/_/g," "),aliases:[],verifiedSources:[WIKI_ENDPOINTS[0].name,WIKI_ENDPOINTS[1].name]};
+    });
+    const singleWikiStructured=[...(wikiOne||[]),...(wikiTwo||[])]
+     .filter(name=>localSet.has(titleKey(name)))
+     .map(name=>({id:titleKey(name),name,aliases:[],verifiedSources:["PrismarineJS structured data",oneSet.has(titleKey(name))?WIKI_ENDPOINTS[0].name:WIKI_ENDPOINTS[1].name]}));
+    results.push({
+     prompt,localCandidates,wikiNames,singleWikiStructured,
+     wikiOneCount:(wikiOne||[]).length,wikiTwoCount:(wikiTwo||[]).length,
+     overlapCount:overlap.length,remoteMatches,
+     sourceAvailable:!!wikiOne||!!wikiTwo||!!remoteData
+    });
+   }
+  };
+  await Promise.all(Array.from({length:Math.min(3,targets.length)},worker));
+  for(const result of results){
+   const prompt=result.prompt;
+   if(result.sourceAvailable)success++;
+   structuredChecks+=result.remoteMatches;
+   verifiedWiki+=result.overlapCount;
+   const prior=wikiCatalog.entries[prompt.id]||[];
+   const before=prior.length;
+   if(result.localCandidates.length){
+    mergeCandidateList(prompt.id,result.localCandidates,"PrismarineJS Minecraft data "+catalog.source.version);
+   }
+   if(result.wikiNames.length){
+    mergeCandidateList(prompt.id,result.wikiNames,"Minecraft Wiki and Fandom cross-check",[WIKI_ENDPOINTS[0].name,WIKI_ENDPOINTS[1].name]);
+   }
+   if(result.singleWikiStructured.length){
+    mergeCandidateList(prompt.id,result.singleWikiStructured,"Structured dataset and Wiki cross-check",["PrismarineJS Minecraft data "+catalog.source.version]);
+   }
+   added+=Math.max(0,(wikiCatalog.entries[prompt.id]||[]).length-before);
   }
-  return {prompt,titles:null,sourceName:""};
- }));
- for(const result of results){
-  if(!result.titles)continue;
-  success++;
-  const prompt=result.prompt,current=wikiCatalog.entries[prompt.id]||[];
-  const known=new Set(prompt.answers.map(a=>a.id).concat(current.map(a=>a.id)));
-  const imported=[...current];
-  for(const title of result.titles){
-   if(imported.length>=250)break;
-   const id=slugifyAnswer(title);if(!id||known.has(id))continue;
-   const {tier,points}=classifyWikiAnswer(prompt.id,title);
-   imported.push({id,name:title,tier,points,aliases:[],icon:"▧",note:"Imported from "+result.sourceName+". Review this candidate before use.",source:"wiki"});
-   known.add(id);added++;
-  }
-  wikiCatalog.entries[prompt.id]=imported;
+  wikiCatalog.syncedAt=new Date().toISOString();
+  wikiCatalog.lastVerification={
+   timestamp:wikiCatalog.syncedAt,
+   structuredSource:"PrismarineJS/minecraft-data "+catalog.source.version,
+   wikiSources:WIKI_ENDPOINTS.map(x=>x.name),
+   categories:targets.length,
+   categoriesResponded:success,
+   crossWikiTitles:verifiedWiki,
+   remoteStructuredMatches:structuredChecks
+  };
+  wikiCatalog.lastError=errors.slice(0,12);
+  saveWikiCatalog();
+  const resultText="SYNC COMPLETE. "+added+" new answer candidates saved. "+verifiedWiki+
+   " titles appeared on both Wikis. "+structuredChecks+" matched the live structured dataset.";
+  if(status)status.textContent=resultText;
+  toast("DATABASE SYNCED: "+added+" NEW CANDIDATES");
+  return {success,added,verifiedWiki,structuredChecks,errors};
+ }catch(error){
+  if(status)status.textContent="WIKI REFRESH FAILED. SAVED REFERENCE DATA AND CURATED ANSWERS ARE STILL AVAILABLE. "+error.message;
+  toast("USING SAVED MINECRAFT DATABASE");
+  return {success,added,verifiedWiki,structuredChecks,errors:[...errors,error.message]};
+ }finally{
+  if(button)button.disabled=false;
  }
- wikiCatalog.syncedAt=new Date().toISOString();wikiCatalog.lastError=errors.slice(0,8);saveWikiCatalog();
- if(status){
-  status.textContent=success
-   ?"SYNC COMPLETE. "+added+" new candidates saved. Their provisional rarity is fixed in this browser."
-   :"WIKI UNAVAILABLE. Your curated answers still work. Try again later.";
- }
- if(button)button.disabled=false;
- toast(success?"WIKI SYNCED: "+added+" NEW CANDIDATES":"WIKI OFFLINE. USING SAVED ANSWERS");
- return {success,added,errors};
 }
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function rng(seed){let x=seed>>>0;return()=>{x+=0x6D2B79F5;let t=x;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}}
