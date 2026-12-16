@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "bankVersion": "2026-12-16-version-aware-v7",
+  "bankVersion": "2026-12-16-version-aware-v8",
   "minimumAnswersPerQuestion": 50,
   "maximumAnswersPerQuestion": 500,
   "answerCountPolicy": "Every playable question has 50 to 500 unique accepted answers. Each prompt has a vanilla edition/version scope. Candidates include edition tags and version notes. Mods, data packs, server plugins, custom names, removed content, and arbitrary player wording are outside the stated scope.",
@@ -40,22 +40,34 @@
       "name": "Minecraft Education",
       "url": "https://education.minecraft.net/",
       "role": "Official chemistry reference for Education-only elements and feature availability."
+    },
+    {
+      "id": "blockaria",
+      "name": "Blockaria versioned lists",
+      "url": "https://blockaria.com/",
+      "role": "Current 26.4 mob and biome list cross-checks."
+    },
+    {
+      "id": "minecraft-seed-map",
+      "name": "Minecraft Seed Map",
+      "url": "https://www.minecraftseedmap.org/",
+      "role": "Current December 2026 Java 26.4 biome list cross-check."
     }
   ],
   "verification": {
     "targetVersion": "December 16, 2026: Java Edition 26.4, Bedrock Edition 26.71, Minecraft Education 26.34. Education patch numbers can differ by platform.",
-    "crossReferenceMethod": "Prompt-specific URLs are stored with every pool. Minecraft Wiki and Minecraft Fandom were compared for mechanics and category coverage. DigMinecraft was used where edition-specific lists are available. Mojang release notes take priority for new Java 26.x content. Minecraft Education's official chemistry material supports Education-only answers.",
+    "crossReferenceMethod": "Each question stores its category-specific reference URLs. Minecraft Wiki and Minecraft Fandom are cross-checked for mechanics and candidate coverage, with DigMinecraft used for independent block/item naming lists where relevant. Current official Mojang release notes and current 26.x catalogs take priority where older wiki pages lag.",
     "editionPolicy": "Every candidate has edition tags. Java 26.x additions are not treated as Bedrock or Education content unless supported there. Education elements require Minecraft Education or Bedrock with Education features enabled.",
-    "answerPolicy": "The loader rejects pools below 50 or above 500 unique answers. The validator rejects duplicates, missing special answers, and question pairs with Jaccard overlap above 40%. Lectern includes the common typo 'lecturn'.",
+    "answerPolicy": "The game loader rejects pools below 50 or above 500 unique answers. The validator rejects duplicate IDs/names, missing special answers, and question pairs with Jaccard overlap above 40%. Redstone accepts Lectern, including the common typo 'lecturn'.",
     "limitations": "Pools target the exact vanilla categories and edition/version scopes shown. They do not include mods, data packs, server plugins, custom names, or arbitrary player phrasing. A valid vanilla answer missing from a mechanic-based pool can be added after checking its mechanic and edition. Older wiki pages may lag current releases."
   },
   "poolMeta": {
     "promptCount": 11,
     "minimumCandidates": 57,
-    "maximumCandidates": 288,
-    "candidateTotal": 1531,
+    "maximumCandidates": 447,
+    "candidateTotal": 1847,
     "allPoolsWithin50to500": true,
-    "maxJaccardOverlap": 0.1952,
+    "maxJaccardOverlap": 0.226,
     "overlapLimit": 0.4,
     "uniquePromptIds": 11,
     "uniquePromptTexts": 11
@@ -67,7 +79,7 @@
       "text": "Name a block that can take part in a redstone circuit.",
       "special": "Chiseled Bookshelf",
       "pool": "redstone_circuit",
-      "answerCount": 164,
+      "answerCount": 177,
       "scope": "Vanilla signal sources, transmission components, activated mechanisms, and comparator-readable blocks.",
       "sourceGroups": [
         "minecraft-wiki",
@@ -116,7 +128,7 @@
       "text": "Name a block or item from one of Minecraft's wood sets.",
       "special": "Poplar Hanging Sign",
       "pool": "wood_set",
-      "answerCount": 241,
+      "answerCount": 254,
       "scope": "Overworld tree sets, bamboo, and both Nether stem sets. Poplar variants are Java 26.3+.",
       "sourceGroups": [
         "minecraft-wiki",
@@ -142,15 +154,18 @@
       "text": "Name a block that can have a waterlogged state in Java Edition 26.4.",
       "special": "Amethyst Cluster",
       "pool": "waterloggable_java",
-      "answerCount": 157,
-      "scope": "Java waterlogged block families, including woods, panes, coral fans, walls, and other blocks.",
+      "answerCount": 447,
+      "scope": "Java waterlogged block states, including every slab/stair variant, shelf variants, candles, glass panes, coral, copper forms, and other waterloggable mechanics.",
       "sourceGroups": [
         "minecraft-wiki",
-        "minecraft-fandom"
+        "minecraft-fandom",
+        "digminecraft"
       ],
       "sourceReferences": [
         "https://minecraft.wiki/w/Waterlogging",
-        "https://minecraft.fandom.com/wiki/Waterlogging"
+        "https://minecraft.fandom.com/wiki/Waterlogging",
+        "https://minecraft.wiki/w/Block_states",
+        "https://www.digminecraft.com/lists/index.php"
       ],
       "editions": [
         "Java Edition 26.4"
@@ -224,7 +239,9 @@
         "https://minecraft.fandom.com/wiki/Biome",
         "https://www.digminecraft.com/lists/biome_list_pc.php",
         "https://www.minecraft.net/en-us/article/minecraft-java-edition-26-3",
-        "https://www.minecraft.net/en-us/article/minecraft-java-edition-26-4"
+        "https://www.minecraft.net/en-us/article/minecraft-java-edition-26-4",
+        "https://blockaria.com/en/biomes/",
+        "https://www.minecraftseedmap.org/biomes"
       ],
       "editions": [
         "Java Edition 26.4"
@@ -286,11 +303,13 @@
       "scope": "Current slab variants including wood, stone, copper, wool, and concrete.",
       "sourceGroups": [
         "minecraft-wiki",
-        "minecraft-fandom"
+        "minecraft-fandom",
+        "digminecraft"
       ],
       "sourceReferences": [
         "https://minecraft.wiki/w/Slab",
-        "https://minecraft.fandom.com/wiki/Slab"
+        "https://minecraft.fandom.com/wiki/Slab",
+        "https://www.digminecraft.com/lists/index.php"
       ],
       "editions": [
         "Java Edition 26.4"
@@ -2748,6 +2767,201 @@
         "versionNote": "",
         "points": 11,
         "tier": "Uncommon",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "oak_shelf",
+        "name": "Oak Shelf",
+        "aliases": [
+          "Oak Shelf Block"
+        ],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 23,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "spruce_shelf",
+        "name": "Spruce Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "birch_shelf",
+        "name": "Birch Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 18,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "jungle_shelf",
+        "name": "Jungle Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 23,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "acacia_shelf",
+        "name": "Acacia Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "dark_oak_shelf",
+        "name": "Dark Oak Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "mangrove_shelf",
+        "name": "Mangrove Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 17,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "cherry_shelf",
+        "name": "Cherry Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "pale_oak_shelf",
+        "name": "Pale Oak Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "poplar_shelf",
+        "name": "Poplar Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.3+",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "bamboo_shelf",
+        "name": "Bamboo Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "crimson_shelf",
+        "name": "Crimson Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 17,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "warped_shelf",
+        "name": "Warped Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 19,
+        "tier": "Legendary",
         "icon": "▧",
         "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
       }
@@ -10559,6 +10773,199 @@
         "tier": "Rare",
         "icon": "▧",
         "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "oak_shelf",
+        "name": "Oak Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 13,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "spruce_shelf",
+        "name": "Spruce Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "birch_shelf",
+        "name": "Birch Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "jungle_shelf",
+        "name": "Jungle Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 21,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "acacia_shelf",
+        "name": "Acacia Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "dark_oak_shelf",
+        "name": "Dark Oak Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "mangrove_shelf",
+        "name": "Mangrove Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 17,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "cherry_shelf",
+        "name": "Cherry Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 25,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "pale_oak_shelf",
+        "name": "Pale Oak Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 18,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "poplar_shelf",
+        "name": "Poplar Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.3+",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "bamboo_shelf",
+        "name": "Bamboo Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 18,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "crimson_shelf",
+        "name": "Crimson Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 19,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "warped_shelf",
+        "name": "Warped Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 19,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
       }
     ],
     "waterloggable_java": [
@@ -12218,21 +12625,6 @@
         "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
       },
       {
-        "id": "end_rod",
-        "name": "End Rod",
-        "aliases": [],
-        "editions": [
-          "Java Edition",
-          "Bedrock Edition",
-          "Minecraft Education"
-        ],
-        "versionNote": "",
-        "points": 23,
-        "tier": "Mythic",
-        "icon": "▧",
-        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
-      },
-      {
         "id": "glow_lichen",
         "name": "Glow Lichen",
         "aliases": [],
@@ -12893,8 +13285,83 @@
         "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
       },
       {
-        "id": "cave_vines",
-        "name": "Cave Vines",
+        "id": "oak_shelf",
+        "name": "Oak Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "spruce_shelf",
+        "name": "Spruce Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "birch_shelf",
+        "name": "Birch Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 25,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "jungle_shelf",
+        "name": "Jungle Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "acacia_shelf",
+        "name": "Acacia Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 13,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "dark_oak_shelf",
+        "name": "Dark Oak Shelf",
         "aliases": [],
         "editions": [
           "Java Edition",
@@ -12903,6 +13370,3826 @@
         ],
         "versionNote": "",
         "points": 17,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "mangrove_shelf",
+        "name": "Mangrove Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "cherry_shelf",
+        "name": "Cherry Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "pale_oak_shelf",
+        "name": "Pale Oak Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 25,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "poplar_shelf",
+        "name": "Poplar Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.3+",
+        "points": 23,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "bamboo_shelf",
+        "name": "Bamboo Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 25,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "crimson_shelf",
+        "name": "Crimson Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 18,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "warped_shelf",
+        "name": "Warped Shelf",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition",
+          "Minecraft Education"
+        ],
+        "versionNote": "",
+        "points": 24,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "bamboo_mosaic_slab",
+        "name": "Bamboo Mosaic Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 16,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "stone_slab",
+        "name": "Stone Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 16,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "cobblestone_slab",
+        "name": "Cobblestone Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 13,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "mossy_cobblestone_slab",
+        "name": "Mossy Cobblestone Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 21,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "smooth_stone_slab",
+        "name": "Smooth Stone Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 17,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "stone_brick_slab",
+        "name": "Stone Brick Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 18,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "mossy_stone_brick_slab",
+        "name": "Mossy Stone Brick Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "granite_slab",
+        "name": "Granite Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 17,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "polished_granite_slab",
+        "name": "Polished Granite Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 20,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "diorite_slab",
+        "name": "Diorite Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 21,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "polished_diorite_slab",
+        "name": "Polished Diorite Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "andesite_slab",
+        "name": "Andesite Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "polished_andesite_slab",
+        "name": "Polished Andesite Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 13,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "cobbled_deepslate_slab",
+        "name": "Cobbled Deepslate Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "polished_deepslate_slab",
+        "name": "Polished Deepslate Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 19,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "deepslate_brick_slab",
+        "name": "Deepslate Brick Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 24,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "deepslate_tile_slab",
+        "name": "Deepslate Tile Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 21,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "tuff_slab",
+        "name": "Tuff Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 24,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "polished_tuff_slab",
+        "name": "Polished Tuff Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 25,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "tuff_brick_slab",
+        "name": "Tuff Brick Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 18,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "brick_slab",
+        "name": "Brick Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "mud_brick_slab",
+        "name": "Mud Brick Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 21,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "resin_brick_slab",
+        "name": "Resin Brick Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "sandstone_slab",
+        "name": "Sandstone Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 16,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "smooth_sandstone_slab",
+        "name": "Smooth Sandstone Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 13,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "cut_sandstone_slab",
+        "name": "Cut Sandstone Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 17,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "red_sandstone_slab",
+        "name": "Red Sandstone Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 24,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "smooth_red_sandstone_slab",
+        "name": "Smooth Red Sandstone Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 19,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "cut_red_sandstone_slab",
+        "name": "Cut Red Sandstone Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 23,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "cinnabar_slab",
+        "name": "Cinnabar Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 17,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "polished_cinnabar_slab",
+        "name": "Polished Cinnabar Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 18,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "cinnabar_brick_slab",
+        "name": "Cinnabar Brick Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 21,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "sulfur_slab",
+        "name": "Sulfur Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "polished_sulfur_slab",
+        "name": "Polished Sulfur Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 13,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "sulfur_brick_slab",
+        "name": "Sulfur Brick Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 20,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "prismarine_slab",
+        "name": "Prismarine Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 19,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "prismarine_brick_slab",
+        "name": "Prismarine Brick Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 19,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "dark_prismarine_slab",
+        "name": "Dark Prismarine Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 20,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "nether_brick_slab",
+        "name": "Nether Brick Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 23,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "red_nether_brick_slab",
+        "name": "Red Nether Brick Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 25,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "blackstone_slab",
+        "name": "Blackstone Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 13,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "polished_blackstone_slab",
+        "name": "Polished Blackstone Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 18,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "polished_blackstone_brick_slab",
+        "name": "Polished Blackstone Brick Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "end_stone_brick_slab",
+        "name": "End Stone Brick Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 24,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "purpur_slab",
+        "name": "Purpur Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 19,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "quartz_slab",
+        "name": "Quartz Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 20,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "smooth_quartz_slab",
+        "name": "Smooth Quartz Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "petrified_oak_slab",
+        "name": "Petrified Oak Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 23,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "cut_copper_slab",
+        "name": "Cut Copper Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 21,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_cut_copper_slab",
+        "name": "Waxed Cut Copper Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 25,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "exposed_cut_copper_slab",
+        "name": "Exposed Cut Copper Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 24,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_exposed_cut_copper_slab",
+        "name": "Waxed Exposed Cut Copper Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 16,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "weathered_cut_copper_slab",
+        "name": "Weathered Cut Copper Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_weathered_cut_copper_slab",
+        "name": "Waxed Weathered Cut Copper Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 23,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "oxidized_cut_copper_slab",
+        "name": "Oxidized Cut Copper Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 16,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_oxidized_cut_copper_slab",
+        "name": "Waxed Oxidized Cut Copper Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 20,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "white_wool_slab",
+        "name": "White Wool Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 18,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "white_concrete_slab",
+        "name": "White Concrete Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "orange_wool_slab",
+        "name": "Orange Wool Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 21,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "orange_concrete_slab",
+        "name": "Orange Concrete Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "magenta_wool_slab",
+        "name": "Magenta Wool Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "magenta_concrete_slab",
+        "name": "Magenta Concrete Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "light_blue_wool_slab",
+        "name": "Light Blue Wool Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "light_blue_concrete_slab",
+        "name": "Light Blue Concrete Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 24,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "yellow_wool_slab",
+        "name": "Yellow Wool Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 19,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "yellow_concrete_slab",
+        "name": "Yellow Concrete Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 25,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "lime_wool_slab",
+        "name": "Lime Wool Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 20,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "lime_concrete_slab",
+        "name": "Lime Concrete Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 18,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "pink_wool_slab",
+        "name": "Pink Wool Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 17,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "pink_concrete_slab",
+        "name": "Pink Concrete Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 25,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "gray_wool_slab",
+        "name": "Gray Wool Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "gray_concrete_slab",
+        "name": "Gray Concrete Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 18,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "light_gray_wool_slab",
+        "name": "Light Gray Wool Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 17,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "light_gray_concrete_slab",
+        "name": "Light Gray Concrete Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 21,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "cyan_wool_slab",
+        "name": "Cyan Wool Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "cyan_concrete_slab",
+        "name": "Cyan Concrete Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 24,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "purple_wool_slab",
+        "name": "Purple Wool Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 21,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "purple_concrete_slab",
+        "name": "Purple Concrete Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 17,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "blue_wool_slab",
+        "name": "Blue Wool Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 25,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "blue_concrete_slab",
+        "name": "Blue Concrete Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 25,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "brown_wool_slab",
+        "name": "Brown Wool Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 19,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "brown_concrete_slab",
+        "name": "Brown Concrete Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 21,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "green_wool_slab",
+        "name": "Green Wool Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "green_concrete_slab",
+        "name": "Green Concrete Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "red_wool_slab",
+        "name": "Red Wool Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 24,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "red_concrete_slab",
+        "name": "Red Concrete Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "black_wool_slab",
+        "name": "Black Wool Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 16,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "black_concrete_slab",
+        "name": "Black Concrete Slab",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "bamboo_mosaic_stairs",
+        "name": "Bamboo Mosaic Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "stone_stairs",
+        "name": "Stone Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "cobblestone_stairs",
+        "name": "Cobblestone Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 17,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "mossy_cobblestone_stairs",
+        "name": "Mossy Cobblestone Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "stone_brick_stairs",
+        "name": "Stone Brick Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 16,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "mossy_stone_brick_stairs",
+        "name": "Mossy Stone Brick Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "granite_stairs",
+        "name": "Granite Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 17,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "polished_granite_stairs",
+        "name": "Polished Granite Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "diorite_stairs",
+        "name": "Diorite Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 19,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "polished_diorite_stairs",
+        "name": "Polished Diorite Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 18,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "andesite_stairs",
+        "name": "Andesite Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 16,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "polished_andesite_stairs",
+        "name": "Polished Andesite Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 17,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "cobbled_deepslate_stairs",
+        "name": "Cobbled Deepslate Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "polished_deepslate_stairs",
+        "name": "Polished Deepslate Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 19,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "deepslate_brick_stairs",
+        "name": "Deepslate Brick Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "deepslate_tile_stairs",
+        "name": "Deepslate Tile Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "tuff_stairs",
+        "name": "Tuff Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 18,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "polished_tuff_stairs",
+        "name": "Polished Tuff Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 25,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "tuff_brick_stairs",
+        "name": "Tuff Brick Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "brick_stairs",
+        "name": "Brick Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "mud_brick_stairs",
+        "name": "Mud Brick Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 19,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "resin_brick_stairs",
+        "name": "Resin Brick Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "sandstone_stairs",
+        "name": "Sandstone Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "smooth_sandstone_stairs",
+        "name": "Smooth Sandstone Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 19,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "red_sandstone_stairs",
+        "name": "Red Sandstone Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "smooth_red_sandstone_stairs",
+        "name": "Smooth Red Sandstone Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 21,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "cinnabar_stairs",
+        "name": "Cinnabar Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "polished_cinnabar_stairs",
+        "name": "Polished Cinnabar Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "cinnabar_brick_stairs",
+        "name": "Cinnabar Brick Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 25,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "sulfur_stairs",
+        "name": "Sulfur Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 24,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "polished_sulfur_stairs",
+        "name": "Polished Sulfur Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 19,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "sulfur_brick_stairs",
+        "name": "Sulfur Brick Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 20,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "prismarine_stairs",
+        "name": "Prismarine Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 17,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "prismarine_brick_stairs",
+        "name": "Prismarine Brick Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 21,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "dark_prismarine_stairs",
+        "name": "Dark Prismarine Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 24,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "nether_brick_stairs",
+        "name": "Nether Brick Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 13,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "red_nether_brick_stairs",
+        "name": "Red Nether Brick Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 25,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "blackstone_stairs",
+        "name": "Blackstone Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 13,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "polished_blackstone_stairs",
+        "name": "Polished Blackstone Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "polished_blackstone_brick_stairs",
+        "name": "Polished Blackstone Brick Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 24,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "end_stone_brick_stairs",
+        "name": "End Stone Brick Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 20,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "purpur_stairs",
+        "name": "Purpur Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 23,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "quartz_stairs",
+        "name": "Quartz Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 20,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "smooth_quartz_stairs",
+        "name": "Smooth Quartz Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "cut_copper_stairs",
+        "name": "Cut Copper Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 17,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_cut_copper_stairs",
+        "name": "Waxed Cut Copper Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 19,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "exposed_cut_copper_stairs",
+        "name": "Exposed Cut Copper Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 20,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_exposed_cut_copper_stairs",
+        "name": "Waxed Exposed Cut Copper Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 20,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "weathered_cut_copper_stairs",
+        "name": "Weathered Cut Copper Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_weathered_cut_copper_stairs",
+        "name": "Waxed Weathered Cut Copper Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 23,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "oxidized_cut_copper_stairs",
+        "name": "Oxidized Cut Copper Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_oxidized_cut_copper_stairs",
+        "name": "Waxed Oxidized Cut Copper Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 18,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "white_wool_stairs",
+        "name": "White Wool Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 24,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "white_concrete_stairs",
+        "name": "White Concrete Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 18,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "orange_wool_stairs",
+        "name": "Orange Wool Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 13,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "orange_concrete_stairs",
+        "name": "Orange Concrete Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "magenta_wool_stairs",
+        "name": "Magenta Wool Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "magenta_concrete_stairs",
+        "name": "Magenta Concrete Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "light_blue_wool_stairs",
+        "name": "Light Blue Wool Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "light_blue_concrete_stairs",
+        "name": "Light Blue Concrete Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "yellow_wool_stairs",
+        "name": "Yellow Wool Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 13,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "yellow_concrete_stairs",
+        "name": "Yellow Concrete Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 19,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "lime_wool_stairs",
+        "name": "Lime Wool Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 18,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "lime_concrete_stairs",
+        "name": "Lime Concrete Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 18,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "pink_wool_stairs",
+        "name": "Pink Wool Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 17,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "pink_concrete_stairs",
+        "name": "Pink Concrete Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 21,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "gray_wool_stairs",
+        "name": "Gray Wool Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "gray_concrete_stairs",
+        "name": "Gray Concrete Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "light_gray_wool_stairs",
+        "name": "Light Gray Wool Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 23,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "light_gray_concrete_stairs",
+        "name": "Light Gray Concrete Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 13,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "cyan_wool_stairs",
+        "name": "Cyan Wool Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "cyan_concrete_stairs",
+        "name": "Cyan Concrete Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 20,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "purple_wool_stairs",
+        "name": "Purple Wool Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "purple_concrete_stairs",
+        "name": "Purple Concrete Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "blue_wool_stairs",
+        "name": "Blue Wool Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 23,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "blue_concrete_stairs",
+        "name": "Blue Concrete Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 13,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "brown_wool_stairs",
+        "name": "Brown Wool Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 23,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "brown_concrete_stairs",
+        "name": "Brown Concrete Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 25,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "green_wool_stairs",
+        "name": "Green Wool Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 20,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "green_concrete_stairs",
+        "name": "Green Concrete Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "red_wool_stairs",
+        "name": "Red Wool Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "red_concrete_stairs",
+        "name": "Red Concrete Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 20,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "black_wool_stairs",
+        "name": "Black Wool Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 20,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "black_concrete_stairs",
+        "name": "Black Concrete Stairs",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 24,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "white_candle",
+        "name": "White Candle",
+        "aliases": [
+          "Lit White Candle"
+        ],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 21,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "orange_candle",
+        "name": "Orange Candle",
+        "aliases": [
+          "Lit Orange Candle"
+        ],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "magenta_candle",
+        "name": "Magenta Candle",
+        "aliases": [
+          "Lit Magenta Candle"
+        ],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "light_blue_candle",
+        "name": "Light Blue Candle",
+        "aliases": [
+          "Lit Light Blue Candle"
+        ],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "yellow_candle",
+        "name": "Yellow Candle",
+        "aliases": [
+          "Lit Yellow Candle"
+        ],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 24,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "lime_candle",
+        "name": "Lime Candle",
+        "aliases": [
+          "Lit Lime Candle"
+        ],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 21,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "pink_candle",
+        "name": "Pink Candle",
+        "aliases": [
+          "Lit Pink Candle"
+        ],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "gray_candle",
+        "name": "Gray Candle",
+        "aliases": [
+          "Lit Gray Candle"
+        ],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 25,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "light_gray_candle",
+        "name": "Light Gray Candle",
+        "aliases": [
+          "Lit Light Gray Candle"
+        ],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "cyan_candle",
+        "name": "Cyan Candle",
+        "aliases": [
+          "Lit Cyan Candle"
+        ],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "purple_candle",
+        "name": "Purple Candle",
+        "aliases": [
+          "Lit Purple Candle"
+        ],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 18,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "blue_candle",
+        "name": "Blue Candle",
+        "aliases": [
+          "Lit Blue Candle"
+        ],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "brown_candle",
+        "name": "Brown Candle",
+        "aliases": [
+          "Lit Brown Candle"
+        ],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "green_candle",
+        "name": "Green Candle",
+        "aliases": [
+          "Lit Green Candle"
+        ],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 19,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "red_candle",
+        "name": "Red Candle",
+        "aliases": [
+          "Lit Red Candle"
+        ],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "black_candle",
+        "name": "Black Candle",
+        "aliases": [
+          "Lit Black Candle"
+        ],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4",
+        "points": 19,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "copper_bars",
+        "name": "Copper Bars",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 24,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_copper_bars",
+        "name": "Waxed Copper Bars",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "exposed_copper_bars",
+        "name": "Exposed Copper Bars",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_exposed_copper_bars",
+        "name": "Waxed Exposed Copper Bars",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 21,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "weathered_copper_bars",
+        "name": "Weathered Copper Bars",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_weathered_copper_bars",
+        "name": "Waxed Weathered Copper Bars",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 20,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "oxidized_copper_bars",
+        "name": "Oxidized Copper Bars",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 17,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_oxidized_copper_bars",
+        "name": "Waxed Oxidized Copper Bars",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "copper_chain",
+        "name": "Copper Chain",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 21,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_copper_chain",
+        "name": "Waxed Copper Chain",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 19,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "exposed_copper_chain",
+        "name": "Exposed Copper Chain",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 24,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_exposed_copper_chain",
+        "name": "Waxed Exposed Copper Chain",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "weathered_copper_chain",
+        "name": "Weathered Copper Chain",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 25,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_weathered_copper_chain",
+        "name": "Waxed Weathered Copper Chain",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 13,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "oxidized_copper_chain",
+        "name": "Oxidized Copper Chain",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 18,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_oxidized_copper_chain",
+        "name": "Waxed Oxidized Copper Chain",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 20,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "copper_chest",
+        "name": "Copper Chest",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_copper_chest",
+        "name": "Waxed Copper Chest",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "exposed_copper_chest",
+        "name": "Exposed Copper Chest",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_exposed_copper_chest",
+        "name": "Waxed Exposed Copper Chest",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 24,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "weathered_copper_chest",
+        "name": "Weathered Copper Chest",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 25,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_weathered_copper_chest",
+        "name": "Waxed Weathered Copper Chest",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 13,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "oxidized_copper_chest",
+        "name": "Oxidized Copper Chest",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_oxidized_copper_chest",
+        "name": "Waxed Oxidized Copper Chest",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "copper_golem_statue",
+        "name": "Copper Golem Statue",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 19,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_copper_golem_statue",
+        "name": "Waxed Copper Golem Statue",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 23,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "exposed_copper_golem_statue",
+        "name": "Exposed Copper Golem Statue",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 16,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_exposed_copper_golem_statue",
+        "name": "Waxed Exposed Copper Golem Statue",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "weathered_copper_golem_statue",
+        "name": "Weathered Copper Golem Statue",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 23,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_weathered_copper_golem_statue",
+        "name": "Waxed Weathered Copper Golem Statue",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "oxidized_copper_golem_statue",
+        "name": "Oxidized Copper Golem Statue",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_oxidized_copper_golem_statue",
+        "name": "Waxed Oxidized Copper Golem Statue",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "copper_grate",
+        "name": "Copper Grate",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 21,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_copper_grate",
+        "name": "Waxed Copper Grate",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 19,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "exposed_copper_grate",
+        "name": "Exposed Copper Grate",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_exposed_copper_grate",
+        "name": "Waxed Exposed Copper Grate",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "weathered_copper_grate",
+        "name": "Weathered Copper Grate",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 17,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_weathered_copper_grate",
+        "name": "Waxed Weathered Copper Grate",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "oxidized_copper_grate",
+        "name": "Oxidized Copper Grate",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_oxidized_copper_grate",
+        "name": "Waxed Oxidized Copper Grate",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 24,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "copper_lantern",
+        "name": "Copper Lantern",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_copper_lantern",
+        "name": "Waxed Copper Lantern",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 24,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "exposed_copper_lantern",
+        "name": "Exposed Copper Lantern",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 17,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_exposed_copper_lantern",
+        "name": "Waxed Exposed Copper Lantern",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 25,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "weathered_copper_lantern",
+        "name": "Weathered Copper Lantern",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 24,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_weathered_copper_lantern",
+        "name": "Waxed Weathered Copper Lantern",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 16,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "oxidized_copper_lantern",
+        "name": "Oxidized Copper Lantern",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_oxidized_copper_lantern",
+        "name": "Waxed Oxidized Copper Lantern",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 19,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "copper_trapdoor",
+        "name": "Copper Trapdoor",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_copper_trapdoor",
+        "name": "Waxed Copper Trapdoor",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 13,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "exposed_copper_trapdoor",
+        "name": "Exposed Copper Trapdoor",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 20,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_exposed_copper_trapdoor",
+        "name": "Waxed Exposed Copper Trapdoor",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "weathered_copper_trapdoor",
+        "name": "Weathered Copper Trapdoor",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_weathered_copper_trapdoor",
+        "name": "Waxed Weathered Copper Trapdoor",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 23,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "oxidized_copper_trapdoor",
+        "name": "Oxidized Copper Trapdoor",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 20,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "waxed_oxidized_copper_trapdoor",
+        "name": "Waxed Oxidized Copper Trapdoor",
+        "aliases": [],
+        "editions": [
+          "Java Edition",
+          "Bedrock Edition"
+        ],
+        "versionNote": "",
+        "points": 16,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "activator_rail",
+        "name": "Activator Rail",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "detector_rail",
+        "name": "Detector Rail",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "powered_rail",
+        "name": "Powered Rail",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 25,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "rail",
+        "name": "Rail",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "barrier",
+        "name": "Barrier",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4, command/creative placement",
+        "points": 21,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "big_dripleaf_stem",
+        "name": "Big Dripleaf Stem",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "decorated_pot",
+        "name": "Decorated Pot",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "dried_ghast",
+        "name": "Dried Ghast",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "campfire",
+        "name": "Campfire",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "soul_campfire",
+        "name": "Soul Campfire",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 13,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "iron_trapdoor",
+        "name": "Iron Trapdoor",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "nether_brick_fence",
+        "name": "Nether Brick Fence",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "light",
+        "name": "Light",
+        "aliases": [
+          "Light Block"
+        ],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.4, command/creative placement",
+        "points": 24,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "tube_coral",
+        "name": "Tube Coral",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "dead_tube_coral",
+        "name": "Dead Tube Coral",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 23,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "brain_coral",
+        "name": "Brain Coral",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "dead_brain_coral",
+        "name": "Dead Brain Coral",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "bubble_coral",
+        "name": "Bubble Coral",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 14,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "dead_bubble_coral",
+        "name": "Dead Bubble Coral",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 23,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "fire_coral",
+        "name": "Fire Coral",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 20,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "dead_fire_coral",
+        "name": "Dead Fire Coral",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 17,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "horn_coral",
+        "name": "Horn Coral",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 21,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "dead_horn_coral",
+        "name": "Dead Horn Coral",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 12,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "oak_leaves",
+        "name": "Oak Leaves",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 18,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "spruce_leaves",
+        "name": "Spruce Leaves",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 21,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "birch_leaves",
+        "name": "Birch Leaves",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 17,
+        "tier": "Legendary",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "jungle_leaves",
+        "name": "Jungle Leaves",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 20,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "acacia_leaves",
+        "name": "Acacia Leaves",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 25,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "dark_oak_leaves",
+        "name": "Dark Oak Leaves",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 13,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "mangrove_leaves",
+        "name": "Mangrove Leaves",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 22,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "cherry_leaves",
+        "name": "Cherry Leaves",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 24,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "pale_oak_leaves",
+        "name": "Pale Oak Leaves",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "",
+        "points": 21,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "red_poplar_leaves",
+        "name": "Red Poplar Leaves",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.3+",
+        "points": 15,
+        "tier": "Rare",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "orange_poplar_leaves",
+        "name": "Orange Poplar Leaves",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.3+",
+        "points": 20,
+        "tier": "Mythic",
+        "icon": "▧",
+        "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
+      },
+      {
+        "id": "yellow_poplar_leaves",
+        "name": "Yellow Poplar Leaves",
+        "aliases": [],
+        "editions": [
+          "Java Edition"
+        ],
+        "versionNote": "Java 26.3+",
+        "points": 16,
         "tier": "Legendary",
         "icon": "▧",
         "rarityReason": "Prompt-specific recall estimate, not item acquisition rarity."
@@ -16152,8 +20439,7 @@
         "id": "badlands",
         "name": "Badlands",
         "aliases": [
-          "Mesa",
-          "Eroded Mesa"
+          "Mesa"
         ],
         "editions": [
           "Java Edition"
@@ -16349,7 +20635,9 @@
       {
         "id": "eroded_badlands",
         "name": "Eroded Badlands",
-        "aliases": [],
+        "aliases": [
+          "Eroded Mesa"
+        ],
         "editions": [
           "Java Edition"
         ],
@@ -20752,7 +25040,7 @@
         "editions": [
           "Java Edition"
         ],
-        "versionNote": "Java 26.4",
+        "versionNote": "Legacy command-only block",
         "points": 14,
         "tier": "Rare",
         "icon": "▧",
