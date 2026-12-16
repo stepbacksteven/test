@@ -856,59 +856,49 @@ function drawPixelTile(key,x,y,variant=0){
  else{ctx.fillStyle="#444";ctx.fillRect(x,y,TILE_SIZE,TILE_SIZE)}
 }
 const ORE_PALETTES={
- coal:{edge:"#151518",main:"#24252a",light:"#41434a"},
- copper:{edge:"#8e4932",main:"#c96a42",light:"#e08256",patina:"#4c967e",shine:"#6ab59c"},
- iron:{edge:"#8f6d58",main:"#cfa482",light:"#e3be9e"},
- gold:{edge:"#c99314",main:"#f5c827",light:"#ffe66d"},
- lapis:{edge:"#112b7a",main:"#1e4fd6",light:"#3b78ff"},
- redstone:{edge:"#820d0a",main:"#d91e18",light:"#ff4d42"},
- diamond:{edge:"#178c94",main:"#2be0e6",light:"#8cf7fa"},
- emerald:{edge:"#0c6b29",main:"#17b848",light:"#52f27e"},
+ coal:{edge:"#1c1c1e",main:"#2e2e32",light:"#41434a"},
+ copper:{edge:"#8b3e2a",main:"#d46a3e",light:"#e58b5c",patina:"#489c82",shine:"#70b89e"},
+ iron:{edge:"#8c644c",main:"#b88968",light:"#d9ab89"},
+ gold:{edge:"#c48e12",main:"#f7cf28",light:"#fff078"},
+ lapis:{edge:"#112b78",main:"#1d4fd6",light:"#3e78ff"},
+ redstone:{edge:"#870b07",main:"#e01b14",light:"#ff5247"},
+ diamond:{edge:"#15848c",main:"#36e6f0",light:"#99faff"},
+ emerald:{edge:"#0b6627",main:"#17b848",light:"#5ef289"},
  quartz:{edge:"#816653",main:"#e0d1ba",light:"#fff0d9"},
  nether_gold:{edge:"#8c4e16",main:"#e7a82f",light:"#ffe06a"},
  glowstone:{edge:"#b86a2b",main:"#f4c15a",light:"#fff0a3"}
 };
-const ORE_CLUSTERS=[
- [[1,1],[2,1],[1,2],[2,2],[3,2]],
- [[4,4],[5,4],[4,5],[5,5],[6,5]],
- [[5,1],[6,1],[6,2],[7,2]]
+const ORE_PIXEL_CLUSTERS=[
+ [
+  [[1,1,"edge"],[2,1,"main"],[2,2,"light"]],
+  [[5,3,"edge"],[6,3,"main"]],
+  [[3,6,"main"],[4,6,"light"]]
+ ],
+ [
+  [[4,1,"edge"],[5,1,"main"],[4,2,"light"]],
+  [[1,4,"edge"],[2,4,"main"],[1,5,"light"]],
+  [[6,6,"edge"],[6,7,"main"]]
+ ],
+ [
+  [[1,2,"edge"],[1,3,"main"],[2,3,"light"]],
+  [[5,2,"edge"],[6,2,"main"]],
+  [[4,5,"edge"],[5,5,"main"],[5,6,"light"]]
+ ]
 ];
 function drawOreOverlayTo(targetCtx,ore,variant=0){
  const mineral=ore.startsWith("deepslate_")?ore.slice(10):ore;
  const palette=ORE_PALETTES[mineral];if(!palette)return;
- const sets=[
-  [[1,1,"edge"],[2,1,"main"],[3,1,"light"],[1,2,"main"],[2,2,"light"],[3,2,"main"],[4,2,"edge"],[2,3,"main"],[3,3,"light"],[5,4,"edge"],[6,4,"main"],[5,5,"light"]],
-  [[4,1,"edge"],[5,1,"main"],[6,1,"light"],[3,2,"main"],[4,2,"light"],[5,2,"main"],[6,2,"edge"],[4,3,"main"],[5,3,"light"],[1,5,"edge"],[2,5,"main"],[1,6,"light"]],
-  [[1,3,"edge"],[2,3,"main"],[3,3,"light"],[4,3,"main"],[5,3,"edge"],[2,4,"main"],[3,4,"light"],[4,4,"main"],[5,4,"light"],[3,5,"edge"],[4,5,"main"],[5,5,"light"]]
- ];
- const cells=sets[variant%sets.length],size=targetCtx.canvas?.width||TILE_SIZE,unit=size/8;
- for(const [x,y,tone] of cells){
-  let color=palette[tone]||palette.main;
-  if(mineral==="copper"&&tone==="light"&&(x+y+variant)%3===0)color=palette.patina||color;
-  targetCtx.fillStyle=color;targetCtx.fillRect(x*unit,y*unit,unit,unit);
- }
- if(mineral==="copper"){
-  targetCtx.fillStyle=palette.patina;targetCtx.fillRect((6+variant%2)*unit,5*unit,unit,unit);
-  targetCtx.fillStyle=palette.shine;targetCtx.fillRect((7+variant%1)*unit,5*unit,unit,unit);
- }
-}
-function drawOreOverlayTo(targetCtx,ore,variant=0){
- const mineral=ore.startsWith("deepslate_")?ore.slice(10):ore;
- const palette=ORE_PALETTES[mineral];if(!palette)return;
- const sets=[
-  [[1,1,"edge"],[2,1,"main"],[3,1,"light"],[1,2,"main"],[2,2,"light"],[3,2,"main"],[4,2,"edge"],[2,3,"main"],[3,3,"light"],[5,4,"edge"],[6,4,"main"],[5,5,"light"]],
-  [[4,1,"edge"],[5,1,"main"],[6,1,"light"],[3,2,"main"],[4,2,"light"],[5,2,"main"],[6,2,"edge"],[4,3,"main"],[5,3,"light"],[1,5,"edge"],[2,5,"main"],[1,6,"light"]],
-  [[1,3,"edge"],[2,3,"main"],[3,3,"light"],[4,3,"main"],[5,3,"edge"],[2,4,"main"],[3,4,"light"],[4,4,"main"],[5,4,"light"],[3,5,"edge"],[4,5,"main"],[5,5,"light"]]
- ];
- const cells=sets[variant%sets.length],unit=TILE_SIZE/8;
- for(const [x,y,tone] of cells){
-  let color=palette[tone]||palette.main;
-  if(mineral==="copper"&&tone==="light"&&(x+y+variant)%3===0)color=palette.patina||color;
-  targetCtx.fillStyle=color;targetCtx.fillRect(x*unit,y*unit,unit,unit);
- }
- if(mineral==="copper"){
-  targetCtx.fillStyle=palette.patina;targetCtx.fillRect((6+variant%2)*unit,5*unit,unit,unit);
-  targetCtx.fillStyle=palette.shine;targetCtx.fillRect((7+variant%1)*unit,5*unit,unit,unit);
+ const size=targetCtx.canvas?.width||TILE_SIZE,pixelSize=size/8;
+ const clusters=ORE_PIXEL_CLUSTERS[variant%ORE_PIXEL_CLUSTERS.length];
+ targetCtx.imageSmoothingEnabled=false;
+ for(let clusterIndex=0;clusterIndex<clusters.length;clusterIndex++){
+  for(const [x,y,tone] of clusters[clusterIndex]){
+   let color=palette[tone]||palette.main;
+   if(mineral==="copper"&&tone==="main"&&(x+y+variant)%2===0)color=palette.patina;
+   if(mineral==="copper"&&tone==="light"&&clusterIndex===1)color=palette.shine;
+   targetCtx.fillStyle=color;
+   targetCtx.fillRect(x*pixelSize,y*pixelSize,pixelSize,pixelSize);
+  }
  }
 }
 function drawOreOverlay(ore,x,y,variant=0){
@@ -1069,54 +1059,55 @@ function canMobOccupy(col,worldRow){
 const ORE_ROLLS=[
  {limit:.012,ore:"coal"},{limit:.026,ore:"copper"},{limit:.040,ore:"iron"},{limit:.047,ore:"gold"}
 ];
+function deepslateBlendChance(depth){
+ if(depth<=58)return 0;
+ if(depth>=68)return 1;
+ const t=(depth-58)/10;
+ return t*t*(3-2*t);
+}
+function pickDepthOre(depth,roll){
+ const bands=[
+  {min:6,max:22,ores:[["coal",.022],["copper",.016],["iron",.023],["gold",.003],["lapis",.0015],["redstone",.001],["diamond",.0006],["emerald",.0002]]},
+  {min:23,max:47,ores:[["coal",.018],["copper",.012],["iron",.022],["gold",.004],["lapis",.002],["redstone",.002],["diamond",.001],["emerald",.0002]]},
+  {min:48,max:63,ores:[["coal",.008],["copper",.009],["iron",.030],["gold",.010],["lapis",.006],["redstone",.009],["diamond",.005],["emerald",.0004]]},
+  {min:64,max:93,ores:[["coal",.007],["copper",.006],["iron",.013],["gold",.009],["lapis",.013],["redstone",.019],["diamond",.015],["emerald",.0008]]},
+  {min:94,max:114,ores:[["coal",.003],["copper",.004],["iron",.009],["gold",.008],["lapis",.017],["redstone",.030],["diamond",.019],["emerald",.0008]]},
+  {min:115,max:121,ores:[["coal",.002],["copper",.003],["iron",.006],["gold",.007],["lapis",.014],["redstone",.021],["diamond",.020],["emerald",.001]]},
+  {min:122,max:127,ores:[["coal",.001],["iron",.005],["gold",.006],["lapis",.013],["redstone",.025],["diamond",.040],["emerald",.0008]]}
+ ];
+ const band=bands.find(x=>depth>=x.min&&depth<=x.max);
+ if(!band)return null;
+ let cumulative=0;
+ for(const [ore,chance] of band.ores){
+  cumulative+=chance;
+  if(roll<cumulative)return ore;
+ }
+ return null;
+}
 function textureForDepth(depth,col){
- const r=rand(col+103,depth*19+71),layer=layerAt(depth);
+ const layer=layerAt(depth);
  if(depth===0)return {base:"snow_grass"};
  if(depth<=5)return {base:"dirt"};
- if(layer.name==="Stone"){
-  if(r>.981)return {base:"stone",ore:"gold"};
-  if(r>.962)return {base:"stone",ore:"iron"};
-  if(r>.938)return {base:"stone",ore:"copper"};
-  if(r>.895)return {base:"stone",ore:"coal"};
-  return {base:"stone"};
- }
- if(layer.name==="Cave"){
-  if(r>.982)return {base:"stone",ore:"gold"};
-  if(r>.955)return {base:"stone",ore:"iron"};
-  if(r>.93)return {base:"stone",ore:"copper"};
-  if(r>.875)return {base:"stone",ore:"coal"};
-  return {base:"stone"};
- }
- if(layer.name==="Iron"){
-  if(r>.976)return {base:"stone",ore:"gold"};
-  if(r>.94)return {base:"stone",ore:"copper"};
-  if(r>.72)return {base:"stone",ore:"iron"};
-  return {base:"stone"};
- }
- if(["Deepslate","Redstone","Ancient City","Diamond"].includes(layer.name)){
-  if(r>.985)return {base:"deepslate",ore:"deepslate_diamond"};
-  if(r>.97)return {base:"deepslate",ore:"deepslate_emerald"};
-  if(r>.945)return {base:"deepslate",ore:"deepslate_gold"};
-  if(r>.92)return {base:"deepslate",ore:"deepslate_redstone"};
-  if(r>.895)return {base:"deepslate",ore:"deepslate_lapis"};
-  if(r>.87)return {base:"deepslate",ore:"deepslate_iron"};
-  if(r>.84)return {base:"deepslate",ore:"deepslate_copper"};
-  if(r>.80)return {base:"deepslate",ore:"deepslate_coal"};
-  if(layer.name==="Redstone"&&r>.50)return {base:"deepslate",ore:"deepslate_redstone"};
-  if(layer.name==="Diamond"&&r>.66)return {base:"deepslate",ore:"deepslate_diamond"};
-  if(layer.name==="Ancient City"&&r>.64)return {base:"deepslate",sculk:true};
-  return {base:"deepslate"};
- }
  if(layer.name==="Bedrock")return {base:"bedrock"};
  if(layer.name==="The Nether"){
-  if(r>.984)return {base:"basalt"};
-  if(r>.94)return {base:"netherrack",ore:"nether_gold"};
-  if(r>.91)return {base:"netherrack",ore:"quartz"};
-  if(r>.875)return {base:"netherrack",ore:"glowstone"};
+  const roll=rand(col+103,depth*19+71);
+  if(roll<.012)return {base:"netherrack",ore:"nether_gold"};
+  if(roll<.040)return {base:"netherrack",ore:"quartz"};
+  if(roll<.046)return {base:"netherrack",ore:"glowstone"};
   return {base:"netherrack"};
  }
- if(r>.972)return {base:"basalt"};
- return {base:"nether_brick",ore:r>.93?"quartz":null};
+ if(layer.name==="Nether Fortress"){
+  const roll=rand(col+103,depth*19+71);
+  return {base:"nether_brick",ore:roll<.012?"quartz":null};
+ }
+ const blend=deepslateBlendChance(depth);
+ const chooseDeep=depth>=68||(depth>58&&rand(col+401,depth*17+11)<blend);
+ const ore=pickDepthOre(depth,rand(col+103,depth*19+71));
+ if(chooseDeep){
+  if(layer.name==="Ancient City"&&rand(col+509,depth+73)<.012)return {base:"deepslate",sculk:true};
+  return {base:"deepslate",ore:ore?"deepslate_"+ore:null};
+ }
+ return {base:"stone",ore:ore||null};
 }
 function drawBaseToContext(targetCtx,key,variant=0){
  targetCtx.imageSmoothingEnabled=false;
@@ -1238,7 +1229,6 @@ function drawSurface(originX,firstCol,lastCol,dt=16){
  }
  updateSurfaceMobs(dt);
  for(const mob of SURFACE_MOBS){
-  const col=Math.round(mob.col),ground=terrainHeight(col);
   drawAnimal(mob.kind,originX+mob.xCol*TILE_SIZE,(mob.groundRow-1)*TILE_SIZE);
  }
  ctx.fillStyle="#101722d9";ctx.fillRect(originX+TILE_SIZE+6,-29,126,22);
