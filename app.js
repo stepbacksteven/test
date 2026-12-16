@@ -573,6 +573,7 @@ const PIXEL_TEX={
  basalt:{rows:["BBbBBBbb","BBbBBBBB","bbBBBBBb","BBBBbBBB","BBBbBBBB","bBBBBbBB","BBBBBBbb","bbBBBBBB"],colors:{B:"#3b3c42",b:"#25262c"}},
  oak_log:{rows:["bBLBbBLb","bLBbbLBb","bBbBbBLb","bLBBbbBb","bBLBbLBb","bBbbbBbb","bLBLbBLb","bBbBbbBb"],colors:{B:"#7a542e",b:"#4f341a",L:"#966b3e"}},
  oak_planks:{rows:["LLLLLLLL","LLbLLLLL","LLLLLLLL","bbbbbbbb","LLLLLLLL","LLbLLLLL","LLLLLLLL","bbbbbbbb"],colors:{L:"#b89458",b:"#7d6032"}},
+ leaves:{rows:["dGGGgGGd","GGGGGGGG","GgGGGGdG","GGGGGGGG","GGdGGgGG","GGGGGGGG","GgGGGGGG","dGGGGGdG"],colors:{G:"#315d43",g:"#477a50",d:"#244a38"}},
  stone:{rows:["ShSssShS","sSSShsSS","SSshSSsS","hssSSShS","SShssSsh","sSSShSSs","SSshssSS","hsSSShSS"],colors:{S:"#7a7a7a",s:"#636363",h:"#8e8e8e"}},
  dirt:{rows:["DLDKDDLD","KDDLDKDD","DDKLDLDD","LDKDDKLD","DDLDKDLD","KDDLDDKL","DLDKLDLD","KDDLDKDD"],colors:{D:"#8b5a2b",L:"#a6703c",K:"#6b421e"}},
  snow_grass:{rows:["WWWWWWWW","WIWWIWIW","DLDKKDDK","KDDLDDLD","DKLDDKLD","LDDKDDKL","DLKDDLKL","KDDLDKDD"],colors:{W:"#f7fbff",I:"#b9d9f0",D:"#8b5a2b",L:"#a6703c",K:"#6b421e"}},
@@ -833,13 +834,19 @@ function drawTile(col,depth,x,y,centerCol){
  }
 }
 function drawTree(x,surfaceY,scale=1){
- const u=PIXEL_UNIT,s=TILE_SIZE*scale,baseY=Math.round(surfaceY/u)*u;
- drawPixelTile("oak_log",x-2*u,baseY-s*1.7,0);
- ctx.fillStyle="#315d43";
- const canopyX=x-s*.7,canopyY=baseY-s*2.45;
- ctx.fillRect(Math.round(canopyX/u)*u,Math.round(canopyY/u)*u,Math.round(s*1.4/u)*u,Math.round(s*.95/u)*u);
- ctx.fillStyle="#eff5ff";ctx.fillRect(Math.round((x-s*.78)/u)*u,Math.round((baseY-s*2.5)/u)*u,Math.round(s*1.56/u)*u,Math.round(s*.24/u)*u);
- ctx.fillRect(Math.round((x-s*.54)/u)*u,Math.round((baseY-s*3.1)/u)*u,Math.round(s*1.08/u)*u,Math.round(s*.22/u)*u);
+ const unit=PIXEL_UNIT,baseY=Math.round(surfaceY/unit)*unit;
+ const trunkBlocks=scale>1?3:2;
+ for(let block=1;block<=trunkBlocks;block++){
+  drawPixelTile("oak_log",x-TILE_SIZE/2,baseY-block*TILE_SIZE,block);
+ }
+ const canopyY=baseY-(trunkBlocks+0.4)*TILE_SIZE;
+ drawPixelTile("leaves",x-TILE_SIZE,canopyY,1);
+ drawPixelTile("leaves",x,canopyY,2);
+ drawPixelTile("leaves",x-TILE_SIZE/2,canopyY-TILE_SIZE*.72,3);
+ ctx.fillStyle="#f5f9ff";
+ ctx.fillRect(Math.round((x-TILE_SIZE/2)/unit)*unit,Math.round((canopyY-TILE_SIZE*.72)/unit)*unit,TILE_SIZE,unit*2);
+ ctx.fillStyle="#b9d9f0";
+ ctx.fillRect(Math.round((x-TILE_SIZE/2)/unit)*unit,Math.round((canopyY-TILE_SIZE*.72+unit*2)/unit)*unit,TILE_SIZE,unit);
 }
 function drawAnimal(x,y,color){drawGridSprite(color,x,y,TILE_SIZE)}
 function drawSurface(surfaceY,originX){
