@@ -30,6 +30,10 @@
 </div>
 </div>
 <div class="game-bottom" id="game-bottom">
+<div id="autocorrect-tip" class="autocorrect-tip" role="status" aria-live="polite" hidden>
+ <div class="autocorrect-main"><span id="autocorrect-original"></span><span class="autocorrect-arrow"> → </span><strong id="autocorrect-suggested"></strong></div>
+ <small>Press Enter again to send it, or change it.</small>
+</div>
 <form id="answer-form"><input id="answer" maxlength="70" autocomplete="off" placeholder="Type your answer..." aria-label="Your answer"><button class="pixel-button primary mine" type="submit">MINE</button></form>
 <div class="timer-line"><div class="xp-track"><div id="timer-fill"></div><span id="timer-text">20</span></div></div>
 <div class="hotbar" id="hotbar" aria-label="Mined blocks inventory"></div>
@@ -57,5 +61,5 @@
 </main>
 <div id="modal" class="modal-backdrop hidden"><div class="modal-card"><button id="modal-close" class="modal-close">X</button><div id="modal-content"></div></div></div>
 <div id="toast" class="toast"></div>
-<script src="app.js?v=question-bank-100-20261215"></script>
+<script src="app.js?v=daily-lock-autocorrect-20261215"></script>
 </body></html>
