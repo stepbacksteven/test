@@ -243,7 +243,7 @@ function validatePromptCatalog(){
 validatePromptCatalog();
 
 const tierColors={"Uncommon":"#4ade80","Rare":"#38bdf8","Legendary":"#f59e0b","Mythic":"#e879f9","One in a Minellion":"#facc15"};
-let state=load(),wikiCatalog=loadWikiCatalog(),mode="daily",questions=[],answers=[],index=0,blocksDug=0,seconds=20,timer=null,startedAt=0,countdownStartedAt=0,countdownValue=3,timerStartedAt=0,lastTimerDisplay=20,cameraOffsetY=0,targetCameraOffsetY=0,currentY=64,cameraShake=0,previousAnimatedDepth=0,particles=[],audio=null,expanded=-1,filter="All",search="",minedInventory={},minedOrder=[],soundOn=state.sound!==false,dayKey="",phase="home",countdownTimer=null,descentTimer=null,cameraAnimation=null,pendingReveal=null;
+let state=load(),wikiCatalog=loadWikiCatalog(),mode="daily",questions=[],answers=[],index=0,blocksDug=0,seconds=20,timer=null,startedAt=0,countdownStartedAt=0,countdownValue=3,timerStartedAt=0,lastTimerDisplay=20,cameraOffsetY=0,targetCameraOffsetY=0,currentY=64,cameraShake=0,previousAnimatedDepth=0,particles=[],audio=null,expanded=-1,filter="All",search="",minedInventory={},minedOrder=[],soundOn=state.sound!==false,dayKey="",phase="home",referenceCatalog=null,referenceCatalogPromise=null,structuredRemotePromises=new Map(),countdownTimer=null,descentTimer=null,cameraAnimation=null,pendingReveal=null;
 const today=()=>new Date().toISOString().slice(0,10);
 function load(){try{return {...{best:0,bestStreak:0,streak:0,lastDay:"",days:0,history:{},knowledge:{},sound:true},...JSON.parse(localStorage.getItem(STORE)||"{}")}}catch{return {best:0,streak:0,lastDay:"",days:0,history:{},knowledge:{},sound:true}}}
 function save(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch{}}
@@ -260,22 +260,118 @@ function getPlayablePrompts(){
  const ranges={"Uncommon":[8,11],"Rare":[12,15],"Legendary":[16,19],"Mythic":[20,25]};
  return prompts.map(prompt=>{
   const saved=wikiCatalog.entries?.[prompt.id];
-  const imported=Array.isArray(saved)?saved.filter(a=>{
-   const range=ranges[a?.tier];
-   return a&&typeof a.id==="string"&&typeof a.name==="string"&&range&&Number.isInteger(a.points)&&a.points>=range[0]&&a.points<=range[1];
-  }):[];
   const seen=new Set(prompt.answers.map(a=>a.id));
-  return {...prompt,answers:prompt.answers.concat(imported.filter(a=>!seen.has(a.id)))};
+  const imported=[];
+  if(Array.isArray(saved))for(const answer of saved){
+   const range=ranges[answer?.tier];
+   if(!answer||typeof answer.id!=="string"||typeof answer.name!=="string"||!range||
+      !Number.isInteger(answer.points)||answer.points<range[0]||answer.points>range[1]||seen.has(answer.id))continue;
+   seen.add(answer.id);imported.push(answer);
+  }
+  return {...prompt,answers:prompt.answers.concat(imported)};
  });
+}
+function structuredCandidatesFor(promptId,catalog=referenceCatalog){
+ if(!catalog)return [];
+ const swordEnchantments=new Set(["sharpness","smite","bane_of_arthropods","knockback","fire_aspect","looting","sweeping_edge","unbreaking","mending","vanishing_curse"]);
+ const lists={
+  light:catalog.lightBlocks,
+  nether:(catalog.biomes||[]).filter(x=>x.dimension==="nether"),
+  food:catalog.foods,
+  wood:catalog.woodBlocks,
+  enchant:(catalog.enchantments||[]).filter(x=>swordEnchantments.has(x.id)),
+  ocean:catalog.aquaticMobs,
+  redstone:catalog.redstoneComponents,
+  cave:catalog.ores,
+  blocks_general:catalog.naturalBlockCandidates,
+  hostile_mobs:catalog.hostileMobs,
+  passive_mobs:catalog.passiveMobs,
+  biomes_general:(catalog.biomes||[]).filter(x=>x.dimension==="overworld"),
+  status_effects:catalog.effects,
+  items_general:catalog.items
+ };
+ return Array.isArray(lists[promptId])?lists[promptId]:[];
+}
+function mergeCandidateList(promptId,candidates,sourceLabel,verifiedSources=[]){
+ const prompt=prompts.find(p=>p.id===promptId);if(!prompt||!Array.isArray(candidates))return 0;
+ const existing=Array.isArray(wikiCatalog.entries[promptId])?[...wikiCatalog.entries[promptId]]:[];
+ const seen=new Set(prompt.answers.map(a=>a.id).concat(existing.map(a=>a.id)));
+ let added=0;
+ for(const candidate of candidates){
+  const name=String(candidate?.name||candidate?.displayName||"").trim();
+  const id=slugifyAnswer(candidate?.id||name);
+  if(!name||!id||seen.has(id)||name.length>90)continue;
+  const {tier,points}=classifyWikiAnswer(name);
+  const aliases=Array.isArray(candidate.aliases)?candidate.aliases.slice(0,8):[];
+  const spaced=id.replace(/_/g," ");
+  if(normalize(spaced)!==normalize(name))aliases.push(spaced);
+  const source=verifiedSources.length
+   ?sourceLabel+"; cross-checked with "+verifiedSources.join(" + ")
+   :sourceLabel;
+  existing.push({
+   id,name,tier,points,aliases:[...new Set(aliases)],
+   icon:"▧",
+   note:"Reference candidate from "+source+". Rarity is fixed for this answer.",
+   source:sourceLabel,verifiedSources:[...verifiedSources]
+  });
+  seen.add(id);added++;
+ }
+ wikiCatalog.entries[promptId]=existing;
+ return added;
+}
+async function loadStructuredCatalog(){
+ if(referenceCatalog)return referenceCatalog;
+ if(!referenceCatalogPromise){
+  referenceCatalogPromise=(async()=>{
+   try{
+    const response=await fetch("assets/minecraft-catalog.json",{cache:"force-cache"});
+    if(!response.ok)throw new Error("Bundled Minecraft reference catalog returned "+response.status);
+    const data=await response.json();
+    if(data?.schemaVersion!==1||!data?.naturalBlockCandidates||!data?.items)throw new Error("Invalid bundled Minecraft catalog");
+    referenceCatalog=data;
+    if(wikiCatalog.structuredVersion!==data.source.version){
+     let count=0;
+     for(const prompt of prompts){
+      const candidates=structuredCandidatesFor(prompt.id,data);
+      count+=mergeCandidateList(prompt.id,candidates,"PrismarineJS Minecraft data "+data.source.version);
+     }
+     wikiCatalog.structuredVersion=data.source.version;
+     wikiCatalog.structuredSyncedAt=new Date().toISOString();
+     wikiCatalog.structuredCounts=data.counts;
+     wikiCatalog.structuredAdded=count;
+     saveWikiCatalog();
+    }
+    return referenceCatalog;
+   }catch(error){
+    console.warn("Bundled Minecraft reference catalog unavailable",error);
+    referenceCatalog=null;return null;
+   }
+  })();
+ }
+ return referenceCatalogPromise;
+}
+async function fetchStructuredRemoteFile(fileName){
+ if(structuredRemotePromises.has(fileName))return structuredRemotePromises.get(fileName);
+ const promise=(async()=>{
+  const url="https://raw.githubusercontent.com/PrismarineJS/minecraft-data/master/data/pc/26.1/"+fileName+".json";
+  try{
+   const response=await fetch(url,{mode:"cors",credentials:"omit"});
+   if(!response.ok)throw new Error("Structured reference returned "+response.status);
+   const data=await response.json();
+   return Array.isArray(data)?data:null;
+  }catch(error){return null}
+ })();
+ structuredRemotePromises.set(fileName,promise);return promise;
 }
 function slugifyAnswer(value){
  return String(value||"").normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");
 }
-function classifyWikiAnswer(promptId,title){
- const seed=hash(promptId+":"+slugifyAnswer(title))%100;
+function classifyWikiAnswer(title){
+ const stableId=slugifyAnswer(title);
+ const seed=hash(stableId)%100;
  const tier=seed<45?"Uncommon":seed<75?"Rare":seed<92?"Legendary":"Mythic";
  const ranges={"Uncommon":[8,11],"Rare":[12,15],"Legendary":[16,19],"Mythic":[20,25]};
- const [min,max]=ranges[tier],points=min+(hash(title+promptId)%(max-min+1));
+ const [min,max]=ranges[tier],points=min+(hash(stableId+"-rarity")%(max-min+1));
  return {tier,points};
 }
 const WIKI_ENDPOINTS=[
@@ -357,9 +453,9 @@ function shuffle(a,r){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floo
 function layerAt(depth){return layers.find(l=>depth>=l.start&&depth<=l.end)||layers[layers.length-1]}
 function yAt(b){return 64-b}
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.add("hidden"));$("#"+id).classList.remove("hidden");document.body.dataset.screen=id}
-function start(which="daily"){
+async function start(which="daily"){
  clearInterval(timer);clearInterval(countdownTimer);clearTimeout(descentTimer);timer=null;countdownTimer=null;descentTimer=null;cameraAnimation=null;pendingReveal=null;
- mode=which;dayKey=today();const seed=which==="daily"?hash(dayKey):Math.floor(Math.random()*1e9);
+ mode=which;dayKey=today();await loadStructuredCatalog();const seed=which==="daily"?hash(dayKey):Math.floor(Math.random()*1e9);
  questions=shuffle(getPlayablePrompts(),rng(seed)).slice(0,7);answers=[];index=0;blocksDug=0;currentY=64;
  cameraOffsetY=0;targetCameraOffsetY=0;previousAnimatedDepth=0;cameraShake=0;cameraAnimation=null;descentTimer=null;particles=[];minedInventory={};minedOrder=[];MOB_ENTITIES.length=0;MOB_SPAWNED.clear();mobMoveAccumulator=0;mobStep=0;resetSurfaceMobs();
  layerQueue.length=0;layerToastActive=false;$("#layer-toast").classList.remove("show");
