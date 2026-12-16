@@ -7,30 +7,44 @@ Open `index.html` in a modern browser, or serve the repository root with a local
 
 GitHub Pages: https://stepbacksteven.github.io/test/
 
-## Gameplay
-- Ten curated prompt categories. Each run selects seven in shuffled order. The daily selection is deterministic for the UTC date, while Unlimited creates a new shuffle.
-- Ten reusable prompt catalogs contain 210 curated answer entries across the ten prompts, with aliases and fixed block rewards. Some Minecraft answers legitimately appear in more than one prompt.
-- Every prompt has exactly one manually assigned `One in a Minellion` answer. The catalog validates both that rule and every rarity's point range when the app starts.
-- Rarity tiers are Uncommon (8-11), Rare (12-15), Legendary (16-19), Mythic (20-25), and One in a Minellion (30).
+## Gameplay and answer catalog
+- Seventeen reusable prompt types. Each daily or unlimited run selects seven in shuffled order.
+- The daily selection is deterministic for the UTC date. Unlimited creates a new shuffle.
+- The curated seed catalog contains 362 answer entries across the 17 prompts, including aliases and fixed block rewards.
+- Every prompt has exactly one manually assigned `One in a Minellion` answer. Startup validation checks this and enforces the fixed rarity bands.
+- Rarity tiers: Uncommon (8-11), Rare (12-15), Legendary (16-19), Mythic (20-25), and One in a Minellion (30).
 - A three-second countdown precedes every prompt. The active answer window lasts 20 seconds.
 - Accepted answers trigger a paced camera descent. The rarity reveal appears after the camera reaches the new depth. Timeouts reveal immediately with zero blocks.
-- Browser-local streaks, best score, daily history, and Knowledge Book.
+- Browser-local streaks, best score, daily history, Knowledge Book, and Wiki candidate cache.
 
-## Rendering
-- The world uses a 48px tile size. The supplied 3x3 block sheet is stored in `assets/block-atlas.png` and sliced as nine 16x16 source tiles, scaled by an integer factor of three.
-- Canvas image smoothing is disabled. Camera, terrain, particles, and Steve's head snap to the 3px atlas-pixel grid.
-- Steve's 8x8 head is drawn from the supplied colour grid and rendered one tile wide.
-- A central carved shaft follows the camera through Stone, Cave, Iron, Deepslate, Redstone, Ancient City, Diamond, Bedrock, and Nether strata.
-- The cave field uses connected winding tunnels and chamber pockets. Cave areas can contain small pixel silhouettes. Wall torches add warm radial lighting, while depth markers show notable layer and ore thresholds.
-- The nine-slot hotbar uses square slots and atlas textures. Results use Steve markers and mapped item/block/mob icons.
+## Optional Minecraft Wiki sync
+Open the in-game menu and choose `Refresh / Sync from Wiki`.
+- The importer queries MediaWiki category members for Blocks, Hostile mobs, Passive mobs, Biomes, Generated structures, Status effects, and Items.
+- It tries the Minecraft Wiki first and uses Minecraft Fandom as a fallback if a category request fails or returns no pages.
+- Requests use MediaWiki's anonymous CORS parameter `origin=*`.
+- Imported pages are stored in localStorage and merged into future prompt draws. The original curated prompt and answer data remains unchanged.
+- New candidate rarity is assigned deterministically and stored locally, so a later sync does not change the candidate's score. Imported candidates do not receive the special One in a Minellion tier.
+- Wiki categories may include pages that are not suitable answers. Imported entries are labelled as candidates in their flavor note. The curated seed list remains available if both sources are offline.
+
+## Pixel rendering and terrain
+- The world uses 48px tiles. The supplied 3x3 block sheet is stored in `assets/block-atlas.png` and sliced as nine 16x16 source textures, scaled by an integer factor of three.
+- Custom 8x8 textures are generated for dark deepslate, bedrock, netherrack, nether brick, basalt, oak bark, oak planks, and leaves. Each source cell scales to 6x6 display pixels.
+- Stone ores use complete mid-gray stone bases. Deepslate ores use a complete dark deepslate base with grouped mineral clusters for coal, copper, iron, gold, lapis, redstone, diamond, and emerald. Netherrack uses a full crimson/maroon base, with quartz, nether gold, and glowstone accents.
+- Canvas image smoothing is disabled. Terrain, Steve's head, mob sprites, camera motion, particles, and surface scenery snap to the pixel grid.
+- Steve's 8x8 head is drawn from the supplied colour grid and rendered exactly one tile wide.
+- Surface pig, sheep, and cow sprites and underground zombie, skeleton, creeper, spider, and bat sprites use 8x8 colour grids.
+- The cave field uses deterministic winding tunnel paths and chamber pockets, carved as pixel masks over fully rendered base tiles. It runs through stone, deepslate, and netherrack while leaving bedrock solid. Cave masks are cached by world tile.
+- A central carved shaft follows the player through Stone, Cave, Iron, Deepslate, Redstone, Ancient City, Diamond, Bedrock, and Nether strata. Wall torches add warm radial lighting, and depth markers show layer and ore thresholds.
+- The compact nine-slot hotbar uses square slots and previews for the current strata. Results use Steve markers and mapped item/block/mob icons.
 
 ## Item sprite source
-Answer icons are loaded from the community-maintained Minecraft Auto-Updated Textures API. The API documents direct PNG paths in the form `/items/{item_name}.png` and a current item index. The game maps answer identifiers to likely vanilla item texture names and falls back to a small local symbol if an image is unavailable.
+Answer sprites load from the community-maintained Minecraft Auto-Updated Textures API. Its repository documents direct PNG paths in the form `/items/{item_name}.png`, single-item metadata endpoints, and an all-items index.
 - https://project-crafting.github.io/minecraft-auto-updated-textures-api/
-- https://mcasset.cloud/
+- https://github.com/Project-crafting/minecraft-auto-updated-textures-api
+- https://www.mediawiki.org/wiki/API:Cross-site_requests
 
-## Accuracy and limits
-Rarity values and pick-rate percentages are curated estimates. The histogram is simulated. They do not represent live Minellion player submissions. The answer explorer lists the answers curated for each prompt. It does not claim that each list contains every possible Minecraft answer. For instance, the Nether-biome prompt retains the five Nether biome names rather than inventing additional biomes.
+## Accuracy and limitations
+Curated rarity values and pick-rate percentages are estimates. The histogram is simulated. They do not represent live Minellion player submissions. The answer explorer lists the curated answers plus locally imported Wiki candidates, not an authoritative list of every possible valid Minecraft answer.
 
 Potato Party, friends, sign-in, cloud sync, shared leaderboards, reminders, and past-dig archives are not connected to an online backend. The prompt suggestion form currently provides local confirmation only.
 
