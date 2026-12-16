@@ -1,5 +1,5 @@
 "use strict";
-const $=s=>document.querySelector(s), DAY=86400000, STORE="minellion-refactor-v3";
+const $=s=>document.querySelector(s), DAY=86400000, STORE="minellion-refactor-v3", WIKI_STORE=STORE+"-wiki";
 const layers=[
  {name:"Grass",start:0,end:5,color:"#719b50",icon:"▦"},{name:"Stone",start:6,end:22,color:"#72777b",icon:"▧"},
  {name:"Cave",start:23,end:47,color:"#3d4148",icon:"◼"},{name:"Iron",start:48,end:63,color:"#9a795f",icon:"◆"},
@@ -241,10 +241,105 @@ function validatePromptCatalog(){
 validatePromptCatalog();
 
 const tierColors={"Uncommon":"#4ade80","Rare":"#38bdf8","Legendary":"#facc15","Mythic":"#e879f9","One in a Minellion":"#f0abfc"};
-let state=load(),mode="daily",questions=[],answers=[],index=0,blocksDug=0,seconds=20,timer=null,startedAt=0,cameraOffsetY=0,targetCameraOffsetY=0,currentY=64,cameraShake=0,previousAnimatedDepth=0,particles=[],audio=null,expanded=-1,filter="All",search="",soundOn=state.sound!==false,dayKey="",phase="home",countdownTimer=null,descentTimer=null,cameraAnimation=null,pendingReveal=null;
+let state=load(),wikiCatalog=loadWikiCatalog(),mode="daily",questions=[],answers=[],index=0,blocksDug=0,seconds=20,timer=null,startedAt=0,cameraOffsetY=0,targetCameraOffsetY=0,currentY=64,cameraShake=0,previousAnimatedDepth=0,particles=[],audio=null,expanded=-1,filter="All",search="",soundOn=state.sound!==false,dayKey="",phase="home",countdownTimer=null,descentTimer=null,cameraAnimation=null,pendingReveal=null;
 const today=()=>new Date().toISOString().slice(0,10);
 function load(){try{return {...{best:0,bestStreak:0,streak:0,lastDay:"",days:0,history:{},knowledge:{},sound:true},...JSON.parse(localStorage.getItem(STORE)||"{}")}}catch{return {best:0,streak:0,lastDay:"",days:0,history:{},knowledge:{},sound:true}}}
 function save(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch{}}
+
+function loadWikiCatalog(){
+ try{const saved=JSON.parse(localStorage.getItem(WIKI_STORE)||"null");return saved&&typeof saved==="object"&&saved.entries?saved:{syncedAt:null,entries:{}}}
+ catch{return {syncedAt:null,entries:{}}}
+}
+function saveWikiCatalog(){
+ try{localStorage.setItem(WIKI_STORE,JSON.stringify(wikiCatalog))}
+ catch(error){console.warn("Wiki cache could not be saved",error)}
+}
+function getPlayablePrompts(){
+ return prompts.map(prompt=>{
+  const imported=wikiCatalog.entries?.[prompt.id]||[];
+  const seen=new Set(prompt.answers.map(a=>a.id));
+  return {...prompt,answers:prompt.answers.concat(imported.filter(a=>!seen.has(a.id)))};
+ });
+}
+function slugifyAnswer(value){
+ return String(value||"").normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");
+}
+function classifyWikiAnswer(promptId,title){
+ const seed=hash(promptId+":"+slugifyAnswer(title))%100;
+ const tier=seed<45?"Uncommon":seed<75?"Rare":seed<92?"Legendary":"Mythic";
+ const ranges={"Uncommon":[8,11],"Rare":[12,15],"Legendary":[16,19],"Mythic":[20,25]};
+ const [min,max]=ranges[tier],points=min+(hash(title+promptId)%(max-min+1));
+ return {tier,points};
+}
+const WIKI_ENDPOINTS=[
+ {name:"Minecraft Wiki",url:"https://minecraft.wiki/api.php"},
+ {name:"Minecraft Fandom",url:"https://minecraft.fandom.com/api.php"}
+];
+async function fetchWikiCategory(endpoint,category){
+ let continuation=null;const titles=[];let rounds=0;
+ do{
+  const url=new URL(endpoint.url);
+  url.searchParams.set("action","query");url.searchParams.set("list","categorymembers");
+  url.searchParams.set("cmtitle","Category:"+category);url.searchParams.set("cmtype","page");
+  url.searchParams.set("cmlimit","500");url.searchParams.set("format","json");
+  url.searchParams.set("formatversion","2");url.searchParams.set("origin","*");
+  if(continuation)url.searchParams.set("cmcontinue",continuation);
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),9000);
+  let response,data;
+  try{
+   response=await fetch(url.toString(),{method:"GET",mode:"cors",credentials:"omit",signal:controller.signal});
+   if(!response.ok)throw new Error(endpoint.name+" returned HTTP "+response.status);
+   data=await response.json();
+  }finally{clearTimeout(timeout)}
+  if(data?.error)throw new Error(data.error.info||"Wiki API returned an error");
+  for(const page of data?.query?.categorymembers||[]){
+   if(page.ns!==0)continue;
+   const title=String(page.title||"").replace(/_/g," ").trim();
+   if(!title||title.includes(":")||/^list of /i.test(title)||title.length>72)continue;
+   titles.push(title);
+  }
+  continuation=data?.continue?.cmcontinue||null;rounds++;
+ }while(continuation&&rounds<3);
+ return [...new Set(titles)];
+}
+async function syncWikiDatabase(){
+ const button=document.querySelector('[data-action="wiki-sync"]'),status=$("#wiki-status");
+ if(button)button.disabled=true;
+ if(status)status.textContent="CONTACTING MINECRAFT WIKI...";
+ let added=0,success=0;const errors=[];
+ const targets=prompts.filter(p=>p.wikiCategory);
+ for(let i=0;i<targets.length;i++){
+  const prompt=targets[i];
+  if(status)status.textContent="SYNCING "+(i+1)+"/"+targets.length+": "+prompt.category+"...";
+  let titles=null,sourceName="";
+  for(const endpoint of WIKI_ENDPOINTS){
+   try{titles=await fetchWikiCategory(endpoint,prompt.wikiCategory);sourceName=endpoint.name;break}
+   catch(error){errors.push(endpoint.name+" / "+prompt.wikiCategory+": "+error.message)}
+  }
+  if(!titles)continue;
+  success++;
+  const current=wikiCatalog.entries[prompt.id]||[];
+  const known=new Set(prompt.answers.map(a=>a.id).concat(current.map(a=>a.id)));
+  const imported=[...current];
+  for(const title of titles){
+   const id=slugifyAnswer(title);if(!id||known.has(id))continue;
+   const {tier,points}=classifyWikiAnswer(prompt.id,title);
+   imported.push({id,name:title,tier,points,aliases:[],icon:"▧",note:"Imported from "+sourceName+". Review this candidate before use.",source:"wiki"});
+   known.add(id);added++;
+  }
+  wikiCatalog.entries[prompt.id]=imported;
+ }
+ wikiCatalog.syncedAt=new Date().toISOString();wikiCatalog.lastError=errors.slice(0,8);saveWikiCatalog();
+ if(status){
+  status.textContent=success
+   ?"SYNC COMPLETE. "+added+" new candidates saved. Imported entries have fixed provisional rarity."
+   :"WIKI UNAVAILABLE. Your curated answers still work. Try again later.";
+ }
+ if(button)button.disabled=false;
+ toast(success?"WIKI SYNCED: "+added+" NEW CANDIDATES":"WIKI OFFLINE. USING SAVED ANSWERS");
+ return {success,added,errors};
+}
+
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function rng(seed){let x=seed>>>0;return()=>{x+=0x6D2B79F5;let t=x;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}}
 function shuffle(a,r){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
@@ -254,7 +349,7 @@ function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.ad
 function start(which="daily"){
  clearInterval(timer);clearInterval(countdownTimer);clearTimeout(descentTimer);timer=null;countdownTimer=null;descentTimer=null;cameraAnimation=null;pendingReveal=null;
  mode=which;dayKey=today();const seed=which==="daily"?hash(dayKey):Math.floor(Math.random()*1e9);
- questions=shuffle(prompts,rng(seed)).slice(0,7);answers=[];index=0;blocksDug=0;currentY=64;
+ questions=shuffle(getPlayablePrompts(),rng(seed)).slice(0,7);answers=[];index=0;blocksDug=0;currentY=64;
  cameraOffsetY=0;targetCameraOffsetY=0;previousAnimatedDepth=0;cameraShake=0;cameraAnimation=null;descentTimer=null;particles=[];
  layerQueue.length=0;layerToastActive=false;$("#layer-toast").classList.remove("show");
  $("#descent-callout").classList.add("hidden");$("#descent-callout").classList.remove("active");$("#countdown-overlay").classList.add("hidden");
