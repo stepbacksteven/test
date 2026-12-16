@@ -934,7 +934,7 @@ function handleAnswerSubmission(){
  if(timer===null||phase!=="answering")return;
  if(performance.now()-timerStartedAt>=20000){timer=null;finishAnswer(null,"",true);return}
  const input=$("#answer"),raw=input.value.trim();
- if(!raw){toast("TYPE AN ANSWER FIRST");return}
+ if(!raw)return;
  const question=questions[index],exact=matchAnswer(raw,question);
  if(pendingAutocorrect&&normalize(raw)===normalize(pendingAutocorrect.suggestedAnswer)){
   const confirmed=exact||question.answers.find(answer=>answer.id===pendingAutocorrect.answerId);
