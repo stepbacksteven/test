@@ -10,28 +10,28 @@ const layers=[
 ];
 const A=(name,tier,points,aliases=[],icon="◆",note="")=>({id:name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,""),name,tier,points,aliases,icon,note});
 const prompts=[
- {id:"light",category:"BLOCKS",text:"Name a Minecraft block that emits light.",special:"ochre_froglight",answers:[
+ {id:"light",category:"BLOCKS",wikiCategory:"Light sources",text:"Name a Minecraft block that emits light.",special:"ochre_froglight",answers:[
  A("Torch","Uncommon",9,["torch"],"♨"),A("Glowstone","Rare",13,[],"✦"),A("Sea Lantern","Legendary",18,[],"✧"),A("Shroomlight","Mythic",23,[],"✹"),A("Ochre Froglight","One in a Minellion",30,[],"✦"),A("Jack o'Lantern","Uncommon",10,["jackolantern"],"▣"),A("End Rod","Rare",14,[],"│"),A("Beacon","Legendary",19,[],"◇"),A("Crying Obsidian","Mythic",22,[],"◈"),A("Lantern","Uncommon",11,[],"♨"),A("Magma Block","Rare",12,[],"▦"),A("Froglight","Mythic",24,[],"✦")
  ]},
  {id:"dispenser",category:"REDSTONE",text:"Name something a dispenser can shoot or use.",special:"dragon_s_breath",answers:[
  A("Arrow","Uncommon",9,[],"➤"),A("Fire Charge","Rare",14,[],"✹"),A("Water Bucket","Legendary",18,[],"▤"),A("Dragon's Breath","One in a Minellion",30,["dragons breath"],"✧"),A("Splash Potion","Mythic",22,[],"⚗"),A("Firework Rocket","Rare",13,[],"↑"),A("Snowball","Uncommon",10,[],"●"),A("TNT","Legendary",19,[],"▣"),A("Bone Meal","Mythic",24,[],"✳"),A("Egg","Uncommon",8,[],"●"),A("Flint and Steel","Rare",15,[],"♨"),A("Lava Bucket","Mythic",23,[],"▤")
  ]},
- {id:"nether",category:"BIOMES",text:"Name a biome found in the Nether.",special:"soul_sand_valley",answers:[
+ {id:"nether",category:"BIOMES",wikiCategory:"Nether biomes",text:"Name a biome found in the Nether.",special:"soul_sand_valley",answers:[
  A("Nether Wastes","Uncommon",9,[],"▦"),A("Crimson Forest","Rare",13,[],"♣"),A("Warped Forest","Legendary",18,[],"♣"),A("Soul Sand Valley","One in a Minellion",30,[],"♧"),A("Basalt Deltas","Mythic",23,[],"▧")
  ]},
  {id:"villager",category:"MOBS",text:"Name a mob that can trade with you.",special:"wandering_trader",answers:[
  A("Villager","Uncommon",9,[],"☺"),A("Wandering Trader","One in a Minellion",30,[],"♙"),A("Piglin","Rare",13,[],"♟"),A("Armorer Villager","Legendary",18,["armorer"],"♙"),A("Librarian","Mythic",23,[],"▤"),A("Toolsmith","Rare",14,[],"⚒"),A("Weaponsmith","Legendary",19,[],"⚔"),A("Cleric","Mythic",22,[],"✚")
  ]},
- {id:"food",category:"FOOD",text:"Name a food item that gives a special effect or benefit.",special:"enchanted_golden_apple",answers:[
+ {id:"food",category:"FOOD",wikiCategory:"Food",text:"Name a food item that gives a special effect or benefit.",special:"enchanted_golden_apple",answers:[
  A("Golden Apple","Uncommon",10,[],"✦"),A("Enchanted Golden Apple","One in a Minellion",30,["notch apple","enchanted apple"],"✧"),A("Suspicious Stew","Rare",14,[],"◉"),A("Honey Bottle","Legendary",18,[],"▤"),A("Chorus Fruit","Mythic",23,[],"●"),A("Golden Carrot","Rare",13,[],"◆"),A("Pufferfish","Mythic",22,[],"♣"),A("Rabbit Stew","Uncommon",9,[],"◉")
  ]},
- {id:"wood",category:"BLOCKS",text:"Name a type of wood or stem used for building.",special:"pale_oak",answers:[
+ {id:"wood",category:"BLOCKS",wikiCategory:"Wood",text:"Name a type of wood or stem used for building.",special:"pale_oak",answers:[
  A("Oak","Uncommon",9,[],"▦"),A("Spruce","Rare",13,[],"▦"),A("Mangrove","Legendary",18,[],"▦"),A("Pale Oak","One in a Minellion",30,[],"▦"),A("Crimson Stem","Mythic",23,[],"▦"),A("Warped Stem","Mythic",22,[],"▦"),A("Cherry","Rare",14,[],"▦"),A("Bamboo","Uncommon",10,[],"▥"),A("Dark Oak","Rare",12,[],"▦"),A("Acacia","Uncommon",8,[],"▦")
  ]},
  {id:"enchant",category:"ENCHANTMENTS",wikiCategory:"Enchantments",text:"Name an enchantment that can go on a sword.",special:"sweeping_edge",answers:[
  A("Sharpness","Uncommon",9,[],"⚔"),A("Fire Aspect","Rare",13,[],"♨"),A("Looting","Legendary",18,[],"✦"),A("Sweeping Edge","One in a Minellion",30,[],"➶"),A("Knockback","Mythic",23,[],"↗"),A("Smite","Rare",14,[],"✧"),A("Bane of Arthropods","Mythic",22,[],"✹"),A("Unbreaking","Uncommon",10,[],"◇")
  ]},
- {id:"ocean",category:"MOBS",text:"Name a mob that lives in or around the ocean.",special:"elder_guardian",answers:[
+ {id:"ocean",category:"MOBS",wikiCategory:"Aquatic mobs",text:"Name a mob that lives in or around the ocean.",special:"elder_guardian",answers:[
  A("Dolphin","Uncommon",9,[],"≈"),A("Drowned","Rare",13,[],"♟"),A("Turtle","Legendary",18,[],"▣"),A("Elder Guardian","One in a Minellion",30,[],"◉"),A("Glow Squid","Mythic",23,[],"✦"),A("Pufferfish","Rare",14,[],"●"),A("Axolotl","Mythic",22,[],"◉"),A("Guardian","Uncommon",10,[],"◉")
  ]},
  {id:"redstone",category:"REDSTONE",wikiCategory:"Redstone components",text:"Name a component used in a redstone circuit.",special:"calibrated_sculk_sensor",answers:[
@@ -43,7 +43,7 @@ const prompts=[
 ];
 
 prompts.push(
- {id:"blocks_general",category:"BLOCKS",wikiCategory:"Blocks",text:"Name any naturally generated Minecraft block.",special:"crying_obsidian",answers:[
+ {id:"blocks_general",category:"BLOCKS",wikiCategory:"Natural blocks",text:"Name any naturally generated Minecraft block.",special:"crying_obsidian",answers:[
   A("Dirt","Uncommon",8,[],"▦"),A("Stone","Uncommon",9,[],"▧"),A("Granite","Rare",12,[],"▧"),A("Diorite","Rare",13,[],"▧"),
   A("Andesite","Uncommon",10,[],"▧"),A("Deepslate","Rare",14,[],"▧"),A("Tuff","Uncommon",8,[],"▧"),A("Calcite","Legendary",18,[],"▧"),
   A("Bedrock","Mythic",22,[],"▣"),A("Sand","Uncommon",9,[],"▦"),A("Gravel","Uncommon",8,[],"▦"),A("Clay","Rare",13,[],"▦"),
