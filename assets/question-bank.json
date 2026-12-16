@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "bankVersion": "2026-12-15-100-hand-curated-v5",
+  "bankVersion": "2026-12-15-100-hand-curated-v6",
   "targetEdition": "Minecraft Java Edition",
   "targetStableVersion": "26.4",
   "minimumAnswersPerQuestion": 2,
@@ -50,7 +50,7 @@
   ],
   "verification": {
     "targetVersion": "Minecraft Java Edition 26.4, released December 8, 2026.",
-    "crossReferenceMethod": "The five named community references were used as independent category/mechanics checks where their Java pages were available. MyGamesWiki and Wikily currently label their versioned catalogues Java 26.3, and DigMinecraft pages may lag at 1.21.x. Official Mojang release notes therefore take priority for newer 26.3 and 26.4 features. The 1.21.9 Copper Age notes verify Copper Golems, Copper Chests, and Copper Golem Statues. Java piston immovability, pickaxe mining levels, End City generation, light levels, and jungle-biome spawning were checked against current Minecraft Wiki and Fandom entries.",
+    "crossReferenceMethod": "The five named community references were used as independent category/mechanics checks where their Java pages were available. MyGamesWiki and Wikily currently label their versioned catalogues Java 26.3, and DigMinecraft pages may lag at 1.21.x. Official Mojang release notes therefore take priority for newer 26.3 and 26.4 features. The 1.21.9 Copper Age notes verify Copper Golems, Copper Chests, and Copper Golem Statues. Java piston immovability, pickaxe mining levels, End City generation, light levels, and jungle-biome spawning were checked against current Minecraft Wiki and Fandom entries. The base-dye prompt also checks Green Dye's Java smelting recipe, which distinguishes it from dyes created by combining colours.",
     "rarityCheck": "The answer order and point scores were manually assigned per prompt using expected recognition and specificity. A deepslate or ancient block is not automatically rare to answer. A niche variant can still be a common answer if it is the obvious fit for the question. No live player sample is available, so pick-rate percentages remain estimates. The 26.4 Ice Ball is treated as a low-recall brewing answer because it is newly added, not because of its in-game acquisition odds. Top-tier answers were rebalanced where an answer's in-game rarity or memorability could make it more likely to be named. Pink Sheep, for example, is not automatically treated as the rarest response.",
     "limitations": "No wiki provides Minellion player response frequencies. Pools are carefully curated rather than exhaustive. Some prompts have only two to five valid answers because the underlying mechanic genuinely has a small list. Answers outside the curated pools are not accepted until added."
   },
@@ -60,7 +60,7 @@
     "uniquePromptTexts": 100,
     "minimumCandidates": 2,
     "maximumCandidates": 23,
-    "candidateTotal": 858,
+    "candidateTotal": 859,
     "handPickedSpecials": 100,
     "manualPromptSpecificScores": true
   },
@@ -2264,6 +2264,15 @@
         "aliases": [],
         "icon": "▧",
         "rarityReason": "Hand-picked deep cut for this exact prompt, selected for expected player recall rather than Survival acquisition odds."
+      },
+      {
+        "id": "green_dye",
+        "name": "Green Dye",
+        "tier": "Rare",
+        "points": 13,
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "An original dye made by smelting cactus, not by mixing two dyes."
       }
     ],
     "level_one_enchantment": [
