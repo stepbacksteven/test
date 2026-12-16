@@ -211,11 +211,13 @@ const SPRITE_OVERRIDES={
 function spriteId(entry){return SPRITE_OVERRIDES[entry.id]||entry.id}
 const TEXTURE_CDN="https://project-crafting.github.io/minecraft-auto-updated-textures-api/items/";
 function spriteUrl(entry){return TEXTURE_CDN+encodeURIComponent(spriteId(entry))+".png"}
-function spriteMarkup(entry,className="mc-sprite"){
- return '<img class="mc-sprite '+className+'" src="'+spriteUrl(entry)+'" alt="'+escapeAttr(entry.name)+'" loading="lazy" decoding="async" data-fallback="'+escapeAttr(entry.icon||"▧")+'">';
+function spriteMarkup(entry,className=""){
+ const iconClass=className? " "+className:"";
+ return '<span class="mc-sprite-frame'+iconClass+'" role="img" aria-label="'+escapeAttr(entry.name)+'"><img class="mc-sprite" src="'+spriteUrl(entry)+'" alt="" loading="lazy" decoding="async" data-fallback="'+escapeAttr(entry.icon||"▧")+'"></span>';
 }
-function barrierMarkup(className="mc-sprite"){
- return '<img class="mc-sprite '+className+'" src="'+TEXTURE_CDN+'barrier.png" alt="No answer" loading="lazy" decoding="async" data-fallback="⊘">';
+function barrierMarkup(className=""){
+ const iconClass=className? " "+className:"";
+ return '<span class="mc-sprite-frame'+iconClass+'" role="img" aria-label="No answer"><img class="mc-sprite" src="'+TEXTURE_CDN+'barrier.png" alt="" loading="lazy" decoding="async" data-fallback="⊘"></span>';
 }
 document.addEventListener("error",event=>{
  const image=event.target;
@@ -240,7 +242,7 @@ function validatePromptCatalog(){
 }
 validatePromptCatalog();
 
-const tierColors={"Uncommon":"#4ade80","Rare":"#38bdf8","Legendary":"#facc15","Mythic":"#e879f9","One in a Minellion":"#f0abfc"};
+const tierColors={"Uncommon":"#4ade80","Rare":"#38bdf8","Legendary":"#f59e0b","Mythic":"#e879f9","One in a Minellion":"#facc15"};
 let state=load(),wikiCatalog=loadWikiCatalog(),mode="daily",questions=[],answers=[],index=0,blocksDug=0,seconds=20,timer=null,startedAt=0,countdownStartedAt=0,countdownValue=3,timerStartedAt=0,lastTimerDisplay=20,cameraOffsetY=0,targetCameraOffsetY=0,currentY=64,cameraShake=0,previousAnimatedDepth=0,particles=[],audio=null,expanded=-1,filter="All",search="",soundOn=state.sound!==false,dayKey="",phase="home",countdownTimer=null,descentTimer=null,cameraAnimation=null,pendingReveal=null;
 const today=()=>new Date().toISOString().slice(0,10);
 function load(){try{return {...{best:0,bestStreak:0,streak:0,lastDay:"",days:0,history:{},knowledge:{},sound:true},...JSON.parse(localStorage.getItem(STORE)||"{}")}}catch{return {best:0,streak:0,lastDay:"",days:0,history:{},knowledge:{},sound:true}}}
@@ -528,11 +530,23 @@ function renderBreakdown(){
 }
 function drawerHtml(i){
  const q=questions[i],a=answers[i];
- const filtered=q.answers.filter(x=>(filter==="All"||x.tier===filter)&&x.name.toLowerCase().includes(search.toLowerCase()));
  const filters=["All","One in a Minellion","Mythic","Legendary","Rare","Uncommon"];
  const counts=Object.fromEntries(filters.map(f=>[f,f==="All"?q.answers.length:q.answers.filter(x=>x.tier===f).length]));
+ const query=search.trim().toLowerCase();
+ const rank={"One in a Minellion":5,"Mythic":4,"Legendary":3,"Rare":2,"Uncommon":1};
+ const filtered=q.answers
+  .filter(x=>(filter==="All"||x.tier===filter)&&
+   ( !query || (x.name+" "+(x.aliases||[]).join(" ")).toLowerCase().includes(query)))
+  .sort((left,right)=>right.points-left.points||
+   (rank[right.tier]||0)-(rank[left.tier]||0)||
+   left.name.localeCompare(right.name));
+ const displayLimit=240;
+ const visible=filtered.slice(0,displayLimit);
  const summary=a.entry?"Estimated pick rate about "+pickRate(a.entry)+"%. Actual player statistics are not connected.":"No valid answer recorded.";
- return '<p>'+summary+'</p><div class="rarity-filters">'+filters.map(f=>'<button data-filter="'+f+'" class="'+(filter===f?"active":"")+'">'+f+' <small>'+counts[f]+'</small></button>').join("")+'</div><input class="answer-search" data-search="'+i+'" placeholder="Search answers..." value="'+escapeAttr(search)+'"><div class="answer-grid">'+filtered.map(x=>'<div class="answer-option">'+spriteMarkup(x,"answer-grid-sprite")+'<span><b style="color:'+tierColors[x.tier]+'">'+escapeAttr(x.name)+'</b><small>'+x.tier+'</small></span><strong>+'+x.points+'</strong></div>').join("")+'</div>';
+ const resultNote=filtered.length>displayLimit
+  ?"<p class=\"answer-count-note\">Showing the top "+displayLimit+" of "+filtered.length+" matches. Search to narrow the list.</p>"
+  :"<p class=\"answer-count-note\">"+filtered.length+" matching answers, sorted from highest reward to lowest.</p>";
+ return '<p>'+summary+'</p><div class="rarity-filters">'+filters.map(f=>'<button data-filter="'+f+'" class="'+(filter===f?"active":"")+'">'+f+' <small>'+counts[f]+'</small></button>').join("")+'</div><input class="answer-search" data-search="'+i+'" placeholder="Search answers and aliases..." value="'+escapeAttr(search)+'">'+resultNote+'<div class="answer-grid">'+visible.map(x=>'<div class="answer-option">'+spriteMarkup(x,"answer-grid-sprite")+'<span><b style="color:'+tierColors[x.tier]+'">'+escapeAttr(x.name)+'</b><small>'+x.tier+'</small></span><strong>+'+x.points+'</strong></div>').join("")+'</div>';
 }
 function renderStats(total,depth){const vals=[["STREAK",state.streak],["BEST STREAK",state.bestStreak||state.streak],["DAYS PLAYED",state.days],["AVERAGE",Object.values(state.history).length?Math.round(Object.values(state.history).reduce((s,h)=>s+h.total,0)/Object.values(state.history).length):total],["DEEPEST",depth]];$("#personal-stats").innerHTML=vals.map(v=>'<div><small>'+v[0]+'</small><b>'+v[1]+'</b></div>').join("")}
 function escapeAttr(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
