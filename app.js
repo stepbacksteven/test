@@ -733,6 +733,7 @@ $("#challenge").addEventListener("click",()=>$("#share").click());$("#remind").a
  clearInterval(timer);clearInterval(countdownTimer);clearTimeout(descentTimer);
  timer=null;countdownTimer=null;descentTimer=null;cameraAnimation=null;pendingReveal=null;phase="home";
  blocksDug=0;currentY=64;cameraOffsetY=0;targetCameraOffsetY=0;previousAnimatedDepth=0;
+ resetSurfaceMobs();
  layerQueue.length=0;layerToastActive=false;$("#layer-toast").classList.remove("show");
  $("#descent-callout").classList.add("hidden");$("#descent-callout").classList.remove("active");
  $("#countdown-overlay").classList.add("hidden");$("#reveal").dataset.open="0";show("home");
@@ -787,16 +788,53 @@ const SURFACE_HEIGHT_CACHE=new Map();
 const WORM_PATHS=new Map();
 const MOB_ENTITIES=[];
 const MOB_SPAWNED=new Set();
-const SURFACE_MOBS=[
- {kind:"pig",startCol:-8,xCol:-8,direction:1,groundRow:0,y:0,speed:.58},
- {kind:"sheep",startCol:0,xCol:0,direction:-1,groundRow:0,y:0,speed:.46},
- {kind:"cow",startCol:8,xCol:8,direction:1,groundRow:0,y:0,speed:.40}
-];
+const SURFACE_MOBS=[];
+const SURFACE_MOB_KINDS=["pig","sheep","cow"];
 let mobMoveAccumulator=0,mobStep=0,surfaceMobAccumulator=0;
 function resetSurfaceMobs(){
- for(const mob of SURFACE_MOBS){
-  mob.xCol=mob.startCol;mob.direction=mob.startCol===0?-1:1;
-  mob.groundRow=terrainHeight(mob.startCol);mob.y=(mob.groundRow-1)*TILE_SIZE;mob.step=0;
+ const kinds=[...SURFACE_MOB_KINDS];
+ for(let i=kinds.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));[kinds[i],kinds[j]]=[kinds[j],kinds[i]];
+ }
+ const radius=Math.max(5,Math.ceil(cw/(2*TILE_SIZE))+1);
+ const collectSpawnColumns=maxCol=>{
+  const columns=[];
+  for(let col=-maxCol;col<=maxCol;col++){
+   if(Math.abs(col)<=2||isTreeColumn(col))continue;
+   const floorRow=surfaceFloorRowAt(col);
+   if(floorRow===null||!mobHasFloorAt(col,floorRow))continue;
+   if(mobSolidColumnsAt(col,floorRow-1,1).length)continue;
+   columns.push(col);
+  }
+  return columns;
+ };
+ let candidates=collectSpawnColumns(radius);
+ if(candidates.length<SURFACE_MOB_KINDS.length)candidates=collectSpawnColumns(radius+4);
+ for(let i=candidates.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];
+ }
+ const spawnCols=[];
+ for(const minGap of [3,2,1]){
+  for(const col of candidates){
+   if(spawnCols.length>=SURFACE_MOB_KINDS.length)break;
+   if(spawnCols.every(existing=>Math.abs(existing-col)>=minGap))spawnCols.push(col);
+  }
+  if(spawnCols.length>=SURFACE_MOB_KINDS.length)break;
+ }
+ for(const col of candidates){
+  if(spawnCols.length>=SURFACE_MOB_KINDS.length)break;
+  if(!spawnCols.includes(col))spawnCols.push(col);
+ }
+ SURFACE_MOBS.length=0;
+ for(let i=0;i<SURFACE_MOB_KINDS.length;i++){
+  const startCol=spawnCols[i]??(i===0?-6:i===1?6:9);
+  const mob={
+   kind:kinds[i],startCol,xCol:startCol,lastSafeX:startCol,
+   direction:Math.random()<.5?-1:1,groundRow:terrainHeight(startCol),y:0,
+   speed:.34+Math.random()*.22,step:0
+  };
+  snapMobToGround(mob);
+  SURFACE_MOBS.push(mob);
  }
  surfaceMobAccumulator=0;
 }
@@ -810,18 +848,29 @@ function isTreeColumn(col){
 function updateSurfaceMobs(dt){
  const seconds=Math.min(100,Math.max(0,dt))/1000;
  for(const mob of SURFACE_MOBS){
+  if(!snapMobToGround(mob)){
+   mob.xCol=mob.lastSafeX??mob.startCol;
+   snapMobToGround(mob);
+   mob.direction*=-1;
+   continue;
+  }
   const nextX=mob.xCol+mob.direction*mob.speed*seconds;
-  const bodyRow=mob.groundRow-1;
+  const nextFloorRow=surfaceFloorRowAt(nextX);
+  if(nextFloorRow===null){
+   mob.direction*=-1;continue;
+  }
+  const bodyRow=nextFloorRow-1;
   const candidateCols=mobColumnsAt(nextX);
   const hitsWall=mobSolidColumnsAt(nextX,bodyRow,1).length>0;
   const hitsTree=candidateCols.some(isTreeColumn);
-  const losesFloor=!mobHasFloorAt(nextX,mob.groundRow);
-  if(hitsWall||hitsTree||losesFloor){
+  const losesFloor=!mobHasFloorAt(nextX,nextFloorRow);
+  const overlapsMob=SURFACE_MOBS.some(other=>other!==mob&&
+   nextX<other.xCol+1-MOB_COLLISION_EPSILON&&nextX+1>other.xCol+MOB_COLLISION_EPSILON);
+  if(hitsWall||hitsTree||losesFloor||overlapsMob){
    mob.direction*=-1;continue;
   }
-  mob.xCol=nextX;
-  mob.groundRow=terrainHeight(Math.floor(mob.xCol+.5));
-  mob.y=mob.groundRow*TILE_SIZE-TILE_SIZE;
+  mob.xCol=nextX;mob.lastSafeX=nextX;
+  snapMobToGround(mob);
   mob.step+=seconds;
  }
 }
@@ -1043,6 +1092,20 @@ function mobSolidColumnsAt(x,topRow,height=1){
 function mobHasFloorAt(x,floorRow){
  return mobColumnsAt(x).every(col=>isSolid(col,floorRow));
 }
+function surfaceFloorRowAt(x){
+ const columns=mobColumnsAt(x);
+ if(!columns.length)return null;
+ const floorRow=terrainHeight(columns[0]);
+ return columns.every(col=>terrainHeight(col)===floorRow)?floorRow:null;
+}
+function snapMobToGround(mob,floorRow=null){
+ const resolvedFloorRow=Number.isFinite(floorRow)?floorRow:surfaceFloorRowAt(mob.xCol);
+ if(resolvedFloorRow===null||!mobHasFloorAt(mob.xCol,resolvedFloorRow))return false;
+ if(mobSolidColumnsAt(mob.xCol,resolvedFloorRow-1,1).length)return false;
+ mob.groundRow=resolvedFloorRow;
+ mob.y=(resolvedFloorRow-1)*TILE_SIZE;
+ return true;
+}
 function canMobOccupy(col,worldRow){
  const depth=worldRow-terrainHeight(col);
  if(depth<12||layerAt(depth).name==="Bedrock"||isSolid(col,worldRow)||!isSolid(col,worldRow+1))return false;
@@ -1150,6 +1213,7 @@ function ensureCaveMob(col,worldRow){
   direction:rand(col+31,worldRow+47)>.5?1:-1,
   speed:.28+rand(col+73,worldRow+11)*.18,step:0
  });
+ snapMobToGround(MOB_ENTITIES[MOB_ENTITIES.length-1],worldRow+1);
 }
 function updateMobs(dt){
  const seconds=Math.min(100,Math.max(0,dt))/1000;
@@ -1163,7 +1227,7 @@ function updateMobs(dt){
    const wallCol=direction>0?Math.min(...solidCols):Math.max(...solidCols);
    mob.xCol=direction>0?wallCol-1:wallCol+1;
    mob.col=Math.floor(mob.xCol+.5);
-   mob.y=mob.depth*TILE_SIZE;
+   snapMobToGround(mob,mob.depth+1);
    mob.direction=-direction;
    continue;
   }
@@ -1176,7 +1240,7 @@ function updateMobs(dt){
   if(overlapsMob){mob.direction=-direction;continue;}
   mob.xCol=nextX;
   mob.col=Math.floor(nextX+.5);
-  mob.y=mob.depth*TILE_SIZE;
+  snapMobToGround(mob,floorRow);
   mob.step+=seconds;
  }
 }
@@ -1365,5 +1429,10 @@ function loop(timestamp){
  requestAnimationFrame(loop);
 }
 window.getDigState=()=>({blocksDug,currentY,cameraOffsetY,targetCameraOffsetY,tileSize:TILE_SIZE,phase});
+resetSurfaceMobs();
+window.addEventListener("resize",()=>{
+ if(phase==="home")resetSurfaceMobs();
+ else for(const mob of SURFACE_MOBS)snapMobToGround(mob);
+});
 requestAnimationFrame(loop);
 renderHotbar();
