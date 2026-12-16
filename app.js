@@ -295,9 +295,11 @@ function structuredCandidatesFor(promptId,catalog=referenceCatalog){
 function mergeCandidateList(promptId,candidates,sourceLabel,verifiedSources=[]){
  const prompt=prompts.find(p=>p.id===promptId);if(!prompt||!Array.isArray(candidates))return 0;
  const existing=Array.isArray(wikiCatalog.entries[promptId])?[...wikiCatalog.entries[promptId]]:[];
+ const maxCandidates=1800;
  const seen=new Set(prompt.answers.map(a=>a.id).concat(existing.map(a=>a.id)));
  let added=0;
  for(const candidate of candidates){
+  if(prompt.answers.length+existing.length>=maxCandidates)break;
   const name=String(candidate?.name||candidate?.displayName||"").trim();
   const id=slugifyAnswer(candidate?.id||name);
   if(!name||!id||seen.has(id)||name.length>90)continue;
