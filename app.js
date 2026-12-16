@@ -965,18 +965,19 @@ function drawTorch(x,y){
  ctx.fillStyle="#ffe7a0";ctx.fillRect(x+7*u,y+4*u,2*u,3*u);
  ctx.fillStyle="#f27938";ctx.fillRect(x+6*u,y+7*u,u,2*u);
 }
-function drawShaftLighting(originX,base,camera){
- const from=Math.max(0,Math.floor(camera/TILE_SIZE)-12);
- const to=Math.ceil((camera+ch-base)/TILE_SIZE);
- for(let depth=from;depth<=to;depth++){
-  if(depth%8!==4)continue;
-  const sy=base+depth*TILE_SIZE-camera;
-  if(sy<-TILE_SIZE||sy>ch+TILE_SIZE)continue;
-  drawTorch(originX+TILE_SIZE,sy);
+function drawShaftLighting(originX,playerDepth,firstWorldRow,lastWorldRow){
+ const from=Math.max(0,Math.floor(firstWorldRow/8));
+ const to=Math.max(from,Math.ceil(lastWorldRow/8));
+ for(let segment=from;segment<=to;segment++){
+  const depth=segment*8+4;
+  if(depth>=playerDepth+2)continue;
+  drawTorch(originX+TILE_SIZE,depth*TILE_SIZE);
  }
- const playerY=base-TILE_SIZE;
+ const playerY=(playerDepth-1)*TILE_SIZE;
  const glow=ctx.createRadialGradient(originX+TILE_SIZE/2,playerY+TILE_SIZE/2,0,originX+TILE_SIZE/2,playerY+TILE_SIZE/2,TILE_SIZE*3.5);
- glow.addColorStop(0,"rgba(255,181,94,.17)");glow.addColorStop(.55,"rgba(255,149,65,.06)");glow.addColorStop(1,"rgba(255,120,40,0)");
+ glow.addColorStop(0,"rgba(255,181,94,.17)");
+ glow.addColorStop(.55,"rgba(255,149,65,.06)");
+ glow.addColorStop(1,"rgba(255,120,40,0)");
  ctx.fillStyle=glow;ctx.fillRect(originX-TILE_SIZE*3,playerY-TILE_SIZE*3,TILE_SIZE*7,TILE_SIZE*7);
 }
 const DEPTH_MARKERS=[
@@ -986,15 +987,16 @@ const DEPTH_MARKERS=[
  {depth:94,label:"REDSTONE"},{depth:115,label:"ANCIENT CITY"},
  {depth:122,label:"DIAMOND LEVEL"},{depth:128,label:"BEDROCK"}
 ];
-function drawDepthMarkers(base,camera){
+function drawDepthMarkers(firstWorldRow,lastWorldRow){
  ctx.save();ctx.font='7px "Press Start 2P", monospace';ctx.textBaseline="middle";
  for(const marker of DEPTH_MARKERS){
-  const y=base+marker.depth*TILE_SIZE-camera;
-  if(y<14||y>ch-14)continue;
-  ctx.strokeStyle="#dce8ff26";ctx.lineWidth=PIXEL_UNIT;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(cw,y);ctx.stroke();
+  const worldY=marker.depth*TILE_SIZE;
+  if(marker.depth<firstWorldRow||marker.depth>lastWorldRow)continue;
+  ctx.strokeStyle="#dce8ff26";ctx.lineWidth=PIXEL_UNIT;
+  ctx.beginPath();ctx.moveTo(-cw,worldY);ctx.lineTo(cw*2,worldY);ctx.stroke();
   const width=Math.min(cw-20,marker.label.length*5.3+16);
-  ctx.fillStyle="#111722c9";ctx.fillRect(8,y-10,width,20);
-  ctx.fillStyle="#d5dfedb8";ctx.fillText(marker.label,14,y+1);
+  ctx.fillStyle="#111722c9";ctx.fillRect(8,worldY-10,width,20);
+  ctx.fillStyle="#d5dfedb8";ctx.fillText(marker.label,14,worldY+1);
  }
  ctx.restore();
 }
@@ -1018,37 +1020,52 @@ function updateAnimatedDepth(){
  const depthEl=$("#depth");if(depthEl)depthEl.textContent="Y: "+currentY;
 }
 function drawWorld(timestamp){
- ctx.imageSmoothingEnabled=false;ctx.fillStyle="#b8c9ff";ctx.fillRect(0,0,cw,ch);
+ ctx.imageSmoothingEnabled=false;
+ ctx.fillStyle="#b8c9ff";ctx.fillRect(0,0,cw,ch);
  const base=Math.floor(ch*.62/TILE_SIZE)*TILE_SIZE;
- const originX=Math.round(((cw-TILE_SIZE)/2)/PIXEL_UNIT)*PIXEL_UNIT;
- const centerCol=0;
+ const originX=Math.round((cw/2-TILE_SIZE/2)/PIXEL_UNIT)*PIXEL_UNIT;
  const cameraSource=phase==="results"?Math.max(cameraOffsetY,80*TILE_SIZE):cameraOffsetY;
  const camera=Math.round(cameraSource/PIXEL_UNIT)*PIXEL_UNIT;
- const surfaceY=base-camera;
- ctx.save();ctx.translate(0,Math.round(Math.sin(timestamp/36)*cameraShake/PIXEL_UNIT)*PIXEL_UNIT);
- if(surfaceY>0){
-  ctx.fillStyle="#b8c9ff";ctx.fillRect(0,0,cw,surfaceY);
-  for(let i=0;i<46;i++){
-   const sx=Math.round((i*83+Math.sin(timestamp/190+i)*11)/PIXEL_UNIT)*PIXEL_UNIT;
-   const sy=Math.round((i*47+Math.cos(timestamp/230+i)*9)/PIXEL_UNIT)*PIXEL_UNIT;
-   ctx.fillStyle="#ffffffbd";ctx.fillRect((sx%Math.max(PIXEL_UNIT,cw)),sy,PIXEL_UNIT,PIXEL_UNIT);
-  }
- }
- const firstDepth=Math.max(0,Math.floor((camera-base)/TILE_SIZE)-1);
- const lastDepth=Math.ceil((ch+camera-base)/TILE_SIZE)+1;
+ const shake=Math.round(Math.sin(timestamp/36)*cameraShake/PIXEL_UNIT)*PIXEL_UNIT;
+ const firstWorldRow=Math.floor((camera-base)/TILE_SIZE)-2;
+ const lastWorldRow=Math.ceil((camera-base+ch)/TILE_SIZE)+2;
  const firstCol=Math.floor(-originX/TILE_SIZE)-1;
  const lastCol=Math.ceil((cw-originX)/TILE_SIZE)+1;
- for(let depth=firstDepth;depth<=lastDepth;depth++){
-  const y=Math.round((base+depth*TILE_SIZE-camera)/PIXEL_UNIT)*PIXEL_UNIT;
-  if(y>ch+TILE_SIZE||y<-TILE_SIZE)continue;
-  for(let col=firstCol;col<=lastCol;col++)drawTile(col,depth,originX+col*TILE_SIZE,y,centerCol);
+ ctx.save();
+ ctx.translate(0,Math.round((base-camera+shake)/PIXEL_UNIT)*PIXEL_UNIT);
+ for(let worldRow=firstWorldRow;worldRow<=lastWorldRow;worldRow++){
+  const y=worldRow*TILE_SIZE;
+  for(let col=firstCol;col<=lastCol;col++){
+   const x=originX+col*TILE_SIZE;
+   if(worldRow>=terrainHeight(col))drawTile(col,worldRow,x,y,0);
+  }
  }
- drawSurface(surfaceY,originX);
- drawShaftLighting(originX,base,camera);
- drawDepthMarkers(base,camera);
- const playerY=base-TILE_SIZE;
+ drawSurface(originX,firstCol,lastCol);
+ updateMobs(16);
+ const drawDepth=phase==="results"?80:blocksDug;
+ drawShaftLighting(originX,drawDepth,firstWorldRow,lastWorldRow);
+ drawDepthMarkers(firstWorldRow,lastWorldRow);
+ const mobMin=firstWorldRow-2,mobMax=lastWorldRow+2;
+ for(const mob of MOB_ENTITIES){
+  if(mob.depth<mobMin||mob.depth>mobMax||!canMobOccupy(mob.col,mob.depth))continue;
+  const x=originX+mob.col*TILE_SIZE,y=mob.depth*TILE_SIZE;
+  drawGridSprite(mob.kind,x,y,TILE_SIZE);
+ }
+ const playerY=(drawDepth-1)*TILE_SIZE;
  drawSteveHead(ctx,originX,playerY,TILE_SIZE);
  ctx.restore();
+ if(cameraOffsetY<TILE_SIZE*8){
+  const visibleSky=Math.max(0,Math.min(ch,base-cameraOffsetY));
+  for(const flake of snow){
+   if(flake.y<visibleSky){
+    flake.y+=flake.speed*16/16;flake.x+=Math.sin(timestamp/700+flake.y)*.12;
+    if(flake.y>visibleSky)flake.y=0;
+    ctx.fillStyle="#ffffffbd";
+    const x=Math.round(flake.x/PIXEL_UNIT)*PIXEL_UNIT,y=Math.round(flake.y/PIXEL_UNIT)*PIXEL_UNIT;
+    ctx.fillRect(x,y,PIXEL_UNIT,PIXEL_UNIT);
+   }
+  }
+ }
 }
 function startCameraDescent(score){
  cameraAnimation={from:cameraOffsetY,to:targetCameraOffsetY,duration:Math.min(2400,650+score*32),elapsed:0};
