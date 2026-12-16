@@ -305,14 +305,16 @@ function mergeCandidateList(promptId,candidates,sourceLabel,verifiedSources=[]){
   const aliases=Array.isArray(candidate.aliases)?candidate.aliases.slice(0,8):[];
   const spaced=id.replace(/_/g," ");
   if(normalize(spaced)!==normalize(name))aliases.push(spaced);
-  const source=verifiedSources.length
-   ?sourceLabel+"; cross-checked with "+verifiedSources.join(" + ")
+  const candidateSources=Array.isArray(candidate.verifiedSources)&&candidate.verifiedSources.length
+   ?candidate.verifiedSources:verifiedSources;
+  const source=candidateSources.length
+   ?sourceLabel+"; cross-checked with "+candidateSources.join(" + ")
    :sourceLabel;
   existing.push({
    id,name,tier,points,aliases:[...new Set(aliases)],
    icon:"▧",
    note:"Reference candidate from "+source+". Rarity is fixed for this answer.",
-   source:sourceLabel,verifiedSources:[...verifiedSources]
+   source:sourceLabel,verifiedSources:[...candidateSources]
   });
   seen.add(id);added++;
  }
@@ -650,7 +652,7 @@ function renderHotbar(){
  const visible=minedOrder.filter(id=>minedInventory[id]?.count>0).slice(0,9);
  const slots=Array.from({length:9},(_,index)=>{
   const id=visible[index],item=id?minedInventory[id]:null;
-  return '<div class="slot '+(index===0&&item?"selected":"")+'">'+
+  return '<div class="slot '+(index===0?"selected":"")+'">'+
    (item?'<canvas class="hotbar-sprite" width="16" height="16" data-base="'+escapeAttr(item.base)+'" data-ore="'+escapeAttr(item.ore||"")+'"></canvas><small>'+item.count+'</small>':"")+
    '</div>';
  });
