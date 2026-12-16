@@ -230,7 +230,7 @@ document.addEventListener("error",event=>{
 function validatePromptCatalog(){
  const ranges={"Uncommon":[8,11],"Rare":[12,15],"Legendary":[16,19],"Mythic":[20,25],"One in a Minellion":[30,30]};
  for(const prompt of prompts){
-  if(prompt.answers.length<50||prompt.answers.length>500)throw new Error("Every question must have 50-500 answers: "+prompt.id);
+  if(prompt.answers.length<100||prompt.answers.length>500)throw new Error("Every question must have 100-500 answers: "+prompt.id);
   const specials=prompt.answers.filter(a=>a.tier==="One in a Minellion");
   if(specials.length!==1||normalize(specials[0].name)!==normalize(prompt.special))throw new Error("Each question needs one matching special answer: "+prompt.id);
   const ids=prompt.answers.map(a=>a.id),names=prompt.answers.map(a=>normalize(a.name));
@@ -282,7 +282,7 @@ function buildQuestionAnswers(prompt,candidates,sourceVersion){
  const byName=new Map(),byId=new Set();
  for(const c of candidates||[]){const name=String(c?.name||"").trim(),id=String(c?.id||"").trim(),key=normalize(name);if(!id||!name||!key||byName.has(key)||byId.has(id))throw Error("Duplicate or invalid answer in "+prompt.id+": "+name);byName.set(key,c);byId.add(id);}
  const unique=[...byName.values()],specials=unique.filter(c=>Number(c.points)===30);
- if(unique.length<50||unique.length>500||specials.length!==1||normalize(specials[0].name)!==normalize(prompt.special))throw Error("Question must contain 50-500 unique answers and one matching special: "+prompt.id);
+ if(unique.length<50||unique.length>500||specials.length!==1||normalize(specials[0].name)!==normalize(prompt.special))throw Error("Question must contain 100-500 unique answers and one matching special: "+prompt.id);
  const answers=unique.map(c=>{
   const points=Number(c.points),tier=points===30?"One in a Minellion":points>=8&&points<=11?"Uncommon":points>=12&&points<=15?"Rare":points>=16&&points<=19?"Legendary":points>=20&&points<=25?"Mythic":null;
   if(!tier)throw Error("Invalid rarity score for "+c.name+" in "+prompt.id);
@@ -299,17 +299,17 @@ async function loadQuestionBank(){
  if(questionBank)return questionBank;
  if(!questionBankPromise){
   questionBankPromise=(async()=>{
-   const response=await fetch("assets/question-bank.json?v=20261216-version-aware-v9",{cache:"no-store"});
+   const response=await fetch("assets/question-bank.json?v=20261216-version-aware-min100-v10",{cache:"no-store"});
    if(!response.ok)throw new Error("Question bank returned HTTP "+response.status);
    const data=await response.json();
-   if(data?.schemaVersion!==1||!Array.isArray(data.prompts)||data.prompts.length<7||!data.pools||data.minimumAnswersPerQuestion!==50||data.maximumAnswersPerQuestion!==500)throw new Error("Question bank incomplete or invalid answer limits.");
+   if(data?.schemaVersion!==1||!Array.isArray(data.prompts)||data.prompts.length<7||!data.pools||data.minimumAnswersPerQuestion!==100||data.maximumAnswersPerQuestion!==500)throw new Error("Question bank incomplete or invalid answer limits.");
    const ids=new Set(),texts=new Set();
    const loaded=data.prompts.map(prompt=>{
     const id=String(prompt.id||""),qText=String(prompt.text||"").trim();
     if(!id||!qText||ids.has(id)||texts.has(normalize(qText)))throw new Error("Duplicate or invalid question: "+id);
     ids.add(id);texts.add(normalize(qText));
     const pool=data.pools[prompt.pool];
-    if(!Array.isArray(pool)||pool.length<50||pool.length>500||prompt.answerCount!==pool.length)throw new Error("Question must have 50-500 answers: "+id);
+    if(!Array.isArray(pool)||pool.length<100||pool.length>500||prompt.answerCount!==pool.length)throw new Error("Question must have 100-500 answers: "+id);
     return {...prompt,answers:buildQuestionAnswers(prompt,pool,data.bankVersion)};
    });
    prompts.splice(0,prompts.length,...loaded);validatePromptCatalog();questionBank=data;return data;
