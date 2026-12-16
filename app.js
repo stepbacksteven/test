@@ -284,7 +284,7 @@ async function fetchWikiCategory(endpoint,category){
   url.searchParams.set("cmlimit","500");url.searchParams.set("format","json");
   url.searchParams.set("formatversion","2");url.searchParams.set("origin","*");
   if(continuation)url.searchParams.set("cmcontinue",continuation);
-  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),9000);
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),7000);
   let response,data;
   try{
    response=await fetch(url.toString(),{method:"GET",mode:"cors",credentials:"omit",signal:controller.signal});
@@ -300,31 +300,36 @@ async function fetchWikiCategory(endpoint,category){
   }
   continuation=data?.continue?.cmcontinue||null;rounds++;
  }while(continuation&&rounds<3);
- return [...new Set(titles)];
+ const unique=[...new Set(titles)];
+ if(!unique.length)throw new Error("No pages returned for Category:"+category);
+ return unique.slice(0,1200);
 }
 async function syncWikiDatabase(){
  const button=document.querySelector('[data-action="wiki-sync"]'),status=$("#wiki-status");
  if(button)button.disabled=true;
- if(status)status.textContent="CONTACTING MINECRAFT WIKI...";
+ if(status)status.textContent="FETCHING WIKI CATEGORIES...";
  let added=0,success=0;const errors=[];
  const targets=prompts.filter(p=>p.wikiCategory);
- for(let i=0;i<targets.length;i++){
-  const prompt=targets[i];
-  if(status)status.textContent="SYNCING "+(i+1)+"/"+targets.length+": "+prompt.category+"...";
-  let titles=null,sourceName="";
+ const results=await Promise.all(targets.map(async prompt=>{
   for(const endpoint of WIKI_ENDPOINTS){
-   try{titles=await fetchWikiCategory(endpoint,prompt.wikiCategory);sourceName=endpoint.name;break}
-   catch(error){errors.push(endpoint.name+" / "+prompt.wikiCategory+": "+error.message)}
+   try{
+    const titles=await fetchWikiCategory(endpoint,prompt.wikiCategory);
+    return {prompt,titles,sourceName:endpoint.name};
+   }catch(error){errors.push(endpoint.name+" / "+prompt.wikiCategory+": "+error.message)}
   }
-  if(!titles)continue;
+  return {prompt,titles:null,sourceName:""};
+ }));
+ for(const result of results){
+  if(!result.titles)continue;
   success++;
-  const current=wikiCatalog.entries[prompt.id]||[];
+  const prompt=result.prompt,current=wikiCatalog.entries[prompt.id]||[];
   const known=new Set(prompt.answers.map(a=>a.id).concat(current.map(a=>a.id)));
   const imported=[...current];
-  for(const title of titles){
+  for(const title of result.titles){
+   if(imported.length>=250)break;
    const id=slugifyAnswer(title);if(!id||known.has(id))continue;
    const {tier,points}=classifyWikiAnswer(prompt.id,title);
-   imported.push({id,name:title,tier,points,aliases:[],icon:"▧",note:"Imported from "+sourceName+". Review this candidate before use.",source:"wiki"});
+   imported.push({id,name:title,tier,points,aliases:[],icon:"▧",note:"Imported from "+result.sourceName+". Review this candidate before use.",source:"wiki"});
    known.add(id);added++;
   }
   wikiCatalog.entries[prompt.id]=imported;
@@ -332,14 +337,13 @@ async function syncWikiDatabase(){
  wikiCatalog.syncedAt=new Date().toISOString();wikiCatalog.lastError=errors.slice(0,8);saveWikiCatalog();
  if(status){
   status.textContent=success
-   ?"SYNC COMPLETE. "+added+" new candidates saved. Imported entries have fixed provisional rarity."
+   ?"SYNC COMPLETE. "+added+" new candidates saved. Their provisional rarity is fixed in this browser."
    :"WIKI UNAVAILABLE. Your curated answers still work. Try again later.";
  }
  if(button)button.disabled=false;
  toast(success?"WIKI SYNCED: "+added+" NEW CANDIDATES":"WIKI OFFLINE. USING SAVED ANSWERS");
  return {success,added,errors};
 }
-
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function rng(seed){let x=seed>>>0;return()=>{x+=0x6D2B79F5;let t=x;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}}
 function shuffle(a,r){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
