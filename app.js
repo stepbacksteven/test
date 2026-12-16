@@ -393,17 +393,20 @@ function mergeCandidateList(promptId,candidates,sourceLabel,verifiedSources=[]){
  const prompt=prompts.find(p=>p.id===promptId);if(!prompt||!Array.isArray(candidates))return 0;
  const existing=Array.isArray(wikiCatalog.entries[promptId])?[...wikiCatalog.entries[promptId]]:[];
  const maxCandidates=1800;
- const seen=new Set(prompt.answers.map(a=>a.id).concat(existing.map(a=>a.id)));
+ const known=prompt.answers.concat(existing);
+ const seen=new Set(known.map(a=>a.id));
+ const seenNames=new Set(known.map(a=>normalize(a.name)));
+ const restrictedId=/(?:^|_)(?:sword|axe|bow|crossbow|trident|mace|spear|arrow|tnt|fire_charge|wind_charge|firework_rocket|projectile)(?:_|$)|firework|gunpowder|explosive/i;
  let added=0;
  for(const candidate of candidates){
   if(prompt.answers.length+existing.length>=maxCandidates)break;
   const name=String(candidate?.name||candidate?.displayName||"").trim();
-  const id=slugifyAnswer(candidate?.id||name);
-  if(!name||!id||seen.has(id)||name.length>90)continue;
+  const id=slugifyAnswer(candidate?.id||name),nameKey=normalize(name);
+  if(!name||!id||!nameKey||seen.has(id)||seenNames.has(nameKey)||restrictedId.test(id)||name.length>90)continue;
   const {tier,points}=classifyWikiAnswer(name);
   const aliases=Array.isArray(candidate.aliases)?candidate.aliases.slice(0,8):[];
   const spaced=id.replace(/_/g," ");
-  if(normalize(spaced)!==normalize(name))aliases.push(spaced);
+  if(normalize(spaced)!==nameKey)aliases.push(spaced);
   const candidateSources=Array.isArray(candidate.verifiedSources)&&candidate.verifiedSources.length
    ?candidate.verifiedSources:verifiedSources;
   const source=candidateSources.length
@@ -415,7 +418,7 @@ function mergeCandidateList(promptId,candidates,sourceLabel,verifiedSources=[]){
    note:"Reference candidate from "+source+". Rarity is fixed for this answer.",
    source:sourceLabel,verifiedSources:[...candidateSources]
   });
-  seen.add(id);added++;
+  seen.add(id);seenNames.add(nameKey);added++;
  }
  wikiCatalog.entries[promptId]=existing;
  return added;
@@ -547,7 +550,7 @@ async function syncWikiDatabase(){
     const overlap=[...oneSet].filter(id=>twoSet.has(id));
     const crossChecked=[...oneSet].filter(id=>twoSet.has(id)||localSet.has(id));
     const remoteMatches=localCandidates.filter(x=>remoteSet.has(slugifyAnswer(x.id||x.name))).length;
-    const wikiNames=overlap.filter(id=>localSet.has(id)).map(id=>{
+    const wikiNames=overlap.map(id=>{
      const fromOne=(wikiOne||[]).find(name=>titleKey(name)===id);
      return {id,name:fromOne||id.replace(/_/g," "),aliases:[],verifiedSources:[WIKI_ENDPOINTS[0].name,WIKI_ENDPOINTS[1].name]};
     });
