@@ -8,8 +8,8 @@ Open `index.html` in a modern browser, or serve the repository root with a local
 GitHub Pages: https://stepbacksteven.github.io/test/
 
 ## Gameplay and question bank
-- The game contains 100 unique, hand-curated Minecraft Java Edition prompts for version 26.4, bank version v5.
-- The bank contains 858 curated answer candidates. Each question has its own narrow answer pool, ranging from 2 to 23 answers. Small genuine categories are not padded to 100 with unrelated items.
+- The game contains 100 unique, hand-curated Minecraft Java Edition prompts for version 26.4, bank version v6.
+- The bank contains 859 curated answer candidates. Each question has its own narrow answer pool, ranging from 2 to 23 answers. Small genuine categories are not padded to 100 with unrelated items.
 - Every candidate has a manually assigned score for how likely a player is to name it for that exact prompt. Scores do not use Minecraft spawn rates, loot odds, or Survival acquisition difficulty.
 - Each prompt has exactly one hand-picked One in a Minellion answer. Rarity is an informed estimate, not live player response data.
 - Daily and Unlimited share a saved question history. A prompt cannot appear again until the current 100-question cycle is exhausted. The final run in a cycle can contain fewer than seven prompts. After all 100 are used, a new cycle starts.
