@@ -639,7 +639,39 @@ const SURFACE_HEIGHT_CACHE=new Map();
 const WORM_PATHS=new Map();
 const MOB_ENTITIES=[];
 const MOB_SPAWNED=new Set();
-let mobMoveAccumulator=0,mobStep=0;
+const SURFACE_MOBS=[
+ {kind:"pig",startCol:-8,col:-8,direction:1,step:0},
+ {kind:"sheep",startCol:0,col:0,direction:-1,step:0},
+ {kind:"cow",startCol:8,col:8,direction:1,step:0}
+];
+let mobMoveAccumulator=0,mobStep=0,surfaceMobAccumulator=0;
+function resetSurfaceMobs(){
+ for(const mob of SURFACE_MOBS){
+  mob.col=mob.startCol;mob.direction=mob.startCol===0?-1:1;mob.step=0;
+ }
+ surfaceMobAccumulator=0;
+}
+function isTreeColumn(col){
+ const region=Math.floor(col/9),candidates=[region-1,region,region+1];
+ return candidates.some(r=>{
+  const treeCol=r*9+4;
+  return Math.abs(col-treeCol)<=1&&rand(r,71)>.23;
+ });
+}
+function updateSurfaceMobs(dt){
+ surfaceMobAccumulator+=dt;
+ while(surfaceMobAccumulator>=650){
+  surfaceMobAccumulator-=650;
+  for(const mob of SURFACE_MOBS){
+   if(rand(mob.step+mob.startCol,73)>.79)mob.direction*=-1;
+   const current=Math.round(mob.col),next=current+mob.direction;
+   const heightDelta=Math.abs(terrainHeight(next)-terrainHeight(current));
+   if(heightDelta<=1&&!isTreeColumn(next)){
+    mob.col=next;mob.step++;
+   }else mob.direction*=-1;
+  }
+ }
+}
 function pixelTexture(key,variant=0){
  const cacheKey=key+":"+variant;
  if(PIXEL_TEX_CACHE.has(cacheKey))return PIXEL_TEX_CACHE.get(cacheKey);
@@ -836,38 +868,47 @@ function terrainHeight(col){
  SURFACE_HEIGHT_CACHE.set(col,height);
  return height;
 }
-function getWormCenter(worm,segment){
- let path=WORM_PATHS.get(worm);
- if(!path){path={values:[worm*10+5]};WORM_PATHS.set(worm,path)}
- while(path.values.length<=segment){
-  const step=path.values.length;
-  const roll=rand(worm*71+17,step*19+83);
-  const delta=roll>.73?1:roll<.25?-1:0;
-  const previous=path.values[path.values.length-1];
-  path.values.push(Math.max(worm*10+3,Math.min(worm*10+7,previous+delta)));
- }
- return path.values[segment];
+function getHorizontalCaveCenter(col,band){
+ const segment=Math.floor(col/4),fraction=((col%4)+4)%4/4;
+ const start=(rand(segment+band*67,band+101)-.5)*2.8;
+ const end=(rand(segment+1+band*67,band+101)-.5)*2.8;
+ const eased=fraction*fraction*(3-2*fraction);
+ return 16+band*18+Math.round((start+(end-start)*eased)*1.15);
 }
 function isCaveTile(col,worldRow){
  const cacheKey=col+":"+worldRow;
  if(CAVE_TILE_CACHE.has(cacheKey))return CAVE_TILE_CACHE.get(cacheKey);
  const depth=worldRow-terrainHeight(col);
- if(depth<12||layerAt(depth).name==="Bedrock"){CAVE_TILE_CACHE.set(cacheKey,false);return false}
- const segment=Math.floor(depth/3);
- for(let worm=Math.floor(col/10)-1;worm<=Math.floor(col/10)+1;worm++){
-  const center=getWormCenter(worm,segment);
-  const width=rand(worm+col,segment+17)>.84?2:1;
-  if(Math.abs(col-center)<=width){if(CAVE_TILE_CACHE.size>9000)CAVE_TILE_CACHE.clear();CAVE_TILE_CACHE.set(cacheKey,true);return true}
+ if(depth<12||layerAt(depth).name==="Bedrock"){
+  CAVE_TILE_CACHE.set(cacheKey,false);return false;
  }
- const chamberBand=Math.floor((depth-12)/15);
- for(let worm=Math.floor(col/10)-1;worm<=Math.floor(col/10)+1;worm++){
-  const centerX=worm*10+5+Math.floor((rand(worm+29,chamberBand+41)-.5)*3);
-  const centerY=18+chamberBand*15+Math.floor((rand(worm+11,chamberBand+91)-.5)*5);
-  const dx=Math.abs(col-centerX),dy=Math.abs(depth-centerY);
-  const radiusX=4+(rand(worm,chamberBand+200)>.5?1:0);
-  const radiusY=3+(rand(worm+5,chamberBand+210)>.5?1:0);
-  const edge=dx/radiusX+dy/radiusY;
-  if(edge<1.12&&rand(col+11,depth+37)>.04){if(CAVE_TILE_CACHE.size>9000)CAVE_TILE_CACHE.clear();CAVE_TILE_CACHE.set(cacheKey,true);return true}
+ const band=Math.max(0,Math.floor((depth-16)/18));
+ for(let b=Math.max(0,band-1);b<=band+1;b++){
+  const center=getHorizontalCaveCenter(col,b);
+  const width=rand(Math.floor(col/3)+b*31,depth+17)>.86?2:1;
+  if(Math.abs(depth-center)<=width){
+   if(CAVE_TILE_CACHE.size>9000)CAVE_TILE_CACHE.clear();
+   CAVE_TILE_CACHE.set(cacheKey,true);return true;
+  }
+ }
+ const chamberChunk=Math.floor(col/32);
+ for(let chunk=chamberChunk-1;chunk<=chamberChunk+1;chunk++){
+  const centerCol=chunk*32+16;
+  for(let b=Math.max(0,band-1);b<=band+1;b++){
+   const centerDepth=getHorizontalCaveCenter(centerCol,b);
+   const dx=Math.abs(col-centerCol),dy=Math.abs(depth-centerDepth);
+   const radiusX=7+(rand(chunk,b+211)>.6?2:0);
+   const radiusY=3+(rand(chunk+11,b+223)>.6?1:0);
+   if(dx<=radiusX&&dy<=radiusY&&dx/radiusX+dy/radiusY<1.18){
+    if(CAVE_TILE_CACHE.size>9000)CAVE_TILE_CACHE.clear();
+    CAVE_TILE_CACHE.set(cacheKey,true);return true;
+   }
+  }
+ }
+ const connector=Math.floor(col/40)*40+Math.floor(rand(Math.floor(col/40),313)*40);
+ if(Math.abs(col-connector)<=1&&depth>=16&&depth<150&&depth%18<4){
+  if(CAVE_TILE_CACHE.size>9000)CAVE_TILE_CACHE.clear();
+  CAVE_TILE_CACHE.set(cacheKey,true);return true;
  }
  if(CAVE_TILE_CACHE.size>9000)CAVE_TILE_CACHE.clear();
  CAVE_TILE_CACHE.set(cacheKey,false);return false;
@@ -880,11 +921,13 @@ function caveNeighbors(col,depth){
   down:isCaveTile(col,depth+1)
  };
 }
-function canMobOccupy(col,worldRow){
+function canMobOccupy(col,worldRow,kind="ground"){
  const depth=worldRow-terrainHeight(col);
  if(depth<12||layerAt(depth).name==="Bedrock"||!isCaveTile(col,worldRow))return false;
  const n=caveNeighbors(col,worldRow);
- return Number(n.left)+Number(n.right)+Number(n.up)+Number(n.down)>=2;
+ const openNeighbors=Number(n.left)+Number(n.right)+Number(n.up)+Number(n.down);
+ if(kind==="bat")return openNeighbors>=1;
+ return !n.down&&openNeighbors>=1;
 }
 const ORE_ROLLS=[
  {limit:.012,ore:"coal"},{limit:.026,ore:"copper"},{limit:.040,ore:"iron"},{limit:.047,ore:"gold"}
