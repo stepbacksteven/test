@@ -7,37 +7,24 @@ Open `index.html` in a modern browser, or serve the repository root with a local
 
 GitHub Pages: https://stepbacksteven.github.io/test/
 
-## Gameplay and answer catalog
-- The game now contains 100 unique question prompts. Each daily or unlimited run selects seven in shuffled order.
-- Every question is linked to a curated pool of at least 113 distinct answer names. The largest pool contains 1,471 answers. The game loads the full pool for each selected prompt, not a 100-answer sample.
-- The 10 broad answer families are solid building blocks, natural-generation blocks, manufactured blocks, wood-family blocks, stone and earth blocks, colour-variant blocks, functional blocks, redstone components, Java inventory items, and materials/resources.
-- Narrow categories such as mobs, biomes, enchantments, status effects, and structures were not used as standalone questions because the verified vanilla lists do not reach 100 distinct answers.
-- Each question contains Uncommon, Rare, Legendary, and Mythic answers. The final specialised answer is selected individually for the One in a Minellion tier. Rarity is estimated from answer specificity and familiarity, not live player submissions or official Minecraft drop rates.
-- A three-second countdown and 20-second answer timer run from `performance.now()` in the animation frame loop.
+## Gameplay and question bank
+- The game contains 100 unique, hand-curated Minecraft Java Edition prompts for version 26.4.
+- The bank contains 818 curated answer candidates. Each question has its own narrow answer pool, ranging from 2 to 23 answers. Small genuine categories are not padded to 100 with unrelated items.
+- Every candidate has a manually assigned score for how likely a player is to name it for that exact prompt. Scores do not use Minecraft spawn rates, loot odds, or Survival acquisition difficulty.
+- Each prompt has exactly one hand-picked One in a Minellion answer. Rarity is an informed estimate, not live player response data.
+- Daily and Unlimited share a saved question history. A prompt cannot appear again until the current 100-question cycle is exhausted. The final run in a cycle can contain fewer than seven prompts. After all 100 are used, a new cycle starts.
+- Question history is stored in this browser. Clearing site data or switching browsers/devices resets it.
+- A three-second countdown and 20-second answer timer run from performance.now() in the animation frame loop.
 - Accepted answers trigger a paced camera descent. The rarity reveal appears after the camera reaches the new depth. Timeouts reveal immediately with zero blocks.
 - The hotbar starts with nine empty slots. It records the actual terrain materials mined during that run, including ore types.
-- Browser-local streaks, best score, daily history, Knowledge Book, and imported Wiki check results.
+- Browser-local streaks, best score, daily history, Knowledge Book, and question history are saved locally.
 
 ## Research and reference sources
-The reusable bank lives in `assets/question-bank.json`. It uses the bundled PrismarineJS Java registry, category-level checks against Minecraft Wiki and Minecraft Fandom, independent block-family counts from Wikily and MyGamesWiki, and official Mojang Java 26.3 and 26.4 release notes.
+The reusable bank lives in `assets/question-bank.json`. Its five community reference cross-checks are Minecraft Wiki, Minecraft Fandom, DigMinecraft, Wikily, and MyGamesWiki. Official Mojang Java Edition 26.3 and 26.4 release notes, plus the 1.21.9 Copper Age notes, take priority for newer content. Some community catalogues lag behind Java 26.4, so older lists are used only for established mechanics and category cross-checks.
 
-The upstream PrismarineJS version list currently includes Java 26.1. The bank supplements that base registry with named content confirmed in the official 26.3 and 26.4 release notes, including Poplar content, coloured Wool and Concrete stairs/slabs, Cushions, Straw Beds, Ice Crystals, Icicles, Brittle Ice, Packed Ice Bricks, Snow Bricks, Chiseled Soulshale, and the Flurry Music Disc.
+Java 26.3 adds Dappled Forest, Poplar trees and wood, Shelf Mushrooms, Red Shrubs, and Abandoned Camps. Java 26.4 adds Ice Caves, Frostbite, the Freezing effect, Ice Crystals, Icicles, Brittle Ice, Ice Balls, and the Flurry music disc. The bank includes these where they fit a precise prompt.
 
-The cross-wiki page counts are used as category-level cross-checks. Counts differ between sites because they use different versions, subcategory expansion, redirects, and page types. They are not combined into a single total. Candidate pools are deduplicated by normalized answer name so one typed answer cannot represent two different entries in the same question.
-
-## Reusable Minecraft reference database
-The bundled file `assets/minecraft-catalog.json` remains the offline structured reference for blocks, items, mobs, biomes, enchantments, effects, foods, wood blocks, redstone components, and ores.
-
-- Base source: [PrismarineJS minecraft-data](https://github.com/PrismarineJS/minecraft-data), Java Edition 26.1, MIT-licensed.
-- Official update cross-checks: [Java 26.3](https://www.minecraft.net/en-us/article/minecraft-java-edition-26-3) and [Java 26.4](https://www.minecraft.net/en-us/article/minecraft-java-edition-26-4).
-- Candidate answer rarity stays fixed for the same question and candidate. The rarity bands are design estimates, not observed player pick rates.
-
-## Optional multi-source sync
-Open the in-game menu and choose `Refresh / Sync from Wiki`.
-
-- The sync checks five broad categories against the Minecraft Wiki and Minecraft Fandom: Blocks, Natural blocks, Utility blocks, Redstone components, and Items.
-- It compares category page titles with the structured candidate pool before retaining a Wiki cross-check. Unmatched page titles are not automatically treated as correct answers.
-- The bundled question bank remains the offline answer source when remote APIs or CORS are unavailable.
+Rarity is assigned within each prompt. A block can be rare to obtain but obvious to name for a question, or easy to obtain but an obscure answer to a specific prompt. “One in a Minellion” reflects expected recall for that question, not the item's in-game drop chance. No public source provides actual Minellion answer-frequency data, so values are estimates.
 
 ## Pixel rendering and terrain
 - The world uses 48px tiles with one 8x8 source grid for terrain, ore overlays, Steve, and all six mob heads. Each logical world pixel is exactly 6x6 display pixels. The old 16x16 atlas draw path is removed to prevent mixed pixel scales.
