@@ -176,3 +176,8 @@ canvas{image-rendering:pixelated}
  aspect-ratio:1/1;object-fit:contain;image-rendering:pixelated;
  flex:none;
 }
+
+
+/* Lift the answer controls without moving the XP bar or hotbar. */
+.game-bottom form{margin:0 auto 26px}
+@media(max-width:650px){.game-bottom form{margin:0 auto 20px}}
