@@ -570,6 +570,7 @@ const PIXEL_TEX={
  bedrock:{rows:["BbbBBBbB","bBBbBbBB","BBbBbbBb","bBbBBBbB","BBbBbbBB","bBBbBBbB","BbBBbBbB","BBBbbBBB"],colors:{B:"#141417",b:"#2a2a30",C:"#4a4a52"}},
  netherrack:{rows:["RHrRRrHR","rRHHRRrH","RrHrRHRr","HrRrHRrR","rHrRrHHR","RrHHRRrH","HrRrHrRr","rRrHRrHR"],colors:{R:"#692020",r:"#421212",H:"#8c2f2a"}},
  nether_brick:{rows:["BBBBBBBB","BbbBBBBB","BbbBBBBB","BBBBBBBB","BBBBbbBB","BBBBbbBB","BBBBBBBB","BBBBBBBB"],colors:{B:"#3d181c",b:"#170709"}},
+ basalt:{rows:["BBbBBBbb","BBbBBBBB","bbBBBBBb","BBBBbBBB","BBBbBBBB","bBBBBbBB","BBBBBBbb","bbBBBBBB"],colors:{B:"#3b3c42",b:"#25262c"}},
  oak_log:{rows:["bBLBbBLb","bLBbbLBb","bBbBbBLb","bLBBbbBb","bBLBbLBb","bBbbbBbb","bLBLbBLb","bBbBbbBb"],colors:{B:"#7a542e",b:"#4f341a",L:"#966b3e"}},
  oak_planks:{rows:["LLLLLLLL","LLbLLLLL","LLLLLLLL","bbbbbbbb","LLLLLLLL","LLbLLLLL","LLLLLLLL","bbbbbbbb"],colors:{L:"#b89458",b:"#7d6032"}},
  stone:{rows:["ShSssShS","sSSShsSS","SSshSSsS","hssSSShS","SShssSsh","sSSShSSs","SSshssSS","hsSSShSS"],colors:{S:"#7a7a7a",s:"#636363",h:"#8e8e8e"}},
@@ -612,7 +613,8 @@ const ORE_PALETTES={
  diamond:{edge:"#178c94",main:"#2be0e6",light:"#8cf7fa"},
  emerald:{edge:"#0c6b29",main:"#17b848",light:"#52f27e"},
  quartz:{edge:"#816653",main:"#e0d1ba",light:"#fff0d9"},
- nether_gold:{edge:"#8c4e16",main:"#e7a82f",light:"#ffe06a"}
+ nether_gold:{edge:"#8c4e16",main:"#e7a82f",light:"#ffe06a"},
+ glowstone:{edge:"#b86a2b",main:"#f4c15a",light:"#fff0a3"}
 };
 const ORE_CLUSTERS=[
  [[1,1],[2,1],[1,2],[2,2],[3,2]],
@@ -696,10 +698,9 @@ function drawOreSpecks(x,y,color,seed){
  }
 }
 function textureForDepth(depth,col){
- const r=rand(col+103,depth*19+71);
+ const r=rand(col+103,depth*19+71),layer=layerAt(depth);
  if(depth===0)return {base:"snow_grass"};
  if(depth<=5)return {base:"dirt"};
- const layer=layerAt(depth);
  if(layer.name==="Stone"){
   if(r>.975)return {base:"stone",ore:"coal"};
   if(r>.95)return {base:"stone",ore:"copper"};
@@ -731,15 +732,18 @@ function textureForDepth(depth,col){
   if(r>.85)return {base:"deepslate",ore:"deepslate_coal"};
   if(layer.name==="Redstone"&&r>.47)return {base:"deepslate",ore:"deepslate_redstone"};
   if(layer.name==="Diamond"&&r>.7)return {base:"deepslate",ore:"deepslate_diamond"};
-  if(layer.name==="Ancient City"&&r>.66)return {base:"deepslate",ore:null,sculk:true};
+  if(layer.name==="Ancient City"&&r>.66)return {base:"deepslate",sculk:true};
   return {base:"deepslate"};
  }
  if(layer.name==="Bedrock")return {base:"bedrock"};
  if(layer.name==="The Nether"){
-  if(r>.91)return {base:"netherrack",ore:"nether_gold"};
-  if(r>.86)return {base:"netherrack",ore:"quartz"};
+  if(r>.982)return {base:"basalt"};
+  if(r>.94)return {base:"netherrack",ore:"nether_gold"};
+  if(r>.90)return {base:"netherrack",ore:"quartz"};
+  if(r>.86)return {base:"netherrack",ore:"glowstone"};
   return {base:"netherrack"};
  }
+ if(r>.975)return {base:"basalt"};
  return {base:"nether_brick",ore:r>.94?"quartz":null};
 }
 function caveNoise(wx,wy){
@@ -749,7 +753,7 @@ function caveNoise(wx,wy){
 }
 const CAVE_MASK_CACHE=new Map();
 function isCavePixel(wx,wy){
- if(wy<112)return false;
+ if(wy<112||Math.floor(wy/8)===128)return false;
  const wormIndex=Math.floor(wx/176);
  for(let worm=wormIndex-1;worm<=wormIndex+1;worm++){
   const anchor=worm*176+88;
