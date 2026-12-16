@@ -53,10 +53,10 @@ This is an independent fan-made project. It is not an official Minecraft product
 
 ## Current answer pool audit
 
-redstone_circuit: 164
+redstone_circuit: 177
 colour_families: 288
-wood_set: 241
-waterloggable_java: 157
+wood_set: 254
+waterloggable_java: 447
 light_source: 99
 copper_oxidation_family: 120
 java_overworld_biome: 57
@@ -65,4 +65,4 @@ education_elements: 118
 java_slabs: 101
 java_stairs: 97
 
-Total candidates: 1531. Minimum pool: 57. Maximum pool: 288. Maximum pairwise Jaccard overlap: 19.5%.
+Total candidates: 1847. Minimum pool: 57. Maximum pool: 447. Maximum pairwise Jaccard overlap: 22.6%.
