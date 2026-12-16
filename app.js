@@ -798,14 +798,15 @@ const WORM_PATHS=new Map();
 const MOB_ENTITIES=[];
 const MOB_SPAWNED=new Set();
 const SURFACE_MOBS=[
- {kind:"pig",startCol:-8,col:-8,direction:1,step:0},
- {kind:"sheep",startCol:0,col:0,direction:-1,step:0},
- {kind:"cow",startCol:8,col:8,direction:1,step:0}
+ {kind:"pig",startCol:-8,xCol:-8,direction:1,groundRow:0,speed:.58},
+ {kind:"sheep",startCol:0,xCol:0,direction:-1,groundRow:0,speed:.46},
+ {kind:"cow",startCol:8,xCol:8,direction:1,groundRow:0,speed:.40}
 ];
 let mobMoveAccumulator=0,mobStep=0,surfaceMobAccumulator=0;
 function resetSurfaceMobs(){
  for(const mob of SURFACE_MOBS){
-  mob.col=mob.startCol;mob.direction=mob.startCol===0?-1:1;mob.step=0;
+  mob.xCol=mob.startCol;mob.direction=mob.startCol===0?-1:1;
+  mob.groundRow=terrainHeight(mob.startCol);mob.step=0;
  }
  surfaceMobAccumulator=0;
 }
@@ -817,17 +818,17 @@ function isTreeColumn(col){
  });
 }
 function updateSurfaceMobs(dt){
- surfaceMobAccumulator+=dt;
- while(surfaceMobAccumulator>=650){
-  surfaceMobAccumulator-=650;
-  for(const mob of SURFACE_MOBS){
-   if(rand(mob.step+mob.startCol,73)>.79)mob.direction*=-1;
-   const current=Math.round(mob.col),next=current+mob.direction;
-   const heightDelta=Math.abs(terrainHeight(next)-terrainHeight(current));
-   if(heightDelta<=1&&!isTreeColumn(next)){
-    mob.col=next;mob.step++;
-   }else mob.direction*=-1;
+ const seconds=Math.min(100,Math.max(0,dt))/1000;
+ for(const mob of SURFACE_MOBS){
+  const nextX=mob.xCol+mob.direction*mob.speed*seconds;
+  const currentCell=Math.floor(mob.xCol+.5);
+  const nextCell=Math.floor(nextX+.5);
+  if(nextCell!==currentCell){
+   if(terrainHeight(nextCell)!==mob.groundRow||isTreeColumn(nextCell)){
+    mob.direction*=-1;continue;
+   }
   }
+  mob.xCol=nextX;mob.step+=seconds;
  }
 }
 function pixelTexture(key,variant=0){
@@ -1058,13 +1059,12 @@ function caveNeighbors(col,depth){
   down:isCaveTile(col,depth+1)
  };
 }
-function canMobOccupy(col,worldRow,kind="ground"){
+function canMobOccupy(col,worldRow){
  const depth=worldRow-terrainHeight(col);
  if(depth<12||layerAt(depth).name==="Bedrock"||!isCaveTile(col,worldRow))return false;
+ if(isCaveTile(col,worldRow+1))return false;
  const n=caveNeighbors(col,worldRow);
- const openNeighbors=Number(n.left)+Number(n.right)+Number(n.up)+Number(n.down);
- if(kind==="bat")return openNeighbors>=1;
- return !n.down&&openNeighbors>=1;
+ return n.left||n.right;
 }
 const ORE_ROLLS=[
  {limit:.012,ore:"coal"},{limit:.026,ore:"copper"},{limit:.040,ore:"iron"},{limit:.047,ore:"gold"}
@@ -1162,52 +1162,32 @@ function getTerrainTile(tex,variant,caveEdges){
 function ensureCaveMob(col,worldRow){
  const id=col+":"+worldRow;
  if(MOB_SPAWNED.has(id)||MOB_ENTITIES.length>=18||rand(col+501,worldRow+911)<.986)return;
- const kinds=["zombie","skeleton","spider","bat"];
- const kind=kinds[Math.floor(rand(col+17,worldRow+31)*kinds.length)];
- if(!canMobOccupy(col,worldRow,kind))return;
+ if(!canMobOccupy(col,worldRow))return;
  if(MOB_ENTITIES.some(m=>m.col===col&&m.depth===worldRow))return;
+ const kinds=["zombie","skeleton","spider"];
+ const kind=kinds[Math.floor(rand(col+17,worldRow+31)*kinds.length)];
  MOB_SPAWNED.add(id);
- MOB_ENTITIES.push({col,depth:worldRow,kind,direction:rand(col+31,worldRow+47)>.5?1:-1,step:0});
+ MOB_ENTITIES.push({
+  col,xCol:col,depth:worldRow,kind,
+  direction:rand(col+31,worldRow+47)>.5?1:-1,
+  speed:.28+rand(col+73,worldRow+11)*.18,step:0
+ });
 }
 function updateMobs(dt){
- mobMoveAccumulator+=dt;
- while(mobMoveAccumulator>=620){
-  mobMoveAccumulator-=620;mobStep++;
-  const occupied=new Set(MOB_ENTITIES.map(m=>m.col+":"+m.depth));
-  for(const mob of MOB_ENTITIES){
-   const oldKey=mob.col+":"+mob.depth;
-   if(mob.kind==="bat"){
-    const options=shuffle([[mob.col+1,mob.depth],[mob.col-1,mob.depth],[mob.col,mob.depth+1],[mob.col,mob.depth-1]],rng(hash(oldKey+":"+mobStep)));
-    const next=options.find(([col,depth])=>!occupied.has(col+":"+depth)&&canMobOccupy(col,depth,"bat"));
-    if(next){
-     occupied.delete(oldKey);mob.col=next[0];mob.depth=next[1];mob.step++;
-     occupied.add(mob.col+":"+mob.depth);
-    }
-    continue;
+ const seconds=Math.min(100,Math.max(0,dt))/1000;
+ const occupied=new Set(MOB_ENTITIES.map(m=>m.col+":"+m.depth));
+ for(const mob of MOB_ENTITIES){
+  const nextX=mob.xCol+mob.direction*mob.speed*seconds;
+  const nextCell=Math.floor(nextX+.5);
+  if(nextCell!==mob.col){
+   const nextKey=nextCell+":"+mob.depth;
+   if(occupied.has(nextKey)||!canMobOccupy(nextCell,mob.depth)){
+    mob.direction*=-1;continue;
    }
-   if(isCaveTile(mob.col,mob.depth+1)){
-    const fallKey=mob.col+":"+(mob.depth+1);
-    if(!occupied.has(fallKey)){
-     occupied.delete(oldKey);mob.depth++;mob.step++;occupied.add(fallKey);
-    }
-    continue;
-   }
-   if(rand(mob.col+mob.step,mob.depth+mobStep)<.35)continue;
-   const directions=[mob.direction,-mob.direction];
-   let moved=false;
-   for(const direction of directions){
-    const candidates=[
-     [mob.col+direction,mob.depth],
-     [mob.col+direction,mob.depth-1],
-     [mob.col+direction,mob.depth+1]
-    ];
-    const next=candidates.find(([col,depth])=>!occupied.has(col+":"+depth)&&canMobOccupy(col,depth));
-    if(!next)continue;
-    occupied.delete(oldKey);mob.col=next[0];mob.depth=next[1];mob.direction=direction;mob.step++;
-    occupied.add(mob.col+":"+mob.depth);moved=true;break;
-   }
-   if(!moved)mob.direction*=-1;
+   occupied.delete(mob.col+":"+mob.depth);
+   mob.col=nextCell;occupied.add(nextKey);
   }
+  mob.xCol=nextX;mob.step+=seconds;
  }
 }
 function drawTile(col,worldRow,x,y,centerCol){
@@ -1259,7 +1239,7 @@ function drawSurface(originX,firstCol,lastCol,dt=16){
  updateSurfaceMobs(dt);
  for(const mob of SURFACE_MOBS){
   const col=Math.round(mob.col),ground=terrainHeight(col);
-  drawAnimal(mob.kind,originX+col*TILE_SIZE,(ground-1)*TILE_SIZE);
+  drawAnimal(mob.kind,originX+mob.xCol*TILE_SIZE,(mob.groundRow-1)*TILE_SIZE);
  }
  ctx.fillStyle="#101722d9";ctx.fillRect(originX+TILE_SIZE+6,-29,126,22);
  ctx.strokeStyle="#d9e3f5";ctx.lineWidth=PIXEL_UNIT;ctx.strokeRect(originX+TILE_SIZE+6,-29,126,22);
@@ -1361,8 +1341,8 @@ function drawWorld(timestamp,dt=16){
  drawDepthMarkers(firstWorldRow,lastWorldRow);
  const mobMin=firstWorldRow-2,mobMax=lastWorldRow+2;
  for(const mob of MOB_ENTITIES){
-  if(mob.depth<mobMin||mob.depth>mobMax||!canMobOccupy(mob.col,mob.depth))continue;
-  const x=originX+mob.col*TILE_SIZE,y=mob.depth*TILE_SIZE;
+  if(mob.depth<mobMin||mob.depth>mobMax||!canMobOccupy(Math.floor(mob.xCol+.5),mob.depth))continue;
+  const x=originX+mob.xCol*TILE_SIZE,y=mob.depth*TILE_SIZE;
   drawGridSprite(mob.kind,x,y,TILE_SIZE);
  }
  const playerY=cameraSource-TILE_SIZE;
