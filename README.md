@@ -10,54 +10,52 @@ GitHub Pages: https://stepbacksteven.github.io/test/
 ## Gameplay and answer catalog
 - Seventeen reusable prompt types. Each daily or unlimited run selects seven in shuffled order.
 - The daily selection is deterministic for the UTC date. Unlimited creates a new shuffle.
-- The curated seed catalog contains 362 answer entries across the 17 prompts, including aliases and fixed block rewards.
-- Every prompt has exactly one manually assigned `One in a Minellion` answer. Startup validation checks this and enforces the fixed rarity bands.
-- Rarity tiers: Uncommon (8-11), Rare (12-15), Legendary (16-19), Mythic (20-25), and One in a Minellion (30).
-- A three-second countdown precedes every prompt. The active answer window lasts 20 seconds.
+- The curated seed catalog contains 362 answer entries with aliases and fixed block rewards. Every prompt has exactly one manually assigned `One in a Minellion` answer.
+- Bundled structured data adds broad reusable candidate pools. The current local pools include about 220 candidates for natural blocks, 1,507 items, 117 redstone components, 95 wood-related blocks, 55 Overworld biomes, 50 effects, 47 foods, 45 passive mobs, and 43 hostile mobs. Narrower categories remain smaller when the game data contains fewer relevant entries. The Nether biome question has five actual biome choices.
+- Rarity points are stable per imported answer and stay in fixed bands: Uncommon (8-11), Rare (12-15), Legendary (16-19), Mythic (20-25), and One in a Minellion (30). Imported candidates never receive the special tier.
+- A three-second countdown and 20-second answer timer run from `performance.now()` in the animation frame loop.
 - Accepted answers trigger a paced camera descent. The rarity reveal appears after the camera reaches the new depth. Timeouts reveal immediately with zero blocks.
-- Browser-local streaks, best score, daily history, Knowledge Book, and Wiki candidate cache.
+- The hotbar starts with nine empty slots. It records the actual terrain materials mined during that run, including ore types.
+- Browser-local streaks, best score, daily history, Knowledge Book, and imported answer cache.
 
-## Optional Minecraft Wiki sync
+## Reusable Minecraft reference database
+The bundled file `assets/minecraft-catalog.json` provides an offline reference dataset for blocks, items, mobs, biomes, enchantments, effects, foods, wood blocks, light sources, redstone components, and ores.
+
+- Source: [PrismarineJS minecraft-data](https://github.com/PrismarineJS/minecraft-data), Java Edition dataset version 26.1.
+- The bundled dataset is stored with its source/version metadata. It is loaded locally on the first dig and merged into the per-prompt database in `localStorage`.
+- New candidate rarity is calculated deterministically from the normalized answer name, then stored. The same imported name therefore retains its assigned tier and points across later digs.
+- Structured data supplies category-specific candidate pools. It does not claim that every item is a valid answer to every prompt. For example, the sword-enchantment prompt uses a sword-compatible allow-list rather than every enchantment in the game.
+
+## Optional multi-source sync
 Open the in-game menu and choose `Refresh / Sync from Wiki`.
-- The importer queries MediaWiki category members for Blocks, Hostile mobs, Passive mobs, Biomes, Generated structures, Status effects, Items, Enchantments, Redstone components, and Ores.
-- It tries the Minecraft Wiki first and uses Minecraft Fandom as a fallback if a category request fails or returns no pages. Categories are fetched in parallel, capped, and deduplicated.
+
+- The sync queries the Minecraft Wiki and Minecraft Fandom MediaWiki APIs for the 16 prompt categories that have useful Wiki categories.
+- It compares page titles from both wikis. Wiki-only candidates are added when both sources list the same title. A single-wiki result can also be added when it matches the structured Minecraft reference list.
+- It checks the matching PrismarineJS structured JSON endpoint when available. The bundled JSON remains the offline fallback when remote APIs or CORS are unavailable.
 - Requests use MediaWiki's anonymous CORS parameter `origin=*`.
-- Imported pages are stored in localStorage and merged into future prompt draws. The original curated prompt and answer data remains unchanged.
-- New candidate rarity is assigned deterministically and stored locally, so a later sync does not change the candidate's score. Imported candidates do not receive the special One in a Minellion tier. Invalid cached entries are ignored.
-- Wiki categories may include pages that are not suitable answers. Imported entries are labelled as candidates in their flavor note. The curated seed list remains available if both sources are offline.
+- Imported entries are normalized, deduplicated per prompt, assigned stable non-special rarity, and saved in `localStorage`. Existing curated prompt data and manually selected special answers are preserved.
+- Wiki page titles are candidates, not proof of live player acceptance. Review the flavor note/source metadata in the local database before treating an imported title as definitive.
 
 ## Pixel rendering and terrain
 - The world uses 48px tiles. The supplied 3x3 block sheet is stored in `assets/block-atlas.png` and sliced as nine 16x16 source textures, scaled by an integer factor of three.
-- Custom 8x8 textures are generated for dark deepslate, bedrock, netherrack, nether brick, basalt, oak bark, oak planks, and leaves. Each source cell scales to 6x6 display pixels.
+- Custom 8x8 textures are generated for dark deepslate, bedrock, netherrack, nether brick, basalt, oak bark, oak planks, and leaves.
 - Stone ores use complete mid-gray stone bases. Deepslate ores use a complete dark deepslate base with grouped mineral clusters for coal, copper, iron, gold, lapis, redstone, diamond, and emerald. Netherrack uses a full crimson/maroon base, with quartz, nether gold, and glowstone accents.
 - Canvas image smoothing is disabled. Terrain, Steve's head, mob sprites, camera motion, particles, and surface scenery snap to the pixel grid.
 - Steve's 8x8 head is drawn from the supplied colour grid and rendered exactly one tile wide.
-- Surface pig, sheep, and cow sprites and underground zombie, skeleton, creeper, spider, and bat sprites use 8x8 colour grids.
-- The cave field uses deterministic winding tunnel paths and chamber pockets, carved as pixel masks over fully rendered base tiles. It runs through stone, deepslate, and netherrack while leaving bedrock solid. Cave masks are cached by world tile.
-- A central carved shaft follows the player through Stone, Cave, Iron, Deepslate, Redstone, Ancient City, Diamond, Bedrock, and Nether strata. Wall torches add warm radial lighting, and depth markers show layer and ore thresholds.
-- The compact nine-slot hotbar uses square slots and previews for the current strata. Results use Steve markers and mapped item/block/mob icons.
+- Pig, sheep, cow, zombie, skeleton, bat, and spider are drawn as full 16x16 pixel sprites scaled to one 48px tile.
+- Surface animals walk across stepped ground and are drawn in front of trees. Zombies, skeletons, and spiders use cave-floor collision and gravity. Bats are the only cave mobs allowed to fly.
+- The cave field uses deterministic horizontal tile-grid tunnels and chambers. Cave interior tiles retain a darkened rock texture instead of a flat black background. Bedrock remains solid.
+- Terrain, cave-edge, and ore combinations are baked to offscreen 48x48 canvases and cached. Surface heights and cave-cell tests are cached as well.
+- The compact nine-slot hotbar uses square slots, with item icons and counts only for blocks mined during the current dig.
 
 ## Item sprite source
-Answer sprites load from the community-maintained Minecraft Auto-Updated Textures API. Its repository documents direct PNG paths in the form `/items/{item_name}.png`, single-item metadata endpoints, and an all-items index.
+Answer sprites load from the community-maintained Minecraft Auto-Updated Textures API. Its repository documents direct PNG paths in the form `/items/{item_name}.png`.
 - https://project-crafting.github.io/minecraft-auto-updated-textures-api/
 - https://github.com/Project-crafting/minecraft-auto-updated-textures-api
-- https://www.mediawiki.org/wiki/API:Cross-site_requests
 
 ## Accuracy and limitations
-Curated rarity values and pick-rate percentages are estimates. The histogram is simulated. They do not represent live Minellion player submissions. The answer explorer lists the curated answers plus locally imported Wiki candidates, not an authoritative list of every possible valid Minecraft answer.
+Curated rarity values and pick-rate percentages are estimates. The histogram is simulated. They do not represent live Minellion player submissions. The answer explorer sorts by fixed points from highest to lowest, supports rarity filters and search, and displays square pixel-art icon frames. It lists curated answers plus bundled/locally imported candidates, not a claim that every possible valid answer is present.
 
 Potato Party, friends, sign-in, cloud sync, shared leaderboards, reminders, and past-dig archives are not connected to an online backend. The prompt suggestion form currently provides local confirmation only.
 
 This is an independent fan-made project. It is not an official Minecraft product and is not approved by or associated with Mojang or Microsoft.
-
-
-## Latest renderer and responsiveness fixes
-- Surface elevation now varies per column using deterministic stepped height data. Snow/grass caps, dirt layers, tree trunks, leaf canopies, surface animals, torches, cave mobs, depth markers, and Steve all render under the same world camera transform.
-- Trees and leaf canopies are built from whole 48px tiles. No fractional tree scaling is used.
-- Generic stone and cave layers no longer randomly substitute cobblestone. Stone and ore tiles retain their full atlas-backed stone texture.
-- Cave carving now uses connected, seeded tile-grid worm paths and chamber pockets with stepped walls. Cave openings are intentional dark tiles with rock-edge rims, not transparent holes or background gaps.
-- Deepslate and Nether ores are rendered over full 8x8 dark deepslate or crimson netherrack textures. Nether Fortress uses nether brick with basalt accents.
-- Cave mobs spawn only on walkable cave cells with open neighboring cells. Their grid movement checks destination occupancy and cave collision before moving.
-- Terrain, cave-edge, and ore combinations are baked to offscreen 48x48 canvases and cached. Surface heights and cave-cell tests are cached as well.
-- Countdown and 20-second answer timer are driven by elapsed `performance.now()` time in the animation loop. The submit handler also checks the exact deadline, so a late click cannot beat a delayed animation frame.
-- The world camera, terrain, trees, surface mobs, torches, cave mobs, depth markers, and Steve share the same translated world coordinate system. Steve follows the animated camera depth while the shaft is carved to the accepted target depth.
