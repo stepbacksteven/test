@@ -305,7 +305,7 @@ async function loadQuestionBank(){
  if(questionBank)return questionBank;
  if(!questionBankPromise){
   questionBankPromise=(async()=>{
-   const response=await fetch("assets/question-bank.json?v=20261215-100-hand-curated-v5",{cache:"no-store"});
+   const response=await fetch("assets/question-bank.json?v=20261215-100-hand-curated-v6",{cache:"no-store"});
    if(!response.ok)throw new Error("Question bank returned HTTP "+response.status);
    const data=await response.json();
    if(data?.schemaVersion!==1||!Array.isArray(data.prompts)||data.prompts.length!==100||!data.pools)throw new Error("The 100-question bank is incomplete.");
