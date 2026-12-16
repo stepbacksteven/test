@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "bankVersion": "2026-12-15-100-hand-curated-v4",
+  "bankVersion": "2026-12-15-100-hand-curated-v5",
   "targetEdition": "Minecraft Java Edition",
   "targetStableVersion": "26.4",
   "minimumAnswersPerQuestion": 2,
@@ -50,8 +50,8 @@
   ],
   "verification": {
     "targetVersion": "Minecraft Java Edition 26.4, released December 8, 2026.",
-    "crossReferenceMethod": "The five named community references were used as independent category/mechanics checks where their Java pages were available. MyGamesWiki and Wikily currently label their versioned catalogues Java 26.3, and DigMinecraft pages may lag at 1.21.x. Official Mojang release notes therefore take priority for newer 26.3 and 26.4 features. The 1.21.9 Copper Age notes verify Copper Golems, Copper Chests, and Copper Golem Statues.",
-    "rarityCheck": "The answer order and point scores were manually assigned per prompt using expected recognition and specificity. A deepslate or ancient block is not automatically rare to answer. A niche variant can still be a common answer if it is the obvious fit for the question. No live player sample is available, so pick-rate percentages remain estimates. The 26.4 Ice Ball is treated as a low-recall brewing answer because it is newly added, not because of its in-game acquisition odds.",
+    "crossReferenceMethod": "The five named community references were used as independent category/mechanics checks where their Java pages were available. MyGamesWiki and Wikily currently label their versioned catalogues Java 26.3, and DigMinecraft pages may lag at 1.21.x. Official Mojang release notes therefore take priority for newer 26.3 and 26.4 features. The 1.21.9 Copper Age notes verify Copper Golems, Copper Chests, and Copper Golem Statues. Java piston immovability, pickaxe mining levels, End City generation, light levels, and jungle-biome spawning were checked against current Minecraft Wiki and Fandom entries.",
+    "rarityCheck": "The answer order and point scores were manually assigned per prompt using expected recognition and specificity. A deepslate or ancient block is not automatically rare to answer. A niche variant can still be a common answer if it is the obvious fit for the question. No live player sample is available, so pick-rate percentages remain estimates. The 26.4 Ice Ball is treated as a low-recall brewing answer because it is newly added, not because of its in-game acquisition odds. Top-tier answers were rebalanced where an answer's in-game rarity or memorability could make it more likely to be named. Pink Sheep, for example, is not automatically treated as the rarest response.",
     "limitations": "No wiki provides Minellion player response frequencies. Pools are carefully curated rather than exhaustive. Some prompts have only two to five valid answers because the underlying mechanic genuinely has a small list. Answers outside the curated pools are not accepted until added."
   },
   "poolMeta": {
@@ -60,7 +60,7 @@
     "uniquePromptTexts": 100,
     "minimumCandidates": 2,
     "maximumCandidates": 23,
-    "candidateTotal": 818,
+    "candidateTotal": 858,
     "handPickedSpecials": 100,
     "manualPromptSpecificScores": true
   },
@@ -173,6 +173,33 @@
         "aliases": [],
         "icon": "▧",
         "rarityReason": "Hand-picked deep cut for this exact prompt, selected for expected player recall rather than Survival acquisition odds."
+      },
+      {
+        "id": "fire",
+        "name": "Fire",
+        "points": 12,
+        "tier": "Rare",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "Fire emits light level 15."
+      },
+      {
+        "id": "redstone_lamp",
+        "name": "Redstone Lamp",
+        "points": 13,
+        "tier": "Rare",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "A powered Redstone Lamp emits light level 15."
+      },
+      {
+        "id": "sea_pickle",
+        "name": "Sea Pickle",
+        "points": 16,
+        "tier": "Legendary",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "A cluster of four waterlogged sea pickles emits light level 15."
       }
     ],
     "wheat_bred_mob": [
@@ -834,11 +861,29 @@
       {
         "id": "crying_obsidian",
         "name": "Crying Obsidian",
-        "tier": "One in a Minellion",
-        "points": 30,
+        "tier": "Rare",
+        "points": 15,
         "aliases": [],
         "icon": "▧",
         "rarityReason": "Hand-picked deep cut for this exact prompt, selected for expected player recall rather than Survival acquisition odds."
+      },
+      {
+        "id": "respawn_anchor",
+        "name": "Respawn Anchor",
+        "points": 17,
+        "tier": "Legendary",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "Requires a diamond or netherite pickaxe to drop itself."
+      },
+      {
+        "id": "block_of_netherite",
+        "name": "Block of Netherite",
+        "points": 30,
+        "tier": "One in a Minellion",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "Less likely to be named than obsidian or ancient debris for this mining requirement."
       }
     ],
     "nether_mob": [
@@ -1460,17 +1505,17 @@
       {
         "id": "shulker",
         "name": "Shulker",
-        "tier": "Legendary",
-        "points": 17,
+        "tier": "One in a Minellion",
+        "points": 30,
         "aliases": [],
         "icon": "▧",
-        "rarityReason": "Specific answer that requires more detailed Minecraft recall."
+        "rarityReason": "Shulker Shell is a less immediate mob-drop answer than blaze rods, pearls, or phantom membranes."
       },
       {
         "id": "phantom",
         "name": "Phantom",
-        "tier": "One in a Minellion",
-        "points": 30,
+        "tier": "Legendary",
+        "points": 16,
         "aliases": [],
         "icon": "▧",
         "rarityReason": "Hand-picked deep cut for this exact prompt, selected for expected player recall rather than Survival acquisition odds."
@@ -1976,11 +2021,146 @@
       {
         "id": "reinforced_deepslate",
         "name": "Reinforced Deepslate",
-        "tier": "One in a Minellion",
-        "points": 30,
+        "tier": "Legendary",
+        "points": 18,
         "aliases": [],
         "icon": "▧",
         "rarityReason": "Hand-picked deep cut for this exact prompt, selected for expected player recall rather than Survival acquisition odds."
+      },
+      {
+        "id": "beacon",
+        "name": "Beacon",
+        "points": 12,
+        "tier": "Rare",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "Listed as immovable by pistons in Java Edition."
+      },
+      {
+        "id": "calibrated_sculk_sensor",
+        "name": "Calibrated Sculk Sensor",
+        "points": 17,
+        "tier": "Legendary",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "Listed as immovable by pistons in Java Edition."
+      },
+      {
+        "id": "creaking_heart",
+        "name": "Creaking Heart",
+        "points": 30,
+        "tier": "One in a Minellion",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "A less obvious piston-immovable block than Obsidian, Bedrock, or Reinforced Deepslate."
+      },
+      {
+        "id": "end_gateway",
+        "name": "End Gateway",
+        "points": 17,
+        "tier": "Legendary",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "Listed as immovable by pistons in Java Edition."
+      },
+      {
+        "id": "grindstone",
+        "name": "Grindstone",
+        "points": 14,
+        "tier": "Rare",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "Listed as immovable by pistons in Java Edition."
+      },
+      {
+        "id": "jukebox",
+        "name": "Jukebox",
+        "points": 14,
+        "tier": "Rare",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "Listed as immovable by pistons in Java Edition."
+      },
+      {
+        "id": "lodestone",
+        "name": "Lodestone",
+        "points": 17,
+        "tier": "Legendary",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "Listed as immovable by pistons in Java Edition."
+      },
+      {
+        "id": "monster_spawner",
+        "name": "Monster Spawner",
+        "points": 16,
+        "tier": "Legendary",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "Listed as immovable by pistons in Java Edition."
+      },
+      {
+        "id": "nether_portal",
+        "name": "Nether Portal",
+        "points": 15,
+        "tier": "Rare",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "Listed as immovable by pistons in Java Edition."
+      },
+      {
+        "id": "respawn_anchor",
+        "name": "Respawn Anchor",
+        "points": 15,
+        "tier": "Rare",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "Listed as immovable by pistons in Java Edition."
+      },
+      {
+        "id": "sculk_catalyst",
+        "name": "Sculk Catalyst",
+        "points": 18,
+        "tier": "Legendary",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "Listed as immovable by pistons in Java Edition."
+      },
+      {
+        "id": "sculk_sensor",
+        "name": "Sculk Sensor",
+        "points": 16,
+        "tier": "Legendary",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "Listed as immovable by pistons in Java Edition."
+      },
+      {
+        "id": "sculk_shrieker",
+        "name": "Sculk Shrieker",
+        "points": 18,
+        "tier": "Legendary",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "Listed as immovable by pistons in Java Edition."
+      },
+      {
+        "id": "trial_spawner",
+        "name": "Trial Spawner",
+        "points": 19,
+        "tier": "Legendary",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "Listed as immovable by pistons in Java Edition."
+      },
+      {
+        "id": "vault",
+        "name": "Vault",
+        "points": 18,
+        "tier": "Legendary",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "Listed as immovable by pistons in Java Edition."
       }
     ],
     "fire_lava_immune_mob": [
@@ -2644,11 +2824,11 @@
       {
         "id": "poisonous_potato",
         "name": "Poisonous Potato",
-        "tier": "Rare",
-        "points": 14,
+        "tier": "One in a Minellion",
+        "points": 30,
         "aliases": [],
         "icon": "▧",
-        "rarityReason": "Recognizable answer, but less likely to be named immediately."
+        "rarityReason": "Poisonous Potato can inflict Poison, but many players overlook its effect."
       },
       {
         "id": "pufferfish",
@@ -2689,8 +2869,8 @@
       {
         "id": "suspicious_stew",
         "name": "Suspicious Stew",
-        "tier": "One in a Minellion",
-        "points": 30,
+        "tier": "Legendary",
+        "points": 18,
         "aliases": [],
         "icon": "▧",
         "rarityReason": "Hand-picked deep cut for this exact prompt, selected for expected player recall rather than Survival acquisition odds."
@@ -2698,31 +2878,31 @@
     ],
     "single_biome_mob": [
       {
+        "id": "ocelot",
+        "name": "Ocelot",
+        "points": 30,
+        "tier": "One in a Minellion",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "A less immediate answer than pandas or parrots for jungle-only natural spawns."
+      },
+      {
         "id": "panda",
         "name": "Panda",
-        "tier": "Uncommon",
-        "points": 8,
+        "points": 14,
+        "tier": "Rare",
         "aliases": [],
         "icon": "▧",
-        "rarityReason": "Expected first-response answer for this category."
+        "rarityReason": "Recognizable jungle mob."
       },
       {
-        "id": "armadillo",
-        "name": "Armadillo",
-        "tier": "Uncommon",
-        "points": 10,
+        "id": "parrot",
+        "name": "Parrot",
+        "points": 12,
+        "tier": "Rare",
         "aliases": [],
         "icon": "▧",
-        "rarityReason": "Expected first-response answer for this category."
-      },
-      {
-        "id": "mooshroom",
-        "name": "Mooshroom",
-        "tier": "One in a Minellion",
-        "points": 30,
-        "aliases": [],
-        "icon": "▧",
-        "rarityReason": "Hand-picked deep cut for this exact prompt, selected for expected player recall rather than Survival acquisition odds."
+        "rarityReason": "A recognizable jungle-only spawn."
       }
     ],
     "nether_natural_light": [
@@ -2756,11 +2936,11 @@
       {
         "id": "soul_fire",
         "name": "Soul Fire",
-        "tier": "Rare",
-        "points": 12,
+        "tier": "One in a Minellion",
+        "points": 30,
         "aliases": [],
         "icon": "▧",
-        "rarityReason": "Recognizable answer, but less likely to be named immediately."
+        "rarityReason": "Soul Fire is less likely to be named than Glowstone, Lava, or Shroomlight."
       },
       {
         "id": "magma_block",
@@ -2774,8 +2954,8 @@
       {
         "id": "shroomlight",
         "name": "Shroomlight",
-        "tier": "One in a Minellion",
-        "points": 30,
+        "tier": "Legendary",
+        "points": 16,
         "aliases": [],
         "icon": "▧",
         "rarityReason": "Hand-picked deep cut for this exact prompt, selected for expected player recall rather than Survival acquisition odds."
@@ -3242,11 +3422,11 @@
       {
         "id": "light_gray",
         "name": "Light Gray",
-        "tier": "Rare",
-        "points": 14,
+        "tier": "One in a Minellion",
+        "points": 30,
         "aliases": [],
         "icon": "▧",
-        "rarityReason": "Recognizable answer, but less likely to be named immediately."
+        "rarityReason": "Light gray is less likely to be named than the famous pink sheep, whose rarity in the world makes it memorable."
       },
       {
         "id": "brown",
@@ -3260,8 +3440,8 @@
       {
         "id": "pink",
         "name": "Pink",
-        "tier": "One in a Minellion",
-        "points": 30,
+        "tier": "Rare",
+        "points": 13,
         "aliases": [],
         "icon": "▧",
         "rarityReason": "Hand-picked deep cut for this exact prompt, selected for expected player recall rather than Survival acquisition odds."
@@ -3296,13 +3476,13 @@
         "rarityReason": "Expected first-response answer for this category."
       },
       {
-        "id": "leaves",
-        "name": "Leaves",
+        "id": "oak_leaves",
+        "name": "Oak Leaves",
         "tier": "Uncommon",
         "points": 11,
         "aliases": [],
         "icon": "▧",
-        "rarityReason": "Expected first-response answer for this category."
+        "rarityReason": "A specific compostable leaf block, rather than a generic category label."
       },
       {
         "id": "moss_block",
@@ -3375,6 +3555,105 @@
         "aliases": [],
         "icon": "▧",
         "rarityReason": "Hand-picked deep cut for this exact prompt, selected for expected player recall rather than Survival acquisition odds."
+      },
+      {
+        "id": "spruce_leaves",
+        "name": "Spruce Leaves",
+        "points": 12,
+        "tier": "Rare",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "A named leaf block that is accepted by the Composter."
+      },
+      {
+        "id": "birch_leaves",
+        "name": "Birch Leaves",
+        "points": 12,
+        "tier": "Rare",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "A named leaf block that is accepted by the Composter."
+      },
+      {
+        "id": "jungle_leaves",
+        "name": "Jungle Leaves",
+        "points": 13,
+        "tier": "Rare",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "A named leaf block that is accepted by the Composter."
+      },
+      {
+        "id": "acacia_leaves",
+        "name": "Acacia Leaves",
+        "points": 13,
+        "tier": "Rare",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "A named leaf block that is accepted by the Composter."
+      },
+      {
+        "id": "dark_oak_leaves",
+        "name": "Dark Oak Leaves",
+        "points": 14,
+        "tier": "Rare",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "A named leaf block that is accepted by the Composter."
+      },
+      {
+        "id": "mangrove_leaves",
+        "name": "Mangrove Leaves",
+        "points": 15,
+        "tier": "Rare",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "A named leaf block that is accepted by the Composter."
+      },
+      {
+        "id": "cherry_leaves",
+        "name": "Cherry Leaves",
+        "points": 15,
+        "tier": "Rare",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "A named leaf block that is accepted by the Composter."
+      },
+      {
+        "id": "pale_oak_leaves",
+        "name": "Pale Oak Leaves",
+        "points": 17,
+        "tier": "Legendary",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "A named leaf block that is accepted by the Composter."
+      },
+      {
+        "id": "red_poplar_leaves",
+        "name": "Red Poplar Leaves",
+        "points": 18,
+        "tier": "Legendary",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "A named leaf block that is accepted by the Composter."
+      },
+      {
+        "id": "orange_poplar_leaves",
+        "name": "Orange Poplar Leaves",
+        "points": 18,
+        "tier": "Legendary",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "A named leaf block that is accepted by the Composter."
+      },
+      {
+        "id": "yellow_poplar_leaves",
+        "name": "Yellow Poplar Leaves",
+        "points": 19,
+        "tier": "Legendary",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "A named leaf block that is accepted by the Composter."
       }
     ],
     "pottery_sherd": [
@@ -4035,6 +4314,15 @@
         "aliases": [],
         "icon": "▧",
         "rarityReason": "Hand-picked deep cut for this exact prompt, selected for expected player recall rather than Survival acquisition odds."
+      },
+      {
+        "id": "bow",
+        "name": "Bow",
+        "points": 12,
+        "tier": "Rare",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "A valid Java Edition fishing treasure item."
       }
     ],
     "wandering_trader_stock": [
@@ -4250,8 +4538,8 @@
       {
         "id": "disc_fragment_5",
         "name": "Disc Fragment 5",
-        "tier": "One in a Minellion",
-        "points": 30,
+        "tier": "Legendary",
+        "points": 18,
         "aliases": [],
         "icon": "▧",
         "rarityReason": "Hand-picked deep cut for this exact prompt, selected for expected player recall rather than Survival acquisition odds."
@@ -4259,11 +4547,11 @@
       {
         "id": "chiseled_soulshale",
         "name": "Chiseled Soulshale",
-        "tier": "Mythic",
-        "points": 21,
+        "tier": "One in a Minellion",
+        "points": 30,
         "aliases": [],
         "icon": "▧",
-        "rarityReason": "Niche but verifiable answer, likely to be named by fewer players."
+        "rarityReason": "A new 26.4 Ancient City chest block, less likely to be recalled than Echo Shards or Disc Fragments."
       }
     ],
     "ominous_vault_item": [
@@ -4582,8 +4870,8 @@
       {
         "id": "tinted_glass",
         "name": "Tinted Glass",
-        "tier": "One in a Minellion",
-        "points": 30,
+        "tier": "Legendary",
+        "points": 17,
         "aliases": [],
         "icon": "▧",
         "rarityReason": "Hand-picked deep cut for this exact prompt, selected for expected player recall rather than Survival acquisition odds."
@@ -4591,11 +4879,11 @@
       {
         "id": "calibrated_sculk_sensor",
         "name": "Calibrated Sculk Sensor",
-        "tier": "Legendary",
-        "points": 18,
+        "tier": "One in a Minellion",
+        "points": 30,
         "aliases": [],
         "icon": "▧",
-        "rarityReason": "Specific answer that requires more detailed Minecraft recall."
+        "rarityReason": "A specific crafting answer beyond the familiar Spyglass or Tinted Glass."
       }
     ],
     "ocean_monument_drop": [
@@ -4694,11 +4982,11 @@
       {
         "id": "cooked_cod",
         "name": "Cooked Cod",
-        "tier": "Rare",
-        "points": 13,
+        "tier": "One in a Minellion",
+        "points": 30,
         "aliases": [],
         "icon": "▧",
-        "rarityReason": "Recognizable answer, but less likely to be named immediately."
+        "rarityReason": "Cooked Cod is a valid but easily overlooked Buried Treasure chest item."
       },
       {
         "id": "cooked_salmon",
@@ -4721,8 +5009,8 @@
       {
         "id": "heart_of_the_sea",
         "name": "Heart of the Sea",
-        "tier": "One in a Minellion",
-        "points": 30,
+        "tier": "Legendary",
+        "points": 16,
         "aliases": [],
         "icon": "▧",
         "rarityReason": "Hand-picked deep cut for this exact prompt, selected for expected player recall rather than Survival acquisition odds."
@@ -5216,11 +5504,20 @@
       {
         "id": "bastion_remnant",
         "name": "Bastion Remnant",
-        "tier": "One in a Minellion",
-        "points": 30,
+        "tier": "Legendary",
+        "points": 17,
         "aliases": [],
         "icon": "▧",
         "rarityReason": "Hand-picked deep cut for this exact prompt, selected for expected player recall rather than Survival acquisition odds."
+      },
+      {
+        "id": "nether_fossil",
+        "name": "Nether Fossil",
+        "points": 30,
+        "tier": "One in a Minellion",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "Less frequently recalled than fortresses, portals, or bastions."
       }
     ],
     "underground_structure": [
@@ -6066,8 +6363,8 @@
       {
         "id": "purpur_pillar",
         "name": "Purpur Pillar",
-        "tier": "One in a Minellion",
-        "points": 30,
+        "tier": "Legendary",
+        "points": 18,
         "aliases": [],
         "icon": "▧",
         "rarityReason": "Hand-picked deep cut for this exact prompt, selected for expected player recall rather than Survival acquisition odds."
@@ -6107,6 +6404,51 @@
         "aliases": [],
         "icon": "▧",
         "rarityReason": "Specific answer that requires more detailed Minecraft recall."
+      },
+      {
+        "id": "magenta_stained_glass",
+        "name": "Magenta Stained Glass",
+        "points": 14,
+        "tier": "Rare",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "A block or placed object that generates in an End City or its End Ship."
+      },
+      {
+        "id": "ender_chest",
+        "name": "Ender Chest",
+        "points": 16,
+        "tier": "Legendary",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "A block or placed object that generates in an End City or its End Ship."
+      },
+      {
+        "id": "ladder",
+        "name": "Ladder",
+        "points": 13,
+        "tier": "Rare",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "A block or placed object that generates in an End City or its End Ship."
+      },
+      {
+        "id": "dragon_head",
+        "name": "Dragon Head",
+        "points": 30,
+        "tier": "One in a Minellion",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "A less obvious generated End Ship block than the Purpur blocks and End Rods."
+      },
+      {
+        "id": "brewing_stand",
+        "name": "Brewing Stand",
+        "points": 18,
+        "tier": "Legendary",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "A block or placed object that generates in an End City or its End Ship."
       }
     ],
     "arrow_variant": [
@@ -6761,17 +7103,17 @@
       {
         "id": "ominous_vault",
         "name": "Ominous Vault",
-        "tier": "Mythic",
-        "points": 20,
+        "tier": "One in a Minellion",
+        "points": 30,
         "aliases": [],
         "icon": "▧",
-        "rarityReason": "Niche but verifiable answer, likely to be named by fewer players."
+        "rarityReason": "Ominous Vault is less immediate than Trial Spawner, Crafter, or Heavy Core."
       },
       {
         "id": "heavy_core",
         "name": "Heavy Core",
-        "tier": "One in a Minellion",
-        "points": 30,
+        "tier": "Legendary",
+        "points": 18,
         "aliases": [],
         "icon": "▧",
         "rarityReason": "Hand-picked deep cut for this exact prompt, selected for expected player recall rather than Survival acquisition odds."
@@ -7010,11 +7352,11 @@
       {
         "id": "impaling",
         "name": "Impaling",
-        "tier": "Uncommon",
-        "points": 10,
+        "tier": "One in a Minellion",
+        "points": 30,
         "aliases": [],
         "icon": "▧",
-        "rarityReason": "Expected first-response answer for this category."
+        "rarityReason": "Impaling is less likely to be named first than Loyalty or Riptide."
       },
       {
         "id": "channeling",
@@ -7028,8 +7370,8 @@
       {
         "id": "riptide",
         "name": "Riptide",
-        "tier": "One in a Minellion",
-        "points": 30,
+        "tier": "Legendary",
+        "points": 16,
         "aliases": [],
         "icon": "▧",
         "rarityReason": "Hand-picked deep cut for this exact prompt, selected for expected player recall rather than Survival acquisition odds."
@@ -7102,8 +7444,8 @@
       {
         "id": "bone_block",
         "name": "Bone Block",
-        "tier": "One in a Minellion",
-        "points": 30,
+        "tier": "Legendary",
+        "points": 16,
         "aliases": [],
         "icon": "▧",
         "rarityReason": "Hand-picked deep cut for this exact prompt, selected for expected player recall rather than Survival acquisition odds."
@@ -7129,11 +7471,11 @@
       {
         "id": "glowstone",
         "name": "Glowstone",
-        "tier": "Mythic",
-        "points": 21,
+        "tier": "One in a Minellion",
+        "points": 30,
         "aliases": [],
         "icon": "▧",
-        "rarityReason": "Niche but verifiable answer, likely to be named by fewer players."
+        "rarityReason": "Glowstone produces the less immediately recalled Pling instrument."
       }
     ],
     "projectile_mob": [
@@ -7232,11 +7574,29 @@
       {
         "id": "hoglin",
         "name": "Hoglin",
-        "tier": "One in a Minellion",
-        "points": 30,
+        "tier": "Rare",
+        "points": 15,
         "aliases": [],
         "icon": "▧",
-        "rarityReason": "Hand-picked deep cut for this exact prompt, selected for expected player recall rather than Survival acquisition odds."
+        "rarityReason": "Hoglins avoid warped fungi and soul-fire sources."
+      },
+      {
+        "id": "fox",
+        "name": "Fox",
+        "points": 30,
+        "tier": "One in a Minellion",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "Foxes' fear of wolves and polar bears is less likely to be recalled than the Creeper's fear of cats."
+      },
+      {
+        "id": "piglin",
+        "name": "Piglin",
+        "points": 16,
+        "tier": "Legendary",
+        "aliases": [],
+        "icon": "▧",
+        "rarityReason": "Piglins avoid soul fire and soul-fire sources."
       }
     ],
     "stronghold_block": [
@@ -7270,11 +7630,11 @@
       {
         "id": "chiseled_stone_bricks",
         "name": "Chiseled Stone Bricks",
-        "tier": "Uncommon",
-        "points": 11,
+        "tier": "One in a Minellion",
+        "points": 30,
         "aliases": [],
         "icon": "▧",
-        "rarityReason": "Expected first-response answer for this category."
+        "rarityReason": "A specific Stronghold block variant that is less obvious than the End Portal Frame."
       },
       {
         "id": "iron_bars",
@@ -7288,8 +7648,8 @@
       {
         "id": "end_portal_frame",
         "name": "End Portal Frame",
-        "tier": "One in a Minellion",
-        "points": 30,
+        "tier": "Legendary",
+        "points": 17,
         "aliases": [],
         "icon": "▧",
         "rarityReason": "Hand-picked deep cut for this exact prompt, selected for expected player recall rather than Survival acquisition odds."
@@ -7575,17 +7935,17 @@
       {
         "id": "witch",
         "name": "Witch",
-        "tier": "Rare",
-        "points": 13,
+        "tier": "One in a Minellion",
+        "points": 30,
         "aliases": [],
         "icon": "▧",
-        "rarityReason": "Recognizable answer, but less likely to be named immediately."
+        "rarityReason": "Witches can join raids, but are less likely to be named than Pillagers, Vindicators, or Ravagers."
       },
       {
         "id": "ravager",
         "name": "Ravager",
-        "tier": "One in a Minellion",
-        "points": 30,
+        "tier": "Legendary",
+        "points": 16,
         "aliases": [],
         "icon": "▧",
         "rarityReason": "Hand-picked deep cut for this exact prompt, selected for expected player recall rather than Survival acquisition odds."
@@ -7770,7 +8130,7 @@
       "id": "diamond_pickaxe_block",
       "category": "BLOCKS",
       "text": "Name a block that requires a diamond-tier pickaxe to drop itself.",
-      "special": "crying_obsidian",
+      "special": "block_of_netherite",
       "pool": "diamond_pickaxe_block",
       "sourceGroups": [
         "minecraft-wiki",
@@ -7875,7 +8235,7 @@
       "id": "mob_unique_drop",
       "category": "MOBS",
       "text": "Name a mob that drops a distinctive item other than meat or leather.",
-      "special": "phantom",
+      "special": "shulker",
       "pool": "mob_unique_drop",
       "sourceGroups": [
         "minecraft-wiki",
@@ -7965,7 +8325,7 @@
       "id": "piston_immovable",
       "category": "BLOCKS",
       "text": "Name a block that a piston cannot push.",
-      "special": "reinforced_deepslate",
+      "special": "creaking_heart",
       "pool": "piston_immovable",
       "sourceGroups": [
         "minecraft-wiki",
@@ -8115,7 +8475,7 @@
       "id": "effect_food",
       "category": "FOOD",
       "text": "Name a food that gives you a status effect or a unique gameplay effect when eaten.",
-      "special": "suspicious_stew",
+      "special": "poisonous_potato",
       "pool": "effect_food",
       "sourceGroups": [
         "minecraft-wiki",
@@ -8129,8 +8489,8 @@
     {
       "id": "single_biome_mob",
       "category": "MOBS",
-      "text": "Name a mob that naturally spawns in only one Overworld biome.",
-      "special": "mooshroom",
+      "text": "Name a mob that naturally spawns only in jungle biomes.",
+      "special": "ocelot",
       "pool": "single_biome_mob",
       "sourceGroups": [
         "minecraft-wiki",
@@ -8145,7 +8505,7 @@
       "id": "nether_natural_light",
       "category": "BLOCKS",
       "text": "Name a light source that naturally generates in the Nether.",
-      "special": "shroomlight",
+      "special": "soul_fire",
       "pool": "nether_natural_light",
       "sourceGroups": [
         "minecraft-wiki",
@@ -8280,7 +8640,7 @@
       "id": "natural_sheep_colour",
       "category": "MOBS",
       "text": "Name a wool colour a naturally spawned sheep can have.",
-      "special": "pink",
+      "special": "light_gray",
       "pool": "natural_sheep_colour",
       "sourceGroups": [
         "minecraft-wiki",
@@ -8415,7 +8775,7 @@
       "id": "ancient_city_chest_item",
       "category": "LOOT",
       "text": "Name an item that can appear in an Ancient City chest.",
-      "special": "disc_fragment_5",
+      "special": "chiseled_soulshale",
       "pool": "ancient_city_chest_item",
       "sourceGroups": [
         "minecraft-wiki",
@@ -8475,7 +8835,7 @@
       "id": "amethyst_shard_recipe",
       "category": "CRAFTING",
       "text": "Name an item or block crafted using Amethyst Shards.",
-      "special": "tinted_glass",
+      "special": "calibrated_sculk_sensor",
       "pool": "amethyst_shard_recipe",
       "sourceGroups": [
         "minecraft-wiki",
@@ -8505,7 +8865,7 @@
       "id": "buried_treasure_item",
       "category": "LOOT",
       "text": "Name an item you can find in a Buried Treasure chest.",
-      "special": "heart_of_the_sea",
+      "special": "cooked_cod",
       "pool": "buried_treasure_item",
       "sourceGroups": [
         "minecraft-wiki",
@@ -8640,7 +9000,7 @@
       "id": "nether_structure",
       "category": "STRUCTURES",
       "text": "Name a structure type that can generate in the Nether.",
-      "special": "bastion_remnant",
+      "special": "nether_fossil",
       "pool": "nether_structure",
       "sourceGroups": [
         "minecraft-wiki",
@@ -8790,7 +9150,7 @@
       "id": "block_in_end_city",
       "category": "BLOCKS",
       "text": "Name a block that generates inside an End City.",
-      "special": "purpur_pillar",
+      "special": "dragon_head",
       "pool": "block_in_end_city",
       "sourceGroups": [
         "minecraft-wiki",
@@ -8940,7 +9300,7 @@
       "id": "trial_chamber_block",
       "category": "BLOCKS",
       "text": "Name a block or device found in a Trial Chamber.",
-      "special": "heavy_core",
+      "special": "ominous_vault",
       "pool": "trial_chamber_block",
       "sourceGroups": [
         "minecraft-wiki",
@@ -8985,7 +9345,7 @@
       "id": "trident_enchantment",
       "category": "ENCHANTMENTS",
       "text": "Name an enchantment that can be applied to a Trident.",
-      "special": "riptide",
+      "special": "impaling",
       "pool": "trident_enchantment",
       "sourceGroups": [
         "minecraft-wiki",
@@ -9000,7 +9360,7 @@
       "id": "note_block_instrument",
       "category": "REDSTONE",
       "text": "Name a block material that changes the instrument played by a Note Block.",
-      "special": "bone_block",
+      "special": "glowstone",
       "pool": "note_block_instrument",
       "sourceGroups": [
         "minecraft-wiki",
@@ -9029,8 +9389,8 @@
     {
       "id": "fear_mob",
       "category": "MOBS",
-      "text": "Name a mob that avoids a particular other mob or creature.",
-      "special": "hoglin",
+      "text": "Name a mob that runs away from a specific mob or block.",
+      "special": "fox",
       "pool": "fear_mob",
       "sourceGroups": [
         "minecraft-wiki",
@@ -9045,7 +9405,7 @@
       "id": "stronghold_block",
       "category": "BLOCKS",
       "text": "Name a block that generates inside a Stronghold.",
-      "special": "end_portal_frame",
+      "special": "chiseled_stone_bricks",
       "pool": "stronghold_block",
       "sourceGroups": [
         "minecraft-wiki",
@@ -9105,7 +9465,7 @@
       "id": "raid_mob",
       "category": "MOBS",
       "text": "Name a mob that can spawn during a Pillager Raid.",
-      "special": "ravager",
+      "special": "witch",
       "pool": "raid_mob",
       "sourceGroups": [
         "minecraft-wiki",
