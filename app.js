@@ -1099,11 +1099,18 @@ function surfaceFloorRowAt(x){
  return columns.every(col=>terrainHeight(col)===floorRow)?floorRow:null;
 }
 function snapMobToGround(mob,floorRow=null){
+ if(SURFACE_MOBS.includes(mob)){
+  const centerCol=Math.floor(mob.xCol+0.5);
+  const surfaceRow=terrainHeight(centerCol);
+  mob.groundRow=surfaceRow;
+  mob.y=surfaceRow*TILE_SIZE-TILE_SIZE;
+  return true;
+ }
  const resolvedFloorRow=Number.isFinite(floorRow)?floorRow:surfaceFloorRowAt(mob.xCol);
  if(resolvedFloorRow===null||!mobHasFloorAt(mob.xCol,resolvedFloorRow))return false;
  if(mobSolidColumnsAt(mob.xCol,resolvedFloorRow-1,1).length)return false;
  mob.groundRow=resolvedFloorRow;
- mob.y=(resolvedFloorRow-1)*TILE_SIZE;
+ mob.y=resolvedFloorRow*TILE_SIZE-TILE_SIZE;
  return true;
 }
 function canMobOccupy(col,worldRow){
@@ -1292,7 +1299,13 @@ function drawSurface(originX,firstCol,lastCol,dt=16){
  }
  updateSurfaceMobs(dt);
  for(const mob of SURFACE_MOBS){
-  drawAnimal(mob.kind,originX+mob.xCol*TILE_SIZE,mob.y);
+  const groundColumn=Math.floor(mob.xCol+0.5);
+  const surfaceTopY=terrainHeight(groundColumn)*TILE_SIZE;
+  const mobHeight=TILE_SIZE;
+  const drawY=surfaceTopY-mobHeight;
+  mob.groundRow=terrainHeight(groundColumn);
+  mob.y=drawY;
+  drawAnimal(mob.kind,originX+mob.xCol*TILE_SIZE,drawY);
  }
  ctx.fillStyle="#101722d9";ctx.fillRect(originX+TILE_SIZE+6,-29,126,22);
  ctx.strokeStyle="#d9e3f5";ctx.lineWidth=2;ctx.strokeRect(originX+TILE_SIZE+6,-29,126,22);
